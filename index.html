@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v32 — Tanpa Info Model/Pcs, Merge Celana Panjang Anak, Pencarian Kata Kunci Langsung)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v33 — Pencarian Bersih Tanpa Autofill Sandi/Link)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -74,7 +74,7 @@
       <div class="space-y-2">
         <div class="relative w-full">
           <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="text" placeholder="Cari oblong, kaos, kemeja, hem, celana, kulot, gamis, kerudung, jilbab, mukena, dalaman, bh, cd, bra, sandal, sepatu..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition" />
+          <input id="searchInput" type="search" name="cari_produk_katalog" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" role="searchbox" placeholder="Cari oblong, kaos, kemeja, hem, celana, kulot, gamis, kerudung, jilbab, mukena, dalaman, bh, cd, bra, sandal, sepatu..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition" />
           <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
