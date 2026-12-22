@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v16 — Fallback Foto Otomatis per Warna di Mode Kasir)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v17 — Mode Kasir Lebih Ringkas tanpa Tombol Katalog Visual)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -858,13 +858,7 @@
               </button>
               <button id="cashierClearSearchBtn" type="button" class="px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-600 text-xs font-bold shrink-0">Reset</button>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <button id="cashierPickFromCatalogBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[11px] font-bold py-1.5 px-2.5 transition">
-                <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-emerald-700"></i>
-                <span>+ Tambah Barang dari Katalog Visual</span>
-              </button>
-              <span class="hidden sm:inline text-[10px] text-stone-400 font-medium">Mendukung scanner USB &amp; kamera HP</span>
-            </div>
+
             <!-- Area Kamera Barcode Scanner (Hidden by default) -->
             <div id="cashierScannerWrap" class="hidden rounded-xl overflow-hidden border-2 border-amber-400 bg-stone-950 relative">
               <div class="flex items-center justify-between px-3 py-1.5 bg-stone-900 text-white text-[11px]">
@@ -3205,13 +3199,7 @@ let qeSku = '';
         else startCashierScanner();
       });
       document.getElementById('cashierStopScanBtn').addEventListener('click', stopCashierScanner);
-      document.getElementById('cashierPickFromCatalogBtn').addEventListener('click', () => {
-        stopCashierScanner();
-        isCashierPickingFromCatalog = true;
-        closeModalWithHistory('cashierModal');
-        updateCashierCatalogBanner();
-        showToast('Pilih warna & ukuran di katalog untuk langsung masuk ke Nota Kasir');
-      });
+
       document.getElementById('cashierModal').addEventListener('click', e => { if (e.target.id === 'cashierModal') closeModalWithHistory('cashierModal'); });
       document.getElementById('cashierDailyRecapBtn').addEventListener('click', () => {
         closeModalWithHistory('cashierModal');
