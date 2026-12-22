@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v20 — Fix Permanen Back & Silang Mode Kasir Tetap di Menu Kasir)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v21 — Kasir Pintar: Kode 4 Karakter & Kode Lengkap Instan)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -3427,12 +3427,26 @@ let qeSku = '';
       });
       document.getElementById('cashierSearchInput').addEventListener('keydown', e => {
         if (e.key === 'Enter' && cashierSearch.trim()) {
-          const exact = state.variants.find(v => v.sku.toLowerCase() === cashierSearch.trim().toLowerCase());
+          const q = cashierSearch.trim().toLowerCase();
+          // 1. Jika cocok persis dengan 1 SKU lengkap -> langsung +1 masuk Nota
+          const exact = state.variants.find(v => String(v.sku || '').toLowerCase() === q);
           if (exact) {
             addToCashierCart(exact.sku);
             cashierSearch = '';
             e.target.value = '';
             renderCashierProducts();
+            showToast(`+1 ${exact.name} (${cleanSizeText(exact.ukuran)}, ${exact.warna}) masuk Nota`);
+            return;
+          }
+          // 2. Jika mengetik kode 4 karakter (atau potongan lain) & hanya ada 1 model cocok -> langsung buka popup warna & ukuran
+          const matchedModels = groupModels().filter(m => {
+            const hasAvailable = m.variants.some(v => isPreOrder(v) || Math.max(0, Number(v.stock) || 0) > 0);
+            if (!hasAvailable) return false;
+            const haystack = [m.name, m.category, m.bahan, ...m.variants.map(v => `${v.sku} ${v.warna} ${cleanSizeText(v.ukuran)}`)].join(' ').toLowerCase();
+            return haystack.includes(q);
+          });
+          if (matchedModels.length === 1) {
+            openCashierVariantPicker(matchedModels[0].id_model);
           }
         }
       });
