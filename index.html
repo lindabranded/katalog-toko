@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v31 — Tombol Kategori 2 Baris Geser Rapi di HP)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v32 — Tanpa Info Model/Pcs, Merge Celana Panjang Anak, Pencarian Kata Kunci Langsung)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -71,23 +71,16 @@
 
   <main class="max-w-5xl mx-auto px-4 pt-4">
     <div class="bg-white rounded-2xl border border-[#e7e0d4] p-3 sm:p-4 shadow-[0_2px_10px_rgba(41,37,36,0.04)] mb-4">
-      <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
-        <div class="relative flex-1">
+      <div class="space-y-2">
+        <div class="relative w-full">
           <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="text" placeholder="Cari koko, kaos, bahan katun, warna, ukuran, SKU..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition" />
+          <input id="searchInput" type="text" placeholder="Cari oblong, kaos, kemeja, hem, celana, kulot, gamis, kerudung, jilbab, mukena, dalaman, bh, cd, bra, sandal, sepatu..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition" />
           <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
-        <div class="flex items-center gap-2 text-xs text-stone-600 shrink-0">
-          <span class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 text-emerald-800 px-2.5 py-1.5 font-semibold">
-            <i data-lucide="package" class="w-3.5 h-3.5"></i>
-            <span id="totalModelCount">0</span> model
-          </span>
-          <span class="inline-flex items-center gap-1 rounded-lg bg-amber-50 text-amber-900 px-2.5 py-1.5 font-semibold">
-            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
-            <span id="totalStockLabel">0</span> pcs siap
-          </span>
+        <div id="quickKeywords" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-[11px]">
+          <span class="text-stone-400 font-medium shrink-0 mr-0.5">Cari cepat:</span>
         </div>
       </div>
 
@@ -1471,8 +1464,10 @@
         }
         const models = groupModels();
         const totalStock = state.variants.reduce((s, v) => s + Math.max(0, Number(v.stock) || 0), 0);
-        document.getElementById('totalModelCount').textContent = String(models.length);
-        document.getElementById('totalStockLabel').textContent = totalStock.toLocaleString('id-ID');
+        const modelCountEl = document.getElementById('totalModelCount');
+        const stockLabelEl = document.getElementById('totalStockLabel');
+        if (modelCountEl) modelCountEl.textContent = String(models.length);
+        if (stockLabelEl) stockLabelEl.textContent = totalStock.toLocaleString('id-ID');
 
         const qty = state.cart.reduce((s, c) => s + c.qty, 0);
         const total = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
@@ -1511,8 +1506,11 @@
           if (!list.includes(label)) list.push(label);
         });
         // Tambahkan kategori lain dari Google Sheets yang belum masuk daftar standar
+        // Kecualikan "celana panjang anak" karena digabung ke "Bawahan Anak(L)"
         found.forEach(c => {
-          if (!list.some(existing => existing.toLowerCase() === c.toLowerCase())) {
+          const low = c.toLowerCase();
+          if (low.includes('celana panjang anak')) return;
+          if (!list.some(existing => existing.toLowerCase() === low)) {
             list.push(c);
           }
         });
@@ -1931,7 +1929,10 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         const models = groupModels().filter(m => {
           if (activeCategory === 'Promo' && !m.variants.some(v => isPromoActive(v))) return false;
           if (activeCategory === 'Pre-Order' && !m.variants.some(v => isPreOrder(v))) return false;
-          if (activeCategory !== 'Semua' && activeCategory !== 'Promo' && activeCategory !== 'Pre-Order' && String(m.category || '').trim().toLowerCase() !== activeCategory.trim().toLowerCase()) return false;
+          const mCatNorm = String(m.category || '').trim().toLowerCase().includes('celana panjang anak')
+            ? 'bawahan anak(l)'
+            : String(m.category || '').trim().toLowerCase();
+          if (activeCategory !== 'Semua' && activeCategory !== 'Promo' && activeCategory !== 'Pre-Order' && mCatNorm !== activeCategory.trim().toLowerCase()) return false;
           if (activeSegment && !m.variants.some(v => variantMatchesSegment(v, activeSegment))) return false;
           if (!q) return true;
           const text = [m.name, m.category, m.bahan, m.desc, ...m.variants.map(v => `${v.warna} ${v.ukuran} ${v.sku}`)].join(' ').toLowerCase();
@@ -2605,9 +2606,60 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
       }
 
       document.getElementById('loadMoreBtn')?.addEventListener('click', () => { visibleCount += PAGE_SIZE; renderProducts(); });
-      document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; visibleCount = PAGE_SIZE; document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery); renderProducts(); });
-      document.getElementById('clearSearchBtn').addEventListener('click', () => { searchQuery = ''; visibleCount = PAGE_SIZE; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderProducts(); });
-      document.getElementById('resetFilterBtn').addEventListener('click', () => { searchQuery = ''; activeCategory = 'Semua'; activeSegment = ''; visibleCount = PAGE_SIZE; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderCategories(); renderProducts(); });
+      const QUICK_KEYWORDS = [
+        'oblong', 'kaos', 'kemeja', 'hem', 'celana', 'kulot',
+        'gamis', 'kerudung', 'jilbab', 'mukena', 'dalaman',
+        'bh', 'bra', 'cd', 'sandal', 'sepatu', 'koko', 'jeans', 'sarung'
+      ];
+
+      function renderQuickKeywords() {
+        const wrap = document.getElementById('quickKeywords');
+        if (!wrap) return;
+        const currentQ = searchQuery.trim().toLowerCase();
+        wrap.innerHTML = `<span class="text-stone-400 font-medium shrink-0 mr-0.5">Cari cepat:</span>` +
+          QUICK_KEYWORDS.map(kw => {
+            const active = currentQ === kw;
+            const label = kw.length <= 2 ? kw.toUpperCase() : kw.charAt(0).toUpperCase() + kw.slice(1);
+            return `<button type="button" data-kw="${kw}" class="shrink-0 px-2.5 py-1 rounded-full border font-semibold transition ${active ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-900'}">${label}</button>`;
+          }).join('');
+        wrap.querySelectorAll('[data-kw]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const kw = btn.getAttribute('data-kw');
+            const input = document.getElementById('searchInput');
+            if (searchQuery.trim().toLowerCase() === kw) {
+              searchQuery = '';
+              input.value = '';
+            } else {
+              searchQuery = kw;
+              input.value = kw;
+              activeCategory = 'Semua';
+              activeSegment = '';
+              renderCategories();
+            }
+            visibleCount = PAGE_SIZE;
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+            renderQuickKeywords();
+            renderProducts();
+            if (searchQuery) {
+              document.getElementById('productGrid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        });
+      }
+
+      document.getElementById('searchInput').addEventListener('input', e => {
+        searchQuery = e.target.value;
+        if (searchQuery.trim()) {
+          activeCategory = 'Semua';
+          renderCategories();
+        }
+        visibleCount = PAGE_SIZE;
+        document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+        renderQuickKeywords();
+        renderProducts();
+      });
+      document.getElementById('clearSearchBtn').addEventListener('click', () => { searchQuery = ''; visibleCount = PAGE_SIZE; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderQuickKeywords(); renderProducts(); });
+      document.getElementById('resetFilterBtn').addEventListener('click', () => { searchQuery = ''; activeCategory = 'Semua'; activeSegment = ''; visibleCount = PAGE_SIZE; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderCategories(); renderQuickKeywords(); renderProducts(); });
       document.getElementById('openCartBtn').addEventListener('click', () => { renderCartModal(); openModalWithHistory('cartModal'); });
       document.getElementById('floatingCartBtn').addEventListener('click', () => { renderCartModal(); openModalWithHistory('cartModal'); });
       document.getElementById('closeCartModalBtn').addEventListener('click', () => closeModalWithHistory('cartModal'));
@@ -3667,6 +3719,7 @@ let qeSku = '';
 
       renderHeaderAndStats();
       renderCategories();
+      renderQuickKeywords();
       renderProducts();
       lucide.createIcons();
       if (state.settings.apiUrl) fetchFromAppsScript(false);
