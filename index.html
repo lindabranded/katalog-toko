@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v29 — Katalog Berbasis Kategori Barang & Kasir 5 Segmen)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v30 — Tombol 14 Kategori Katalog Selalu Muncul & Sync Otomatis)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -1430,6 +1430,7 @@
       });
 
       renderHeaderAndStats();
+            renderCategories();
             renderProducts();
             renderManageModal();
             document.getElementById('syncStatusBadge').innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Live Sync Sheets';
@@ -1495,13 +1496,18 @@
         const list = ['Semua'];
         if (state.settings.fitur_promo !== false) list.push('Promo');
         if (state.settings.fitur_preorder !== false && state.variants.some(v => isPreOrder(v))) list.push('Pre-Order');
-        // Urutkan kategori yang sesuai daftar standar lebih dulu (case-insensitive)
+        // Selalu tampilkan 14 kategori standar di Katalog Pembeli
         PREFERRED_CATALOG_CATEGORIES.forEach(pref => {
           const match = found.find(c => c.toLowerCase() === pref.toLowerCase());
-          if (match && !list.includes(match)) list.push(match);
+          const label = match || pref;
+          if (!list.includes(label)) list.push(label);
         });
         // Tambahkan kategori lain dari Google Sheets yang belum masuk daftar standar
-        found.forEach(c => { if (!list.includes(c)) list.push(c); });
+        found.forEach(c => {
+          if (!list.some(existing => existing.toLowerCase() === c.toLowerCase())) {
+            list.push(c);
+          }
+        });
         return list;
       }
 
@@ -1917,7 +1923,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         const models = groupModels().filter(m => {
           if (activeCategory === 'Promo' && !m.variants.some(v => isPromoActive(v))) return false;
           if (activeCategory === 'Pre-Order' && !m.variants.some(v => isPreOrder(v))) return false;
-          if (activeCategory !== 'Semua' && activeCategory !== 'Promo' && activeCategory !== 'Pre-Order' && m.category !== activeCategory) return false;
+          if (activeCategory !== 'Semua' && activeCategory !== 'Promo' && activeCategory !== 'Pre-Order' && String(m.category || '').trim().toLowerCase() !== activeCategory.trim().toLowerCase()) return false;
           if (activeSegment && !m.variants.some(v => variantMatchesSegment(v, activeSegment))) return false;
           if (!q) return true;
           const text = [m.name, m.category, m.bahan, m.desc, ...m.variants.map(v => `${v.warna} ${v.ukuran} ${v.sku}`)].join(' ').toLowerCase();
