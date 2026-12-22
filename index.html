@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v23 — Katalog & Kasir Segmen Usia/Gender + Kolom Gender)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v24 — Filter Gender Dinamis, Istilah L/P/Semua & Grid 2 Baris Mobile)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -92,7 +92,7 @@
       </div>
 
       <!-- Pilihan Segmen di Katalog Pembeli (Semua, Anak Unisex, Anak Cowok, Anak Cewek, Dewasa Unisex, Dewasa Cowok, Dewasa Cewek) -->
-      <div id="catalogSegmentTabs" class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      <div id="catalogSegmentTabs" class="mt-3 space-y-1.5"></div>
       <div id="categoryTabs" class="mt-2 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
     </div>
 
@@ -874,7 +874,7 @@
             </div>
 
             <!-- Pilihan Segmen Cepat (Usia + Gender = 2 karakter pertama SKU) -->
-            <div id="cashierSegmentTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <div id="cashierSegmentTabs" class="space-y-1.5"></div>
 
             <!-- Tab Kategori Cepat Kasir -->
             <div id="cashierCategoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
@@ -1483,13 +1483,31 @@
         return list;
       }
 
+      function renderTwoRowSegmentButtons(container, selectedCode, dataAttr, showCodes) {
+        const btnHtml = (seg) => {
+          const active = seg.code === selectedCode;
+          const shortLabel = seg.code === '' ? 'Semua'
+            : seg.code === '10' ? 'Anak (Semua)'
+            : seg.code === '11' ? 'Anak Laki-laki'
+            : seg.code === '12' ? 'Anak Perempuan'
+            : seg.code === '20' ? 'Dewasa (Semua)'
+            : seg.code === '21' ? 'Dewasa Pria'
+            : 'Dewasa Wanita';
+          const codeTag = (showCodes && seg.code) ? ` <span class="text-[9px] opacity-70">(${seg.code})</span>` : '';
+          return `<button type="button" ${dataAttr}="${seg.code}" class="flex-1 min-w-0 px-1.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold border text-center leading-tight transition truncate ${active ? 'bg-amber-400 text-stone-950 border-amber-500 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'}">${shortLabel}${codeTag}</button>`;
+        };
+        const row1 = CASHIER_SEGMENTS.filter(s => s.code === '' || s.group === 'anak');
+        const row2 = CASHIER_SEGMENTS.filter(s => s.group === 'dewasa');
+        container.innerHTML = `
+          <div class="grid grid-cols-4 gap-1">${row1.map(btnHtml).join('')}</div>
+          <div class="grid grid-cols-3 gap-1">${row2.map(btnHtml).join('')}</div>
+        `;
+      }
+
       function renderCatalogSegmentTabs() {
         const el = document.getElementById('catalogSegmentTabs');
         if (!el) return;
-        el.innerHTML = CASHIER_SEGMENTS.map(seg => {
-          const active = seg.code === activeSegment;
-          return `<button type="button" data-cat-seg="${seg.code}" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${active ? 'bg-amber-400 text-stone-950 border-amber-500 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'}">${seg.label}</button>`;
-        }).join('');
+        renderTwoRowSegmentButtons(el, activeSegment, 'data-cat-seg', false);
         el.querySelectorAll('[data-cat-seg]').forEach(btn => {
           btn.addEventListener('click', () => {
             activeSegment = btn.getAttribute('data-cat-seg');
@@ -1896,7 +1914,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
           if (activeCategory === 'Promo' && !m.variants.some(v => isPromoActive(v))) return false;
           if (activeCategory === 'Pre-Order' && !m.variants.some(v => isPreOrder(v))) return false;
           if (activeCategory !== 'Semua' && activeCategory !== 'Promo' && activeCategory !== 'Pre-Order' && m.category !== activeCategory) return false;
-          if (activeSegment && !m.variants.some(v => String(v.sku || '').toLowerCase().startsWith(activeSegment))) return false;
+          if (activeSegment && !m.variants.some(v => variantMatchesSegment(v, activeSegment))) return false;
           if (!q) return true;
           const text = [m.name, m.category, m.bahan, m.desc, ...m.variants.map(v => `${v.warna} ${v.ukuran} ${v.sku}`)].join(' ').toLowerCase();
           return text.includes(q);
@@ -3038,14 +3056,36 @@ let qeSku = '';
       let cashierCategory = 'Semua';
       let cashierSegment = ''; // '', '10', '11', '12', '20', '21', '22'
       const CASHIER_SEGMENTS = [
-        { code: '', label: 'Semua' },
-        { code: '10', label: 'Anak Unisex' },
-        { code: '11', label: 'Anak Cowok' },
-        { code: '12', label: 'Anak Cewek' },
-        { code: '20', label: 'Dewasa Unisex' },
-        { code: '21', label: 'Dewasa Cowok' },
-        { code: '22', label: 'Dewasa Cewek' }
+        { code: '', label: 'Semua', group: 'all' },
+        { code: '10', label: 'Anak (Semua)', group: 'anak' },
+        { code: '11', label: 'Anak Laki-laki', group: 'anak' },
+        { code: '12', label: 'Anak Perempuan', group: 'anak' },
+        { code: '20', label: 'Dewasa (Semua)', group: 'dewasa' },
+        { code: '21', label: 'Dewasa Pria', group: 'dewasa' },
+        { code: '22', label: 'Dewasa Wanita', group: 'dewasa' }
       ];
+
+      // Helper cerdas: mencocokkan segmen berdasarkan kolom `gender` di Sheets ATAU awalan SKU
+      function variantMatchesSegment(v, segCode) {
+        if (!segCode) return true;
+        const sku = String(v.sku || '').toLowerCase();
+        const isAnakSku = sku.startsWith('1');
+        const isDewasaSku = sku.startsWith('2');
+        const gRaw = String(v.gender || '').trim().toLowerCase();
+        const catRaw = String(v.category || '').toLowerCase();
+
+        // Tentukan kelompok usia (Anak vs Dewasa)
+        const isAnak = isAnakSku || catRaw.includes('anak') || String(v.name || '').toLowerCase().includes('anak');
+        const isDewasa = isDewasaSku || catRaw.includes('dewasa') || (!isAnak && catRaw.length > 0);
+
+        if (segCode === '10') return isAnak && (gRaw === '' || gRaw.includes('unisex') || gRaw.includes('semua') || sku.startsWith('10'));
+        if (segCode === '11') return isAnak && (gRaw.includes('laki') || gRaw.includes('cowok') || gRaw.includes('pria') || (!gRaw && sku.startsWith('11')));
+        if (segCode === '12') return isAnak && (gRaw.includes('perempuan') || gRaw.includes('cewek') || gRaw.includes('wanita') || (!gRaw && sku.startsWith('12')));
+        if (segCode === '20') return isDewasa && (gRaw === '' || gRaw.includes('unisex') || gRaw.includes('semua') || sku.startsWith('20'));
+        if (segCode === '21') return isDewasa && (gRaw.includes('laki') || gRaw.includes('cowok') || gRaw.includes('pria') || (!gRaw && sku.startsWith('21')));
+        if (segCode === '22') return isDewasa && (gRaw.includes('perempuan') || gRaw.includes('cewek') || gRaw.includes('wanita') || (!gRaw && sku.startsWith('22')));
+        return sku.startsWith(segCode);
+      }
       let cpActiveModelId = null;
       let cpPickedColor = '';
       let isCashierSubmitting = false;
@@ -3167,10 +3207,7 @@ let qeSku = '';
       function renderCashierSegmentTabs() {
         const tabsEl = document.getElementById('cashierSegmentTabs');
         if (!tabsEl) return;
-        tabsEl.innerHTML = CASHIER_SEGMENTS.map(seg => {
-          const active = seg.code === cashierSegment;
-          return `<button type="button" data-cash-seg="${seg.code}" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${active ? 'bg-amber-400 text-stone-950 border-amber-500 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'}">${seg.label}${seg.code ? ` <span class="text-[9px] opacity-70">(${seg.code})</span>` : ''}</button>`;
-        }).join('');
+        renderTwoRowSegmentButtons(tabsEl, cashierSegment, 'data-cash-seg', true);
         tabsEl.querySelectorAll('[data-cash-seg]').forEach(btn => {
           btn.addEventListener('click', () => {
             cashierSegment = btn.getAttribute('data-cash-seg');
@@ -3294,7 +3331,7 @@ let qeSku = '';
           if (!hasAvailable) return false;
           if (cashierCategory !== 'Semua' && m.category !== cashierCategory) return false;
           if (cashierSegment) {
-            const matchesSeg = m.variants.some(v => String(v.sku || '').toLowerCase().startsWith(cashierSegment));
+            const matchesSeg = m.variants.some(v => variantMatchesSegment(v, cashierSegment));
             if (!matchesSeg) return false;
           }
           if (!q) return true;
