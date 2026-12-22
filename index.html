@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v25 — Label Anak L/P, (L), (P) & Grid 2 Baris Seimbang)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v26 — Kategori Kasir & Katalog Anak (L)/(P), Dewasa (L)/(P) Tanpa L/P)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -1493,9 +1493,9 @@
         const row1 = CASHIER_SEGMENTS.filter(s => s.group === 'anak');
         const row2 = CASHIER_SEGMENTS.filter(s => s.group === 'dewasa');
         container.innerHTML = `
-          <div class="grid grid-cols-[64px_1fr] gap-1.5 items-stretch">
+          <div class="grid grid-cols-[72px_1fr] gap-1.5 items-stretch">
             ${btnHtml(allSeg, 'h-full')}
-            <div class="grid grid-cols-3 gap-1">
+            <div class="grid grid-cols-2 gap-1.5">
               ${row1.map(s => btnHtml(s)).join('')}
               ${row2.map(s => btnHtml(s)).join('')}
             </div>
@@ -3056,15 +3056,13 @@ let qeSku = '';
       let cashierSegment = ''; // '', '10', '11', '12', '20', '21', '22'
       const CASHIER_SEGMENTS = [
         { code: '', label: 'Semua', group: 'all' },
-        { code: '10', label: 'Anak L/P', group: 'anak' },
         { code: '11', label: 'Anak (L)', group: 'anak' },
         { code: '12', label: 'Anak (P)', group: 'anak' },
-        { code: '20', label: 'Dewasa L/P', group: 'dewasa' },
         { code: '21', label: 'Dewasa (L)', group: 'dewasa' },
         { code: '22', label: 'Dewasa (P)', group: 'dewasa' }
       ];
 
-      // Helper cerdas: mencocokkan segmen secara ketat antara kolom `gender` di Sheets & awalan SKU
+      // Helper cerdas: pakaian L/P (Unisex/Netral) otomatis masuk ke KEDUA kategori (L) dan (P)
       function variantMatchesSegment(v, segCode) {
         if (!segCode) return true;
         const sku = String(v.sku || '').toLowerCase();
@@ -3079,14 +3077,13 @@ let qeSku = '';
 
         const isMale = gRaw.includes('laki') || gRaw.includes('cowok') || gRaw.includes('pria') || gRaw === 'l' || gRaw === '(l)';
         const isFemale = gRaw.includes('perempuan') || gRaw.includes('cewek') || gRaw.includes('wanita') || gRaw === 'p' || gRaw === '(p)';
-        const isBoth = gRaw.includes('l/p') || gRaw.includes('unisex') || gRaw.includes('netral') || gRaw.includes('semua');
+        const isBoth = gRaw.includes('l/p') || gRaw.includes('unisex') || gRaw.includes('netral') || gRaw.includes('semua') || (!isMale && !isFemale);
 
-        if (segCode === '10') return isAnak && (isBoth || (!isMale && !isFemale && sku.startsWith('10')));
-        if (segCode === '11') return isAnak && (isMale || (!gRaw && sku.startsWith('11')));
-        if (segCode === '12') return isAnak && (isFemale || (!gRaw && sku.startsWith('12')));
-        if (segCode === '20') return isDewasa && (isBoth || (!isMale && !isFemale && sku.startsWith('20')));
-        if (segCode === '21') return isDewasa && (isMale || (!gRaw && sku.startsWith('21')));
-        if (segCode === '22') return isDewasa && (isFemale || (!gRaw && sku.startsWith('22')));
+        // Jika L/P atau tidak dikhususkan, otomatis muncul di (L) maupun (P)
+        if (segCode === '11') return isAnak && (isMale || isBoth || sku.startsWith('10') || sku.startsWith('11'));
+        if (segCode === '12') return isAnak && (isFemale || isBoth || sku.startsWith('10') || sku.startsWith('12'));
+        if (segCode === '21') return isDewasa && (isMale || isBoth || sku.startsWith('20') || sku.startsWith('21'));
+        if (segCode === '22') return isDewasa && (isFemale || isBoth || sku.startsWith('20') || sku.startsWith('22'));
         return sku.startsWith(segCode);
       }
       let cpActiveModelId = null;
