@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v17 — Mode Kasir Lebih Ringkas tanpa Tombol Katalog Visual)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v18 — Kasir 1 Gambar per Model + Tab Kategori + Picker Warna & Ukuran)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -870,6 +870,9 @@
               <div id="cashierQrReader" class="w-full max-h-56 overflow-hidden"></div>
               <p id="cashierScanStatus" class="text-[10px] text-center text-stone-300 py-1.5 px-2 bg-stone-900/90">Siap memindai kode SKU...</p>
             </div>
+
+            <!-- Tab Kategori Cepat Kasir -->
+            <div id="cashierCategoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
           </div>
           <div id="cashierProductGrid" class="p-3 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5 flex-1"></div>
         </div>
@@ -918,6 +921,22 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Pilih Warna & Ukuran Cepat untuk Mode Kasir (1 Gambar per Model) -->
+  <div id="cashierPickerModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <div class="min-w-0">
+          <h3 id="cpModelName" class="text-sm font-bold leading-tight truncate">Pilih Warna &amp; Ukuran</h3>
+          <p id="cpModelCategory" class="text-[10px] text-amber-300 leading-tight truncate">Sekali sentuh ukuran untuk langsung masuk Nota</p>
+        </div>
+        <button id="closeCashierPickerBtn" type="button" class="p-1.5 rounded-lg hover:bg-stone-800 text-stone-300 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="cashierPickerBody" class="p-4 overflow-y-auto space-y-4"></div>
     </div>
   </div>
 
@@ -1065,7 +1084,7 @@
       }
 
       window.addEventListener('popstate', () => {
-        const modalIds = ['variantModal', 'cartModal', 'manageModal', 'quickEditModal', 'cashierModal'];
+        const modalIds = ['cashierPickerModal', 'variantModal', 'cartModal', 'manageModal', 'quickEditModal', 'cashierModal'];
         modalIds.forEach(id => {
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) {
@@ -2943,6 +2962,9 @@ let qeSku = '';
       // === LOGIKA MODE KASIR CEPAT OFFLINE ===
       let cashierCart = [];
       let cashierSearch = '';
+      let cashierCategory = 'Semua';
+      let cpActiveModelId = null;
+      let cpPickedColor = '';
       let isCashierSubmitting = false;
       let isCashierPickingFromCatalog = false;
       let html5QrScanner = null;
@@ -3059,45 +3081,159 @@ let qeSku = '';
         lucide.createIcons();
       }
 
+      function renderCashierCategoryTabs() {
+        const tabsEl = document.getElementById('cashierCategoryTabs');
+        if (!tabsEl) return;
+        const found = [...new Set(state.variants.map(v => String(v.category || '').trim()).filter(Boolean))];
+        const cats = ['Semua', ...found];
+        if (!cats.includes(cashierCategory)) cashierCategory = 'Semua';
+        tabsEl.innerHTML = cats.map(cat => {
+          const active = cat === cashierCategory;
+          return `<button type="button" data-cash-cat="${cat}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? 'bg-stone-900 text-amber-300 border-stone-900 shadow-sm' : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'}">${cat}</button>`;
+        }).join('');
+        tabsEl.querySelectorAll('[data-cash-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            cashierCategory = btn.getAttribute('data-cash-cat');
+            renderCashierCategoryTabs();
+            renderCashierProducts();
+          });
+        });
+      }
+
+      function openCashierVariantPicker(idModel) {
+        const model = groupModels().find(m => m.id_model === idModel);
+        if (!model) return;
+        const availableVariants = model.variants.filter(v => isPreOrder(v) || Math.max(0, Number(v.stock) || 0) > 0);
+        if (availableVariants.length === 0) {
+          showToast('Stok model ini sedang habis');
+          return;
+        }
+        cpActiveModelId = idModel;
+        cpPickedColor = availableVariants[0].warna;
+        document.getElementById('cpModelName').textContent = model.name;
+        document.getElementById('cpModelCategory').textContent = `${model.category} • Sekali sentuh ukuran → langsung masuk Nota`;
+        renderCashierVariantPicker();
+        openModalWithHistory('cashierPickerModal');
+      }
+
+      function renderCashierVariantPicker() {
+        const model = groupModels().find(m => m.id_model === cpActiveModelId);
+        const body = document.getElementById('cashierPickerBody');
+        if (!model || !body) return;
+        const colors = [...new Set(model.variants.map(v => v.warna))];
+        const variantsInColor = model.variants.filter(v => v.warna === cpPickedColor);
+
+        body.innerHTML = `
+          <div class="flex items-center gap-3 bg-stone-50 rounded-2xl p-2.5 border border-stone-200">
+            <div class="w-16 h-16 rounded-xl bg-white border border-stone-200 flex items-center justify-center overflow-hidden shrink-0">
+              ${garmentVisual(model, 'w-12 h-12', cpPickedColor, 260)}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-extrabold text-stone-900 truncate">${model.name}</p>
+              <p class="text-[11px] text-emerald-700 font-semibold">Warna terpilih: ${cpPickedColor}</p>
+              <p class="text-[10px] text-stone-500 mt-0.5">Klik ukuran di bawah untuk langsung +1 ke Nota</p>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-[11px] font-bold text-stone-700 mb-1.5">1. Pilih Warna</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${colors.map(c => {
+                const active = c === cpPickedColor;
+                const colorStock = model.variants.filter(v => v.warna === c).reduce((s, v) => s + Math.max(0, Number(v.stock) || 0), 0);
+                const colorPo = model.variants.some(v => v.warna === c && isPreOrder(v));
+                return `<button type="button" data-cp-color="${c}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition ${active ? 'bg-emerald-50 text-emerald-950 border-emerald-700 ring-1 ring-emerald-700/60 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'} ${!colorPo && colorStock <= 0 ? 'opacity-40 line-through' : ''}">
+                  <span class="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0" style="background:${getColorSwatch(c, getVariantCustomHex(model, c))}"></span>${c}
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div>
+            <p class="text-[11px] font-bold text-stone-700 mb-1.5">2. Sentuh Ukuran (Langsung Masuk Nota)</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              ${variantsInColor.map(v => {
+                const po = isPreOrder(v);
+                const stock = Math.max(0, Number(v.stock) || 0);
+                const out = !po && stock <= 0;
+                const inCart = cashierCart.find(c => c.sku === v.sku);
+                const price = getEffectivePrice(v, inCart ? inCart.qty + 1 : 1);
+                return `<button type="button" data-cp-add="${v.sku}" ${out ? 'disabled' : ''} class="relative rounded-xl border p-2.5 text-left transition active:scale-[0.97] ${inCart ? 'bg-emerald-50 border-emerald-600 ring-1 ring-emerald-600/40' : 'bg-white border-stone-200 hover:border-emerald-600'} ${out ? 'opacity-40 cursor-not-allowed' : ''}">
+                  ${inCart ? `<span class="absolute top-1.5 right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold flex items-center justify-center">${inCart.qty}</span>` : ''}
+                  <p class="text-sm font-extrabold text-stone-900">${cleanSizeText(v.ukuran)}</p>
+                  <p class="text-[10px] font-semibold ${po ? 'text-indigo-700' : out ? 'text-rose-600' : 'text-emerald-700'}">${po ? 'Pre-Order' : out ? 'Habis' : `Sisa: ${stock}`}</p>
+                  <p class="text-xs font-extrabold text-stone-800 mt-1">${formatRupiah(price)}</p>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        body.querySelectorAll('[data-cp-color]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            cpPickedColor = btn.getAttribute('data-cp-color');
+            renderCashierVariantPicker();
+          });
+        });
+        body.querySelectorAll('[data-cp-add]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sku = btn.getAttribute('data-cp-add');
+            const v = state.variants.find(x => x.sku === sku);
+            addToCashierCart(sku);
+            renderCashierVariantPicker();
+            if (v) showToast(`+1 ${v.name} (${cleanSizeText(v.ukuran)}, ${v.warna}) masuk Nota`);
+          });
+        });
+        lucide.createIcons();
+      }
+
       function renderCashierProducts() {
+        renderCashierCategoryTabs();
         const grid = document.getElementById('cashierProductGrid');
         if (!grid) return;
         const q = cashierSearch.trim().toLowerCase();
-        const list = state.variants.filter(v => {
+
+        // Kelompokkan 1 gambar per model & otomatis sembunyikan model yang stoknya 0
+        const models = groupModels().filter(m => {
+          const hasAvailable = m.variants.some(v => isPreOrder(v) || Math.max(0, Number(v.stock) || 0) > 0);
+          if (!hasAvailable) return false;
+          if (cashierCategory !== 'Semua' && m.category !== cashierCategory) return false;
           if (!q) return true;
-          return `${v.sku} ${v.name} ${v.category} ${v.warna} ${cleanSizeText(v.ukuran)}`.toLowerCase().includes(q);
+          const haystack = [m.name, m.category, m.bahan, ...m.variants.map(v => `${v.sku} ${v.warna} ${cleanSizeText(v.ukuran)}`)].join(' ').toLowerCase();
+          return haystack.includes(q);
         });
-        if (list.length === 0) {
-          grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-stone-400">Barang / kode SKU tidak ditemukan.</div>`;
+
+        if (models.length === 0) {
+          grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-stone-400">Model barang yang tersedia tidak ditemukan.</div>`;
           return;
         }
-        grid.innerHTML = list.map(v => {
-          const img = getSmartVariantPhotoUrl(v, 220);
-          const stock = Math.max(0, Number(v.stock) || 0);
-          const inCart = cashierCart.find(c => c.sku === v.sku);
-          const price = getEffectivePrice(v, inCart ? inCart.qty + 1 : 1);
-          const out = !isPreOrder(v) && stock <= 0;
+
+        grid.innerHTML = models.map(m => {
+          const totalStock = m.variants.reduce((s, v) => s + Math.max(0, Number(v.stock) || 0), 0);
+          const colorCount = [...new Set(m.variants.map(v => v.warna))].length;
+          const minPrice = Math.min(...m.variants.map(v => getEffectivePrice(v, 1)));
+          const inCartQty = cashierCart.filter(c => m.variants.some(v => v.sku === c.sku)).reduce((s, c) => s + c.qty, 0);
+          const img = normalizeDriveUrl(m.foto_url, 260);
           return `
-            <button type="button" data-cashier-add="${v.sku}" ${out ? 'disabled' : ''} class="relative text-left bg-white rounded-xl border ${inCart ? 'border-emerald-600 ring-2 ring-emerald-500/30' : 'border-stone-200 hover:border-emerald-500'} p-2 flex flex-col gap-1.5 shadow-sm transition active:scale-[0.98] ${out ? 'opacity-50 cursor-not-allowed' : ''}">
-              ${inCart ? `<span class="absolute top-1.5 right-1.5 z-10 min-w-[22px] h-5 px-1.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold flex items-center justify-center shadow">${inCart.qty}</span>` : ''}
+            <button type="button" data-cashier-model="${m.id_model}" class="relative text-left bg-white rounded-xl border ${inCartQty > 0 ? 'border-emerald-600 ring-2 ring-emerald-500/30' : 'border-stone-200 hover:border-emerald-500'} p-2 flex flex-col gap-1.5 shadow-sm transition active:scale-[0.98]">
+              ${inCartQty > 0 ? `<span class="absolute top-1.5 right-1.5 z-10 min-w-[22px] h-5 px-1.5 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold flex items-center justify-center shadow">${inCartQty}</span>` : ''}
               <div class="w-full h-24 rounded-lg bg-stone-50 flex items-center justify-center overflow-hidden border border-stone-100">
-                ${img ? `<img src="${img}" alt="${v.name}" class="w-full h-full object-contain p-1 mix-blend-multiply" loading="lazy" />` : `<i data-lucide="shirt" class="w-7 h-7 text-stone-300"></i>`}
+                ${img ? `<img src="${img}" alt="${m.name}" class="w-full h-full object-contain p-1 mix-blend-multiply" loading="lazy" />` : `<i data-lucide="shirt" class="w-7 h-7 text-stone-300"></i>`}
               </div>
               <div class="min-w-0 w-full">
-                <p class="text-[9px] font-bold text-emerald-700 truncate">${v.sku}</p>
-                <p class="text-[11px] font-bold text-stone-900 leading-tight line-clamp-2">${v.name}</p>
-                <p class="text-[10px] text-stone-500 truncate">${cleanSizeText(v.ukuran)} • ${v.warna}</p>
+                <p class="text-[9px] font-bold text-emerald-700 truncate">${m.category} • ${colorCount} warna</p>
+                <p class="text-[11px] font-bold text-stone-900 leading-tight line-clamp-2">${m.name}</p>
               </div>
               <div class="mt-auto w-full flex items-center justify-between pt-1 border-t border-stone-100">
-                <span class="text-xs font-extrabold text-emerald-900">${formatRupiah(price)}</span>
-                <span class="text-[9px] font-bold ${stock > 0 ? 'text-stone-500' : 'text-rose-600'}">Stok: ${stock}</span>
+                <span class="text-xs font-extrabold text-emerald-900">${formatRupiah(minPrice)}</span>
+                <span class="text-[9px] font-bold text-stone-500">Stok: ${totalStock}</span>
               </div>
             </button>
           `;
         }).join('');
 
-        grid.querySelectorAll('[data-cashier-add]').forEach(btn => {
-          btn.addEventListener('click', () => addToCashierCart(btn.getAttribute('data-cashier-add')));
+        grid.querySelectorAll('[data-cashier-model]').forEach(btn => {
+          btn.addEventListener('click', () => openCashierVariantPicker(btn.getAttribute('data-cashier-model')));
         });
         lucide.createIcons();
       }
@@ -3193,6 +3329,8 @@ let qeSku = '';
 
       document.getElementById('openCashierBtn').addEventListener('click', openCashierModal);
       document.getElementById('closeCashierModalBtn').addEventListener('click', () => { stopCashierScanner(); closeModalWithHistory('cashierModal'); });
+      document.getElementById('closeCashierPickerBtn').addEventListener('click', () => closeModalWithHistory('cashierPickerModal'));
+      document.getElementById('cashierPickerModal').addEventListener('click', e => { if (e.target.id === 'cashierPickerModal') closeModalWithHistory('cashierPickerModal'); });
       document.getElementById('cashierScanBtn').addEventListener('click', () => {
         const wrap = document.getElementById('cashierScannerWrap');
         if (wrap && !wrap.classList.contains('hidden')) stopCashierScanner();
