@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v24 — Filter Gender Dinamis, Istilah L/P/Semua & Grid 2 Baris Mobile)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v25 — Label Anak L/P, (L), (P) & Grid 2 Baris Seimbang)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -1484,23 +1484,22 @@
       }
 
       function renderTwoRowSegmentButtons(container, selectedCode, dataAttr, showCodes) {
-        const btnHtml = (seg) => {
+        const btnHtml = (seg, extraClass = '') => {
           const active = seg.code === selectedCode;
-          const shortLabel = seg.code === '' ? 'Semua'
-            : seg.code === '10' ? 'Anak (Semua)'
-            : seg.code === '11' ? 'Anak Laki-laki'
-            : seg.code === '12' ? 'Anak Perempuan'
-            : seg.code === '20' ? 'Dewasa (Semua)'
-            : seg.code === '21' ? 'Dewasa Pria'
-            : 'Dewasa Wanita';
           const codeTag = (showCodes && seg.code) ? ` <span class="text-[9px] opacity-70">(${seg.code})</span>` : '';
-          return `<button type="button" ${dataAttr}="${seg.code}" class="flex-1 min-w-0 px-1.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold border text-center leading-tight transition truncate ${active ? 'bg-amber-400 text-stone-950 border-amber-500 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'}">${shortLabel}${codeTag}</button>`;
+          return `<button type="button" ${dataAttr}="${seg.code}" class="${extraClass} px-1.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold border text-center leading-tight transition truncate flex items-center justify-center ${active ? 'bg-amber-400 text-stone-950 border-amber-500 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'}">${seg.label}${codeTag}</button>`;
         };
-        const row1 = CASHIER_SEGMENTS.filter(s => s.code === '' || s.group === 'anak');
+        const allSeg = CASHIER_SEGMENTS.find(s => s.code === '');
+        const row1 = CASHIER_SEGMENTS.filter(s => s.group === 'anak');
         const row2 = CASHIER_SEGMENTS.filter(s => s.group === 'dewasa');
         container.innerHTML = `
-          <div class="grid grid-cols-4 gap-1">${row1.map(btnHtml).join('')}</div>
-          <div class="grid grid-cols-3 gap-1">${row2.map(btnHtml).join('')}</div>
+          <div class="grid grid-cols-[64px_1fr] gap-1.5 items-stretch">
+            ${btnHtml(allSeg, 'h-full')}
+            <div class="grid grid-cols-3 gap-1">
+              ${row1.map(s => btnHtml(s)).join('')}
+              ${row2.map(s => btnHtml(s)).join('')}
+            </div>
+          </div>
         `;
       }
 
@@ -3057,15 +3056,15 @@ let qeSku = '';
       let cashierSegment = ''; // '', '10', '11', '12', '20', '21', '22'
       const CASHIER_SEGMENTS = [
         { code: '', label: 'Semua', group: 'all' },
-        { code: '10', label: 'Anak (Semua)', group: 'anak' },
-        { code: '11', label: 'Anak Laki-laki', group: 'anak' },
-        { code: '12', label: 'Anak Perempuan', group: 'anak' },
-        { code: '20', label: 'Dewasa (Semua)', group: 'dewasa' },
-        { code: '21', label: 'Dewasa Pria', group: 'dewasa' },
-        { code: '22', label: 'Dewasa Wanita', group: 'dewasa' }
+        { code: '10', label: 'Anak L/P', group: 'anak' },
+        { code: '11', label: 'Anak (L)', group: 'anak' },
+        { code: '12', label: 'Anak (P)', group: 'anak' },
+        { code: '20', label: 'Dewasa L/P', group: 'dewasa' },
+        { code: '21', label: 'Dewasa (L)', group: 'dewasa' },
+        { code: '22', label: 'Dewasa (P)', group: 'dewasa' }
       ];
 
-      // Helper cerdas: mencocokkan segmen berdasarkan kolom `gender` di Sheets ATAU awalan SKU
+      // Helper cerdas: mencocokkan segmen secara ketat antara kolom `gender` di Sheets & awalan SKU
       function variantMatchesSegment(v, segCode) {
         if (!segCode) return true;
         const sku = String(v.sku || '').toLowerCase();
@@ -3078,12 +3077,16 @@ let qeSku = '';
         const isAnak = isAnakSku || catRaw.includes('anak') || String(v.name || '').toLowerCase().includes('anak');
         const isDewasa = isDewasaSku || catRaw.includes('dewasa') || (!isAnak && catRaw.length > 0);
 
-        if (segCode === '10') return isAnak && (gRaw === '' || gRaw.includes('unisex') || gRaw.includes('semua') || sku.startsWith('10'));
-        if (segCode === '11') return isAnak && (gRaw.includes('laki') || gRaw.includes('cowok') || gRaw.includes('pria') || (!gRaw && sku.startsWith('11')));
-        if (segCode === '12') return isAnak && (gRaw.includes('perempuan') || gRaw.includes('cewek') || gRaw.includes('wanita') || (!gRaw && sku.startsWith('12')));
-        if (segCode === '20') return isDewasa && (gRaw === '' || gRaw.includes('unisex') || gRaw.includes('semua') || sku.startsWith('20'));
-        if (segCode === '21') return isDewasa && (gRaw.includes('laki') || gRaw.includes('cowok') || gRaw.includes('pria') || (!gRaw && sku.startsWith('21')));
-        if (segCode === '22') return isDewasa && (gRaw.includes('perempuan') || gRaw.includes('cewek') || gRaw.includes('wanita') || (!gRaw && sku.startsWith('22')));
+        const isMale = gRaw.includes('laki') || gRaw.includes('cowok') || gRaw.includes('pria') || gRaw === 'l' || gRaw === '(l)';
+        const isFemale = gRaw.includes('perempuan') || gRaw.includes('cewek') || gRaw.includes('wanita') || gRaw === 'p' || gRaw === '(p)';
+        const isBoth = gRaw.includes('l/p') || gRaw.includes('unisex') || gRaw.includes('netral') || gRaw.includes('semua');
+
+        if (segCode === '10') return isAnak && (isBoth || (!isMale && !isFemale && sku.startsWith('10')));
+        if (segCode === '11') return isAnak && (isMale || (!gRaw && sku.startsWith('11')));
+        if (segCode === '12') return isAnak && (isFemale || (!gRaw && sku.startsWith('12')));
+        if (segCode === '20') return isDewasa && (isBoth || (!isMale && !isFemale && sku.startsWith('20')));
+        if (segCode === '21') return isDewasa && (isMale || (!gRaw && sku.startsWith('21')));
+        if (segCode === '22') return isDewasa && (isFemale || (!gRaw && sku.startsWith('22')));
         return sku.startsWith(segCode);
       }
       let cpActiveModelId = null;
