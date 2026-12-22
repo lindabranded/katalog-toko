@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v18 — Kasir 1 Gambar per Model + Tab Kategori + Picker Warna & Ukuran)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v19 — Fix Tombol Silang & Back Popup Picker Kasir)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -936,7 +936,12 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="cashierPickerBody" class="p-4 overflow-y-auto space-y-4"></div>
+      <div id="cashierPickerBody" class="p-4 overflow-y-auto space-y-4 flex-1"></div>
+      <div class="p-3 border-t border-stone-200 bg-stone-50 shrink-0">
+        <button id="doneCashierPickerBtn" type="button" class="w-full rounded-xl bg-stone-900 hover:bg-stone-800 text-amber-300 font-bold text-xs py-2.5 px-4 transition shadow-sm">
+          ✓ Selesai / Pilih Barang Lain
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1085,12 +1090,13 @@
 
       window.addEventListener('popstate', () => {
         const modalIds = ['cashierPickerModal', 'variantModal', 'cartModal', 'manageModal', 'quickEditModal', 'cashierModal'];
-        modalIds.forEach(id => {
+        for (const id of modalIds) {
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) {
             el.classList.add('hidden');
+            break;
           }
-        });
+        }
       });
 
       function loadState() {
@@ -3330,6 +3336,7 @@ let qeSku = '';
       document.getElementById('openCashierBtn').addEventListener('click', openCashierModal);
       document.getElementById('closeCashierModalBtn').addEventListener('click', () => { stopCashierScanner(); closeModalWithHistory('cashierModal'); });
       document.getElementById('closeCashierPickerBtn').addEventListener('click', () => closeModalWithHistory('cashierPickerModal'));
+      document.getElementById('doneCashierPickerBtn').addEventListener('click', () => closeModalWithHistory('cashierPickerModal'));
       document.getElementById('cashierPickerModal').addEventListener('click', e => { if (e.target.id === 'cashierPickerModal') closeModalWithHistory('cashierPickerModal'); });
       document.getElementById('cashierScanBtn').addEventListener('click', () => {
         const wrap = document.getElementById('cashierScannerWrap');
