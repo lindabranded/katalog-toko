@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v19 — Fix Tombol Silang & Back Popup Picker Kasir)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v20 — Fix Permanen Back & Silang Mode Kasir Tetap di Menu Kasir)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -1068,14 +1068,22 @@
       const PAGE_SIZE = 12;
       let visibleCount = PAGE_SIZE;
 
-      // === NAVIGASI TOMBOL BACK HP / USAP KEMBALI UNTUK MODAL ===
+      // === NAVIGASI TOMBOL BACK HP / USAP KEMBALI UNTUK MODAL (DENGAN STACK AMAN) ===
+      const openModalStack = [];
+      let ignoreNextPopstate = false;
+
       function openModalWithHistory(modalId) {
         const el = document.getElementById(modalId);
         if (!el) return;
         const wasHidden = el.classList.contains('hidden');
         el.classList.remove('hidden');
-        if (wasHidden && window.history && window.history.pushState) {
-          window.history.pushState({ modalId }, '', window.location.href);
+        if (wasHidden) {
+          const idx = openModalStack.indexOf(modalId);
+          if (idx > -1) openModalStack.splice(idx, 1);
+          openModalStack.push(modalId);
+          if (window.history && window.history.pushState) {
+            window.history.pushState({ modalId, stackDepth: openModalStack.length }, '', window.location.href);
+          }
         }
       }
 
@@ -1083,17 +1091,51 @@
         const el = document.getElementById(modalId);
         if (!el || el.classList.contains('hidden')) return;
         el.classList.add('hidden');
+        const idx = openModalStack.indexOf(modalId);
+        if (idx > -1) openModalStack.splice(idx, 1);
+        // Hanya pop history jika yang ditutup memang modal teratas, tanpa menutup modal di bawahnya
+        if (modalId === 'cashierPickerModal') {
+          // Pastikan cashierModal tetap terbuka
+          const cm = document.getElementById('cashierModal');
+          if (cm && openModalStack.includes('cashierModal')) {
+            cm.classList.remove('hidden');
+          }
+          if (window.history && window.history.state && window.history.state.modalId === 'cashierPickerModal') {
+            ignoreNextPopstate = true;
+            window.history.back();
+          }
+          return;
+        }
         if (window.history && window.history.state && window.history.state.modalId === modalId) {
+          ignoreNextPopstate = true;
           window.history.back();
         }
       }
 
       window.addEventListener('popstate', () => {
-        const modalIds = ['cashierPickerModal', 'variantModal', 'cartModal', 'manageModal', 'quickEditModal', 'cashierModal'];
+        if (ignoreNextPopstate) {
+          ignoreNextPopstate = false;
+          return;
+        }
+        // 1. Prioritas mutlak: jika popup rincian warna & ukuran (cashierPickerModal) terbuka,
+        // HANYA tutup popup itu saja dan pastikan Mode Kasir (cashierModal) tetap terbuka!
+        const picker = document.getElementById('cashierPickerModal');
+        if (picker && !picker.classList.contains('hidden')) {
+          picker.classList.add('hidden');
+          const idx = openModalStack.indexOf('cashierPickerModal');
+          if (idx > -1) openModalStack.splice(idx, 1);
+          const cm = document.getElementById('cashierModal');
+          if (cm) cm.classList.remove('hidden');
+          return;
+        }
+        // 2. Jika tidak, tutup hanya 1 modal teratas yang sedang terbuka
+        const modalIds = ['variantModal', 'cartModal', 'manageModal', 'quickEditModal', 'cashierModal'];
         for (const id of modalIds) {
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) {
             el.classList.add('hidden');
+            const idx = openModalStack.indexOf(id);
+            if (idx > -1) openModalStack.splice(idx, 1);
             break;
           }
         }
