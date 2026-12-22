@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v21 — Kasir Pintar: Kode 4 Karakter & Kode Lengkap Instan)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v22 — Kasir Segmen Usia/Gender + Pencarian 2 Digit Jenis & Merek)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -850,7 +850,7 @@
             <div class="flex gap-1.5">
               <div class="relative flex-1">
                 <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="cashierSearchInput" type="text" placeholder="Cari SKU, nama, warna, ukuran..." class="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white" />
+                <input id="cashierSearchInput" type="text" placeholder="Ketik 2 digit Jenis+Merek (mis: 63) atau SKU lengkap..." class="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white" />
               </div>
               <button id="cashierScanBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold transition shrink-0 shadow-sm" title="Scan Barcode/QR pakai Kamera HP">
                 <i data-lucide="scan-barcode" class="w-4 h-4"></i>
@@ -870,6 +870,9 @@
               <div id="cashierQrReader" class="w-full max-h-56 overflow-hidden"></div>
               <p id="cashierScanStatus" class="text-[10px] text-center text-stone-300 py-1.5 px-2 bg-stone-900/90">Siap memindai kode SKU...</p>
             </div>
+
+            <!-- Pilihan Segmen Cepat (Usia + Gender = 2 karakter pertama SKU) -->
+            <div id="cashierSegmentTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
 
             <!-- Tab Kategori Cepat Kasir -->
             <div id="cashierCategoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
@@ -3011,6 +3014,16 @@ let qeSku = '';
       let cashierCart = [];
       let cashierSearch = '';
       let cashierCategory = 'Semua';
+      let cashierSegment = ''; // '', '10', '11', '12', '20', '21', '22'
+      const CASHIER_SEGMENTS = [
+        { code: '', label: 'Semua' },
+        { code: '10', label: 'Anak Unisex' },
+        { code: '11', label: 'Anak Cowok' },
+        { code: '12', label: 'Anak Cewek' },
+        { code: '20', label: 'Dewasa Unisex' },
+        { code: '21', label: 'Dewasa Cowok' },
+        { code: '22', label: 'Dewasa Cewek' }
+      ];
       let cpActiveModelId = null;
       let cpPickedColor = '';
       let isCashierSubmitting = false;
@@ -3129,6 +3142,23 @@ let qeSku = '';
         lucide.createIcons();
       }
 
+      function renderCashierSegmentTabs() {
+        const tabsEl = document.getElementById('cashierSegmentTabs');
+        if (!tabsEl) return;
+        tabsEl.innerHTML = CASHIER_SEGMENTS.map(seg => {
+          const active = seg.code === cashierSegment;
+          return `<button type="button" data-cash-seg="${seg.code}" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${active ? 'bg-amber-400 text-stone-950 border-amber-500 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'}">${seg.label}${seg.code ? ` <span class="text-[9px] opacity-70">(${seg.code})</span>` : ''}</button>`;
+        }).join('');
+        tabsEl.querySelectorAll('[data-cash-seg]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            cashierSegment = btn.getAttribute('data-cash-seg');
+            renderCashierSegmentTabs();
+            renderCashierProducts();
+            document.getElementById('cashierSearchInput')?.focus();
+          });
+        });
+      }
+
       function renderCashierCategoryTabs() {
         const tabsEl = document.getElementById('cashierCategoryTabs');
         if (!tabsEl) return;
@@ -3235,21 +3265,39 @@ let qeSku = '';
         lucide.createIcons();
       }
 
-      function renderCashierProducts() {
-        renderCashierCategoryTabs();
-        const grid = document.getElementById('cashierProductGrid');
-        if (!grid) return;
+      function getMatchedCashierModels() {
         const q = cashierSearch.trim().toLowerCase();
-
-        // Kelompokkan 1 gambar per model & otomatis sembunyikan model yang stoknya 0
-        const models = groupModels().filter(m => {
+        return groupModels().filter(m => {
           const hasAvailable = m.variants.some(v => isPreOrder(v) || Math.max(0, Number(v.stock) || 0) > 0);
           if (!hasAvailable) return false;
           if (cashierCategory !== 'Semua' && m.category !== cashierCategory) return false;
+          if (cashierSegment) {
+            const matchesSeg = m.variants.some(v => String(v.sku || '').toLowerCase().startsWith(cashierSegment));
+            if (!matchesSeg) return false;
+          }
           if (!q) return true;
+          // Jika segmen dipilih & kasir mengetik 2 digit (karakter ke-3 & ke-4: Jenis+Merek), cocokkan awalan Segmen+Kode
+          if (cashierSegment && q.length <= 2) {
+            const prefix = cashierSegment + q;
+            if (m.variants.some(v => String(v.sku || '').toLowerCase().startsWith(prefix))) return true;
+          }
+          // Jika tanpa segmen & kasir mengetik 2 karakter Jenis+Merek, cocokkan posisi ke-3 & ke-4 SKU
+          if (!cashierSegment && q.length === 2) {
+            if (m.variants.some(v => String(v.sku || '').toLowerCase().slice(2, 4) === q)) return true;
+          }
           const haystack = [m.name, m.category, m.bahan, ...m.variants.map(v => `${v.sku} ${v.warna} ${cleanSizeText(v.ukuran)}`)].join(' ').toLowerCase();
           return haystack.includes(q);
         });
+      }
+
+      function renderCashierProducts() {
+        renderCashierSegmentTabs();
+        renderCashierCategoryTabs();
+        const grid = document.getElementById('cashierProductGrid');
+        if (!grid) return;
+
+        // Kelompokkan 1 gambar per model & otomatis sembunyikan model yang stoknya 0
+        const models = getMatchedCashierModels();
 
         if (models.length === 0) {
           grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-stone-400">Model barang yang tersedia tidak ditemukan.</div>`;
@@ -3438,13 +3486,8 @@ let qeSku = '';
             showToast(`+1 ${exact.name} (${cleanSizeText(exact.ukuran)}, ${exact.warna}) masuk Nota`);
             return;
           }
-          // 2. Jika mengetik kode 4 karakter (atau potongan lain) & hanya ada 1 model cocok -> langsung buka popup warna & ukuran
-          const matchedModels = groupModels().filter(m => {
-            const hasAvailable = m.variants.some(v => isPreOrder(v) || Math.max(0, Number(v.stock) || 0) > 0);
-            if (!hasAvailable) return false;
-            const haystack = [m.name, m.category, m.bahan, ...m.variants.map(v => `${v.sku} ${v.warna} ${cleanSizeText(v.ukuran)}`)].join(' ').toLowerCase();
-            return haystack.includes(q);
-          });
+          // 2. Jika mengetik 2 digit Jenis+Merek (dengan/tanpa segmen) & hanya ada 1 model cocok -> langsung buka popup warna & ukuran
+          const matchedModels = getMatchedCashierModels();
           if (matchedModels.length === 1) {
             openCashierVariantPicker(matchedModels[0].id_model);
           }
@@ -3452,6 +3495,7 @@ let qeSku = '';
       });
       document.getElementById('cashierClearSearchBtn').addEventListener('click', () => {
         cashierSearch = '';
+        cashierSegment = '';
         document.getElementById('cashierSearchInput').value = '';
         renderCashierProducts();
       });
