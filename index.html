@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v39 — Kasir Hybrid (Segmen & Jenis Barang di Atas, Tanpa Auto-Focus))</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v41 — Tampilan Ramping & Ergonomis (Header Padat, 1 Baris Geser))</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -70,29 +70,19 @@
   </header>
 
   <main class="max-w-5xl mx-auto px-4 pt-4">
-    <div class="bg-white rounded-2xl border border-[#e7e0d4] p-3 sm:p-4 shadow-[0_2px_10px_rgba(41,37,36,0.04)] mb-4">
-      <div class="space-y-2">
-        <div class="relative w-full">
-          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="search" name="cari_produk_katalog" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="searchbox" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" placeholder="Cari oblong, kaos, kemeja, hem, celana, kulot, gamis, kerudung, jilbab, mukena, dalaman, bh, cd, bra, sandal, sepatu..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition" />
-          <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-        <div id="quickKeywords" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-[11px]">
-          <span class="text-stone-400 font-medium shrink-0 mr-0.5">Cari cepat:</span>
-        </div>
+    <div class="bg-white rounded-xl border border-[#e7e0d4] p-2 sm:p-2.5 shadow-[0_2px_8px_rgba(41,37,36,0.04)] mb-3">
+      <div class="relative w-full">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="searchInput" type="search" name="cari_produk_katalog" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="searchbox" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" placeholder="Cari oblong, kaos, kemeja, celana, gamis, kerudung, mukena, dalaman, sandal..." class="w-full rounded-lg border border-stone-200 bg-stone-50 pl-8 pr-8 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition" />
+        <button id="clearSearchBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-0.5">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
       </div>
 
-      <!-- Kategori Barang untuk Pembeli (2 Baris Geser Rapi di HP) -->
-      <div class="mt-3 space-y-1">
-        <div class="flex items-center justify-between text-[10px] text-stone-400 font-medium px-0.5 sm:hidden">
-          <span>Pilih Kategori:</span>
-          <span class="inline-flex items-center gap-0.5 text-emerald-700 font-semibold">Geser &rarr;</span>
-        </div>
-        <div class="overflow-x-auto no-scrollbar pb-1">
-          <div id="categoryTabs" class="grid grid-rows-2 grid-flow-col auto-cols-max gap-1.5 w-max"></div>
-        </div>
+      <!-- Kategori Barang untuk Pembeli (1 Baris Geser Horizontal Ramping) -->
+      <div class="mt-1.5 flex items-center gap-1.5">
+        <div id="categoryTabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar flex-1"></div>
+        <span class="text-[10px] text-emerald-700 font-semibold shrink-0 sm:hidden">Geser &rarr;</span>
       </div>
     </div>
 
@@ -848,24 +838,27 @@
       <div id="cashierWorkspace" class="hidden flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         <!-- Kiri: Pencarian Kode SKU & Grid Gambar Barang (Sentuh = Tambah) -->
         <div class="flex-1 flex flex-col min-h-0 border-b lg:border-b-0 lg:border-r border-stone-200 bg-stone-50/70">
-          <div class="p-2.5 bg-white border-b border-stone-200 space-y-2 shrink-0">
+          <div class="p-2 bg-white border-b border-stone-200 space-y-1.5 shrink-0">
             <!-- 1. Pilihan Segmen Cepat (Usia + Gender) di paling atas -->
-            <div id="cashierSegmentTabs" class="space-y-1.5"></div>
+            <div id="cashierSegmentTabs"></div>
 
-            <!-- 2. Tab Jenis Barang (Langsung terlihat semua di bawah segmen) -->
-            <div id="cashierCategoryTabs" class="flex flex-wrap items-center gap-1.5 pt-0.5"></div>
+            <!-- 2. Tab Jenis Barang (1 Baris Geser Horizontal Ramping) -->
+            <div class="flex items-center gap-1">
+              <div id="cashierCategoryTabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar flex-1"></div>
+              <span class="text-[9.5px] text-amber-700 font-semibold shrink-0 sm:hidden">Geser &rarr;</span>
+            </div>
 
-            <!-- 3. Pencarian 2 Digit Kode / SKU / Scan (di bawah pilihan jenis barang, tanpa auto-focus) -->
-            <div class="flex gap-1.5 pt-0.5">
+            <!-- 3. Pencarian 2 Digit Kode / SKU / Scan (tanpa auto-focus) -->
+            <div class="flex gap-1">
               <div class="relative flex-1">
-                <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="cashierSearchInput" type="text" readonly onfocus="this.removeAttribute('readonly');" placeholder="Ketik 2 digit kode (mis: 63) atau nama/SKU..." class="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white" />
+                <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="cashierSearchInput" type="text" readonly onfocus="this.removeAttribute('readonly');" placeholder="Ketik 2 digit kode (mis: 63) atau nama/SKU..." class="w-full rounded-lg border border-stone-300 bg-stone-50 pl-8 pr-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white" />
               </div>
-              <button id="cashierScanBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold transition shrink-0 shadow-sm" title="Scan Barcode/QR pakai Kamera HP">
-                <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+              <button id="cashierScanBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold transition shrink-0 shadow-sm" title="Scan Barcode/QR pakai Kamera HP">
+                <i data-lucide="scan-barcode" class="w-3.5 h-3.5"></i>
                 <span>Scan</span>
               </button>
-              <button id="cashierClearSearchBtn" type="button" class="px-2.5 py-2 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-600 text-xs font-bold shrink-0">Reset</button>
+              <button id="cashierClearSearchBtn" type="button" class="px-2 py-1.5 rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-600 text-xs font-bold shrink-0">Reset</button>
             </div>
 
             <!-- Area Kamera Barcode Scanner (Hidden by default) -->
@@ -1524,7 +1517,7 @@
             ${CASHIER_SEGMENTS.map(seg => {
               const active = seg.code === selectedCode;
               const compactLabel = seg.label.replace(' (', '(');
-              return `<button type="button" ${dataAttr}="${seg.code}" class="w-full px-0.5 py-1.5 rounded-lg text-[9.5px] sm:text-[11px] font-bold border text-center leading-tight transition whitespace-nowrap flex items-center justify-center ${active ? 'bg-amber-400 text-stone-950 border-amber-500 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'}">${compactLabel}</button>`;
+              return `<button type="button" ${dataAttr}="${seg.code}" class="w-full px-0.5 py-1 rounded-lg text-[9.5px] sm:text-[11px] font-bold border text-center leading-tight transition whitespace-nowrap flex items-center justify-center ${active ? 'bg-amber-400 text-stone-950 border-amber-500 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'}">${compactLabel}</button>`;
             }).join('')}
           </div>
         `;
@@ -1550,7 +1543,7 @@
             ? (isPromoTab ? 'bg-rose-600 text-white border-rose-600' : isPoTab ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-emerald-900 text-white border-emerald-900')
             : (isPromoTab ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' : isPoTab ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100');
           const label = isPromoTab ? `🔥 Promo (${promoCount})` : isPoTab ? `🕒 Pre-Order (${poCount})` : cat;
-          return `<button type="button" data-cat="${cat}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${cls}">${label}</button>`;
+          return `<button type="button" data-cat="${cat}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] leading-tight font-semibold border transition ${cls}">${label}</button>`;
         }).join('');
         el.querySelectorAll('[data-cat]').forEach(btn => btn.addEventListener('click', () => {
           activeCategory = btn.getAttribute('data-cat'); visibleCount = PAGE_SIZE; renderCategories(); renderProducts();
@@ -2645,7 +2638,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         sInput.value = '';
         setTimeout(() => { if (sInput.value.includes('script.google.com')) sInput.value = ''; }, 300);
       }
-      renderQuickKeywords();
+      if (document.getElementById("quickKeywords")) renderQuickKeywords();
             renderProducts();
             if (searchQuery) {
               document.getElementById('productGrid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2665,11 +2658,11 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         }
         visibleCount = PAGE_SIZE;
         document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
-        renderQuickKeywords();
+        if (document.getElementById("quickKeywords")) renderQuickKeywords();
         renderProducts();
       });
-      document.getElementById('clearSearchBtn').addEventListener('click', () => { searchQuery = ''; visibleCount = PAGE_SIZE; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderQuickKeywords(); renderProducts(); });
-      document.getElementById('resetFilterBtn').addEventListener('click', () => { searchQuery = ''; activeCategory = 'Semua'; activeSegment = ''; visibleCount = PAGE_SIZE; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderCategories(); renderQuickKeywords(); renderProducts(); });
+      document.getElementById('clearSearchBtn').addEventListener('click', () => { searchQuery = ''; visibleCount = PAGE_SIZE; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); if (document.getElementById("quickKeywords")) renderQuickKeywords(); renderProducts(); });
+      document.getElementById('resetFilterBtn').addEventListener('click', () => { searchQuery = ''; activeCategory = 'Semua'; activeSegment = ''; visibleCount = PAGE_SIZE; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderCategories(); if (document.getElementById("quickKeywords")) renderQuickKeywords(); renderProducts(); });
       document.getElementById('openCartBtn').addEventListener('click', () => { renderCartModal(); openModalWithHistory('cartModal'); });
       document.getElementById('floatingCartBtn').addEventListener('click', () => { renderCartModal(); openModalWithHistory('cartModal'); });
       document.getElementById('closeCartModalBtn').addEventListener('click', () => closeModalWithHistory('cartModal'));
@@ -3350,7 +3343,7 @@ let qeSku = '';
         tabsEl.innerHTML = `<span class="text-[10px] font-bold text-stone-400 shrink-0 mr-0.5">Jenis:</span>` + cats.map(cat => {
           const active = cat === cashierCategory;
           const shortLabel = cat.replace(/\s+Anak$/i, '').replace(/\s+Dewasa$/i, '');
-          return `<button type="button" data-cash-cat="${cat}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? 'bg-stone-900 text-amber-300 border-stone-900 shadow-sm' : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'}">${cat === 'Semua' ? 'Semua Jenis' : shortLabel}</button>`;
+          return `<button type="button" data-cash-cat="${cat}" class="shrink-0 px-2 py-0.5 rounded-full text-[10.5px] leading-tight font-bold border transition ${active ? 'bg-stone-900 text-amber-300 border-stone-900 shadow-sm' : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'}">${cat === 'Semua' ? 'Semua' : shortLabel}</button>`;
         }).join('');
         tabsEl.querySelectorAll('[data-cash-cat]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -3748,7 +3741,7 @@ let qeSku = '';
 
       renderHeaderAndStats();
       renderCategories();
-      renderQuickKeywords();
+      if (document.getElementById("quickKeywords")) renderQuickKeywords();
       renderProducts();
       lucide.createIcons();
       if (state.settings.apiUrl) fetchFromAppsScript(false);
