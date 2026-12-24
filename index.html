@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v34 — Blokir Total Autofill Link di Kotak Pencarian)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v35 — Filter Kasir Dinamis 2-Tingkat & Cari Cepat Celana Panjang/Pendek)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -2607,9 +2607,10 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
 
       document.getElementById('loadMoreBtn')?.addEventListener('click', () => { visibleCount += PAGE_SIZE; renderProducts(); });
       const QUICK_KEYWORDS = [
-        'oblong', 'kaos', 'kemeja', 'hem', 'celana', 'kulot',
+        'celana panjang', 'celana pendek', 'cargo', 'jeans', 'boxer', 'woven',
+        'oblong', 'kaos', 'kemeja', 'hem', 'kulot',
         'gamis', 'kerudung', 'jilbab', 'mukena', 'dalaman',
-        'bh', 'bra', 'cd', 'sandal', 'sepatu', 'koko', 'jeans', 'sarung'
+        'bh', 'bra', 'cd', 'sandal', 'sepatu', 'koko', 'sarung'
       ];
 
       function renderQuickKeywords() {
@@ -3324,12 +3325,26 @@ let qeSku = '';
       function renderCashierCategoryTabs() {
         const tabsEl = document.getElementById('cashierCategoryTabs');
         if (!tabsEl) return;
-        const found = [...new Set(state.variants.map(v => String(v.category || '').trim()).filter(Boolean))];
+        // Dinamis & ergonomis: hanya tampilkan jenis barang (category) yang benar-benar ada
+        // pada segmen usia/gender yang sedang dipilih dan masih memiliki stok/PO
+        const relevantVariants = state.variants.filter(v => {
+          const hasAvail = isPreOrder(v) || Math.max(0, Number(v.stock) || 0) > 0;
+          if (!hasAvail) return false;
+          if (cashierSegment && !variantMatchesSegment(v, cashierSegment)) return false;
+          return true;
+        });
+        const found = [...new Set(relevantVariants.map(v => String(v.category || '').trim()).filter(Boolean))];
         const cats = ['Semua', ...found];
         if (!cats.includes(cashierCategory)) cashierCategory = 'Semua';
+        // Jika hanya ada 1 jenis (selain Semua), tidak perlu memakan ruang layar
+        if (found.length <= 1 && !cashierSegment) {
+          tabsEl.innerHTML = '';
+          return;
+        }
         tabsEl.innerHTML = cats.map(cat => {
           const active = cat === cashierCategory;
-          return `<button type="button" data-cash-cat="${cat}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? 'bg-stone-900 text-amber-300 border-stone-900 shadow-sm' : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'}">${cat}</button>`;
+          const shortLabel = cat.replace(/\s+Anak$/i, '').replace(/\s+Dewasa$/i, '');
+          return `<button type="button" data-cash-cat="${cat}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? 'bg-stone-900 text-amber-300 border-stone-900 shadow-sm' : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'}">${cat === 'Semua' ? 'Semua Jenis' : shortLabel}</button>`;
         }).join('');
         tabsEl.querySelectorAll('[data-cash-cat]').forEach(btn => {
           btn.addEventListener('click', () => {
