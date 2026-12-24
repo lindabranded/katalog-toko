@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v37 — Kasir Hybrid (Pilih Jenis Barang & Input 2 Digit Kode))</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v38 — Kasir Hybrid (Tanpa Auto-Focus saat Buka Kasir))</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -877,7 +877,7 @@
             <div id="cashierSegmentTabs" class="space-y-1.5"></div>
 
             <!-- Tab Kategori Cepat Kasir -->
-            <div id="cashierCategoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            <div id="cashierCategoryTabs" class="flex flex-wrap items-center gap-1.5 pt-0.5"></div>
           </div>
           <div id="cashierProductGrid" class="p-3 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5 flex-1"></div>
         </div>
@@ -3298,7 +3298,7 @@ let qeSku = '';
           document.getElementById('cashierWorkspace').classList.remove('hidden');
           renderCashierProducts();
           renderCashierCart();
-          setTimeout(() => document.getElementById('cashierSearchInput')?.focus(), 100);
+          // Tidak auto-focus ke kotak pencarian agar keyboard HP tidak menutupi pilihan Jenis Barang
         } else {
           document.getElementById('cashierPinInput').value = '';
           document.getElementById('cashierPinScreen').classList.remove('hidden');
