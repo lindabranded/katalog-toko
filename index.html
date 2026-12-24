@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v38 — Kasir Hybrid (Tanpa Auto-Focus saat Buka Kasir))</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v39 — Kasir Hybrid (Segmen & Jenis Barang di Atas, Tanpa Auto-Focus))</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -849,10 +849,17 @@
         <!-- Kiri: Pencarian Kode SKU & Grid Gambar Barang (Sentuh = Tambah) -->
         <div class="flex-1 flex flex-col min-h-0 border-b lg:border-b-0 lg:border-r border-stone-200 bg-stone-50/70">
           <div class="p-2.5 bg-white border-b border-stone-200 space-y-2 shrink-0">
-            <div class="flex gap-1.5">
+            <!-- 1. Pilihan Segmen Cepat (Usia + Gender) di paling atas -->
+            <div id="cashierSegmentTabs" class="space-y-1.5"></div>
+
+            <!-- 2. Tab Jenis Barang (Langsung terlihat semua di bawah segmen) -->
+            <div id="cashierCategoryTabs" class="flex flex-wrap items-center gap-1.5 pt-0.5"></div>
+
+            <!-- 3. Pencarian 2 Digit Kode / SKU / Scan (di bawah pilihan jenis barang, tanpa auto-focus) -->
+            <div class="flex gap-1.5 pt-0.5">
               <div class="relative flex-1">
                 <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="cashierSearchInput" type="text" placeholder="Ketik 2 digit kode (mis: 63) atau nama/SKU..." class="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white" />
+                <input id="cashierSearchInput" type="text" readonly onfocus="this.removeAttribute('readonly');" placeholder="Ketik 2 digit kode (mis: 63) atau nama/SKU..." class="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white" />
               </div>
               <button id="cashierScanBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold transition shrink-0 shadow-sm" title="Scan Barcode/QR pakai Kamera HP">
                 <i data-lucide="scan-barcode" class="w-4 h-4"></i>
@@ -872,12 +879,6 @@
               <div id="cashierQrReader" class="w-full max-h-56 overflow-hidden"></div>
               <p id="cashierScanStatus" class="text-[10px] text-center text-stone-300 py-1.5 px-2 bg-stone-900/90">Siap memindai kode SKU...</p>
             </div>
-
-            <!-- Pilihan Segmen Cepat (Usia + Gender = 2 karakter pertama SKU) -->
-            <div id="cashierSegmentTabs" class="space-y-1.5"></div>
-
-            <!-- Tab Kategori Cepat Kasir -->
-            <div id="cashierCategoryTabs" class="flex flex-wrap items-center gap-1.5 pt-0.5"></div>
           </div>
           <div id="cashierProductGrid" class="p-3 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5 flex-1"></div>
         </div>
@@ -3298,7 +3299,7 @@ let qeSku = '';
           document.getElementById('cashierWorkspace').classList.remove('hidden');
           renderCashierProducts();
           renderCashierCart();
-          // Tidak auto-focus ke kotak pencarian agar keyboard HP tidak menutupi pilihan Jenis Barang
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         } else {
           document.getElementById('cashierPinInput').value = '';
           document.getElementById('cashierPinScreen').classList.remove('hidden');
@@ -3637,7 +3638,7 @@ let qeSku = '';
           if (res.status === 'ok') {
             document.getElementById('cashierPinScreen').classList.add('hidden');
             document.getElementById('cashierWorkspace').classList.remove('hidden');
-            renderCashierProducts(); renderCashierCart(); renderProducts();
+            document.getElementById('cashierPinInput')?.blur(); renderCashierProducts(); renderCashierCart(); renderProducts();
             showToast('Mode Kasir Siap!');
           } else {
             adminPin = oldPin;
