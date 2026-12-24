@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aplikasi Toko - Mode Umum &amp; Admin 1 Pintu</title>
+  <title>Aplikasi Toko</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -34,7 +34,7 @@
       min-height: 100vh;
     }
 
-    /* ===== HEADER UTAMA (SELALU TAMPIL) ===== */
+    /* ===== HEADER ATAS (TOMBOL ADMIN ADA DI SINI) ===== */
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
@@ -69,7 +69,7 @@
       font-size: 0.9rem;
     }
 
-    .admin-controls {
+    .admin-area {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -79,7 +79,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       padding: 9px 15px;
       border: none;
       border-radius: 10px;
@@ -93,24 +93,24 @@
       transform: scale(0.98);
     }
 
-    .btn-admin-login {
+    .btn-admin {
       background: var(--primary-soft);
       color: var(--primary);
       border: 1px solid #bfdbfe;
     }
 
-    .btn-admin-login:hover {
+    .btn-admin:hover {
       background: var(--primary);
       color: #fff;
     }
 
-    .btn-admin-lock {
+    .btn-lock {
       background: var(--danger-soft);
       color: var(--danger);
       border: 1px solid #fecaca;
     }
 
-    .btn-admin-lock:hover {
+    .btn-lock:hover {
       background: var(--danger);
       color: #fff;
     }
@@ -189,12 +189,21 @@
       border-bottom-color: var(--primary);
     }
 
-    .lock-tag {
-      font-size: 0.72rem;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: #f1f5f9;
-      color: var(--muted);
+    /* ===== MENU KHUSUS ADMIN: TERSEMBUNYI SAAT MODE UMUM ===== */
+    .admin-only {
+      display: none !important;
+    }
+
+    body.is-admin .admin-only {
+      display: inline-flex !important;
+    }
+
+    body.is-admin .admin-only-block {
+      display: block !important;
+    }
+
+    .admin-only-block {
+      display: none;
     }
 
     /* ===== KONTEN UTAMA ===== */
@@ -253,23 +262,6 @@
       color: var(--primary);
     }
 
-    /* Tombol edit khusus admin (hanya muncul jika Admin Aktif) */
-    .admin-only {
-      display: none;
-    }
-
-    body.is-admin .admin-only {
-      display: inline-flex;
-    }
-
-    body.is-admin .admin-only-block {
-      display: block;
-    }
-
-    .admin-only-block {
-      display: none;
-    }
-
     .info-box {
       margin-top: 18px;
       padding: 13px 16px;
@@ -281,7 +273,7 @@
       line-height: 1.5;
     }
 
-    /* ===== MODAL LOGIN ADMIN (MUNCUL SAAT KLIK "ADMIN" DI ATAS) ===== */
+    /* ===== MODAL LOGIN ADMIN (1 KALI SAJA) ===== */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -343,12 +335,6 @@
       border-color: var(--primary);
     }
 
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
     .error-msg {
       color: var(--danger);
       font-size: 0.84rem;
@@ -360,7 +346,7 @@
 <body>
 
   <!-- ============================================ -->
-  <!-- 1. HEADER ATAS: ADA TOMBOL "ADMIN"           -->
+  <!-- 1. HEADER ATAS: TAMPILAN BERSIH SEPERTI UMUM -->
   <!-- ============================================ -->
   <header>
     <div class="brand">
@@ -368,78 +354,74 @@
       <span>Aplikasi Toko</span>
     </div>
 
-    <!-- Kontrol Admin di bagian kanan atas -->
-    <div class="admin-controls">
-      <!-- Tampil saat Mode Umum (belum login admin) -->
-      <button type="button" id="btn-open-admin" class="btn btn-admin-login" onclick="bukaModalAdmin()">
-        🔒 Admin
+    <!-- Hanya 1 tombol Admin di kanan atas -->
+    <div class="admin-area">
+      <button type="button" id="btn-open-admin" class="btn btn-admin" onclick="bukaModalAdmin()">
+        Admin
       </button>
 
-      <!-- Tampil saat Mode Admin sudah aktif -->
+      <!-- Muncul otomatis setelah password admin benar -->
       <span id="badge-admin-aktif" class="badge-admin" style="display: none;">
         <span class="pulse-dot"></span>
-        Admin Aktif
+        Mode Admin Aktif
       </span>
-      <button type="button" id="btn-logout-admin" class="btn btn-admin-lock" style="display: none;" onclick="logoutAdmin()">
-        Kunci / Keluar Admin
+      <button type="button" id="btn-logout-admin" class="btn btn-lock" style="display: none;" onclick="logoutAdmin()">
+        Keluar Admin
       </button>
     </div>
   </header>
 
   <!-- ============================================ -->
-  <!-- 2. NAVIGASI: UMUM TERBUKA, ADMIN TERPROTEKSI -->
+  <!-- 2. NAVIGASI                                  -->
+  <!-- - Mode Umum: hanya Beranda/Katalog           -->
+  <!-- - Mode Admin: otomatis muncul Kasir,         -->
+  <!--   Pemilik/Edit, dan Pengaturan               -->
   <!-- ============================================ -->
   <nav id="main-nav">
-    <!-- Menu Umum (langsung bisa diakses tanpa password) -->
     <button type="button" class="nav-btn active" onclick="bukaMenu('umum', this)">Beranda / Katalog</button>
 
-    <!-- Menu Khusus Admin (otomatis bebas password setelah 1x login di atas) -->
-    <button type="button" class="nav-btn" onclick="bukaMenu('kasir', this, true)">
-      Kasir <span class="lock-tag" data-lock-badge>🔒</span>
-    </button>
-    <button type="button" class="nav-btn" onclick="bukaMenu('pemilik', this, true)">
-      Pemilik / Edit <span class="lock-tag" data-lock-badge>🔒</span>
-    </button>
-    <button type="button" class="nav-btn" onclick="bukaMenu('pengaturan', this, true)">
-      Pengaturan <span class="lock-tag" data-lock-badge>🔒</span>
-    </button>
+    <!-- Tersembunyi bagi pengguna biasa, langsung muncul & bebas klik begitu Admin aktif -->
+    <button type="button" class="nav-btn admin-only" onclick="bukaMenu('kasir', this)">Kasir</button>
+    <button type="button" class="nav-btn admin-only" onclick="bukaMenu('pemilik', this)">Pemilik / Edit</button>
+    <button type="button" class="nav-btn admin-only" onclick="bukaMenu('pengaturan', this)">Pengaturan</button>
   </nav>
 
   <!-- ============================================ -->
-  <!-- 3. HALAMAN-HALAMAN MENU                      -->
+  <!-- 3. HALAMAN UTAMA                             -->
   <!-- ============================================ -->
   <main>
-    <!-- HALAMAN UMUM (DEFAULT PERTAMA KALI DIBUKA) -->
+    <!-- HALAMAN UMUM (langsung terbuka untuk semua pengguna) -->
     <div id="page-umum" class="menu-page active">
-      <h2>Beranda / Katalog Umum</h2>
-      <p>Halaman ini langsung terbuka saat aplikasi dibuka. Untuk mulai menggunakan fitur <strong>Edit</strong>, <strong>Kasir</strong>, dan <strong>Pengaturan</strong>, silakan klik tombol <strong>Admin</strong> di kanan atas cukup 1 kali.</p>
+      <h2>Beranda / Katalog</h2>
+      <p>Pengguna umum langsung masuk dan melihat aplikasi secara normal di sini tanpa diminta password.</p>
 
       <div class="grid-cards">
         <div class="item-card">
-          <h3>Contoh Produk A</h3>
+          <h3>Produk A</h3>
           <div class="price">Rp 15.000</div>
-          <button type="button" class="btn btn-secondary admin-only" style="margin-top:10px; font-size:0.8rem;" onclick="alert('Form edit produk terbuka (bebas PIN!)')">
-            ✏️ Edit Produk
+          <!-- Tombol Edit hanya muncul saat Mode Admin aktif -->
+          <button type="button" class="btn btn-secondary admin-only" style="margin-top:10px; font-size:0.8rem;" onclick="alert('Bebas Edit tanpa password lagi!')">
+            Edit Produk
           </button>
         </div>
         <div class="item-card">
-          <h3>Contoh Produk B</h3>
+          <h3>Produk B</h3>
           <div class="price">Rp 25.000</div>
-          <button type="button" class="btn btn-secondary admin-only" style="margin-top:10px; font-size:0.8rem;" onclick="alert('Form edit produk terbuka (bebas PIN!)')">
-            ✏️ Edit Produk
+          <button type="button" class="btn btn-secondary admin-only" style="margin-top:10px; font-size:0.8rem;" onclick="alert('Bebas Edit tanpa password lagi!')">
+            Edit Produk
           </button>
         </div>
       </div>
 
       <div class="info-box admin-only-block">
-        <strong>Mode Admin Aktif:</strong> Tombol <em>Edit Produk</em> kini muncul dan semua menu (Kasir, Pemilik, Pengaturan) bebas dibuka tanpa diminta password lagi selama tab/aplikasi belum ditutup.
+        <strong>Admin sudah aktif:</strong> Sekarang menu <em>Kasir</em>, <em>Pemilik / Edit</em>, <em>Pengaturan</em>, dan tombol <em>Edit Produk</em> sudah terbuka sepenuhnya tanpa perlu memasukkan password lagi selama aplikasi belum ditutup.
       </div>
     </div>
 
-    <!-- HALAMAN KASIR (ADMIN) -->
+    <!-- HALAMAN KASIR -->
     <div id="page-kasir" class="menu-page">
       <h2>Menu Kasir</h2>
-      <p>Langsung terbuka tanpa minta password lagi karena sesi Admin sudah aktif.</p>
+      <p>Bebas digunakan tanpa meminta password ulang.</p>
       <div class="grid-cards">
         <div class="item-card">
           <h3>Transaksi Hari Ini</h3>
@@ -452,26 +434,27 @@
       </div>
     </div>
 
-    <!-- HALAMAN PEMILIK / EDIT (ADMIN) -->
+    <!-- HALAMAN PEMILIK / EDIT -->
     <div id="page-pemilik" class="menu-page">
-      <h2>Menu Pemilik &amp; Edit Data</h2>
-      <p>Bebas mengedit harga, stok, dan melihat laporan pemilik dalam satu sesi.</p>
+      <h2>Menu Pemilik &amp; Edit</h2>
+      <p>Bebas mengedit data, harga, stok, dan melihat laporan pemilik dalam satu sesi.</p>
     </div>
 
-    <!-- HALAMAN PENGATURAN (ADMIN) -->
+    <!-- HALAMAN PENGATURAN -->
     <div id="page-pengaturan" class="menu-page">
-      <h2>Pengaturan Toko</h2>
-      <p>Tempatkan pengaturan nama toko, printer struk, dan konfigurasi lainnya di sini.</p>
+      <h2>Pengaturan</h2>
+      <p>Bebas mengatur seluruh konfigurasi aplikasi tanpa diminta password lagi.</p>
     </div>
   </main>
 
   <!-- ============================================ -->
-  <!-- 4. MODAL INPUT PASSWORD ADMIN (1 KALI SAJA)  -->
+  <!-- 4. POPUP PASSWORD (HANYA MUNCUL 1X DI AWAL   -->
+  <!--    SAAT TOMBOL ADMIN DIKLIK PERTAMA KALI)    -->
   <!-- ============================================ -->
   <div id="admin-modal" class="modal-backdrop">
     <div class="modal-card">
-      <h3>Login Admin</h3>
-      <p>Masukkan password sekali untuk membuka bebas fitur Edit, Kasir, Pemilik, dan Pengaturan.</p>
+      <h3>Akses Admin</h3>
+      <p>Masukkan password 1 kali untuk membuka penuh fitur Kasir, Edit, dan Pengaturan.</p>
 
       <form id="admin-login-form">
         <div class="form-group">
@@ -485,10 +468,8 @@
           />
         </div>
 
-        <button type="submit" class="btn btn-primary">Masuk Mode Admin</button>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" style="width:100%;" onclick="tutupModalAdmin()">Batal</button>
-        </div>
+        <button type="submit" class="btn btn-primary">Masuk</button>
+        <button type="button" class="btn btn-secondary" style="width:100%; margin-top:8px;" onclick="tutupModalAdmin()">Batal</button>
         <div id="admin-login-error" class="error-msg"></div>
       </form>
     </div>
@@ -498,18 +479,13 @@
   <!-- 5. LOGIKA SESI ADMIN 1 PINTU                 -->
   <!-- ============================================ -->
   <script>
-    const ADMIN_PIN = '1234'; // Ubah sesuai password/PIN Anda
+    const ADMIN_PIN = '1234'; // Ganti password/PIN di sini
     const SESSION_KEY = 'isAdminSessionActive';
-
-    // Menyimpan menu yang ingin dibuka user jika ia klik menu terkunci sebelum login
-    let pendingMenu = null;
-    let pendingBtn = null;
 
     function isAdmin() {
       return sessionStorage.getItem(SESSION_KEY) === 'true';
     }
 
-    // Perbarui tampilan header, ikon gembok, dan tombol edit
     function updateAdminUI() {
       const aktif = isAdmin();
       document.body.classList.toggle('is-admin', aktif);
@@ -517,11 +493,6 @@
       document.getElementById('btn-open-admin').style.display = aktif ? 'none' : 'inline-flex';
       document.getElementById('badge-admin-aktif').style.display = aktif ? 'inline-flex' : 'none';
       document.getElementById('btn-logout-admin').style.display = aktif ? 'inline-flex' : 'none';
-
-      // Sembunyikan ikon gembok di tab navigasi saat admin aktif
-      document.querySelectorAll('[data-lock-badge]').forEach(el => {
-        el.style.display = aktif ? 'none' : 'inline';
-      });
     }
 
     function bukaModalAdmin() {
@@ -534,11 +505,8 @@
 
     function tutupModalAdmin() {
       document.getElementById('admin-modal').classList.remove('show');
-      pendingMenu = null;
-      pendingBtn = null;
     }
 
-    // Submit form password admin
     document.getElementById('admin-login-form').addEventListener('submit', function (e) {
       e.preventDefault();
       const inputPin = document.getElementById('admin-pin-input').value.trim();
@@ -547,32 +515,14 @@
       if (inputPin === ADMIN_PIN) {
         sessionStorage.setItem(SESSION_KEY, 'true');
         updateAdminUI();
-        document.getElementById('admin-modal').classList.remove('show');
-
-        // Jika sebelumnya user sempat klik menu terkunci, langsung buka menu tersebut
-        if (pendingMenu) {
-          tampilkanHalaman(pendingMenu, pendingBtn);
-          pendingMenu = null;
-          pendingBtn = null;
-        }
+        tutupModalAdmin();
       } else {
         errorEl.textContent = 'Password / PIN salah!';
         document.getElementById('admin-pin-input').select();
       }
     });
 
-    // Navigasi antar menu
-    function bukaMenu(namaMenu, tombol, butuhAdmin = false) {
-      if (butuhAdmin && !isAdmin()) {
-        pendingMenu = namaMenu;
-        pendingBtn = tombol;
-        bukaModalAdmin();
-        return;
-      }
-      tampilkanHalaman(namaMenu, tombol);
-    }
-
-    function tampilkanHalaman(namaMenu, tombol) {
+    function bukaMenu(namaMenu, tombol) {
       document.querySelectorAll('.menu-page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
 
@@ -581,16 +531,15 @@
       if (tombol) tombol.classList.add('active');
     }
 
-    // Keluar / Kunci Admin -> kembali ke mode umum
     function logoutAdmin() {
       sessionStorage.removeItem(SESSION_KEY);
       updateAdminUI();
-      // Kembalikan otomatis ke halaman umum
+      // Kembalikan ke Beranda / Katalog umum
       const tombolUmum = document.querySelector('.nav-btn');
-      tampilkanHalaman('umum', tombolUmum);
+      bukaMenu('umum', tombolUmum);
     }
 
-    // Inisialisasi saat aplikasi dibuka
+    // Saat halaman dibuka, jalankan sesuai status sesi
     updateAdminUI();
   </script>
 </body>
