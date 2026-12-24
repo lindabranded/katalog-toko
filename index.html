@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v35 — Filter Kasir Dinamis 2-Tingkat & Cari Cepat Celana Panjang/Pendek)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v37 — Kasir Hybrid (Pilih Jenis Barang & Input 2 Digit Kode))</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -852,7 +852,7 @@
             <div class="flex gap-1.5">
               <div class="relative flex-1">
                 <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="cashierSearchInput" type="text" placeholder="Ketik 2 digit Jenis+Merek (mis: 63) atau SKU lengkap..." class="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white" />
+                <input id="cashierSearchInput" type="text" placeholder="Ketik 2 digit kode (mis: 63) atau nama/SKU..." class="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white" />
               </div>
               <button id="cashierScanBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold transition shrink-0 shadow-sm" title="Scan Barcode/QR pakai Kamera HP">
                 <i data-lucide="scan-barcode" class="w-4 h-4"></i>
@@ -3315,9 +3315,14 @@ let qeSku = '';
         tabsEl.querySelectorAll('[data-cash-seg]').forEach(btn => {
           btn.addEventListener('click', () => {
             cashierSegment = btn.getAttribute('data-cash-seg');
+            cashierCategory = 'Semua';
             renderCashierSegmentTabs();
+            renderCashierCategoryTabs();
             renderCashierProducts();
-            document.getElementById('cashierSearchInput')?.focus();
+            // Tidak lagi memaksa fokus ke kotak pencarian agar keyboard HP tidak muncul
+            if (document.activeElement && document.activeElement.id === 'cashierSearchInput') {
+              document.activeElement.blur();
+            }
           });
         });
       }
@@ -3336,12 +3341,12 @@ let qeSku = '';
         const found = [...new Set(relevantVariants.map(v => String(v.category || '').trim()).filter(Boolean))];
         const cats = ['Semua', ...found];
         if (!cats.includes(cashierCategory)) cashierCategory = 'Semua';
-        // Jika hanya ada 1 jenis (selain Semua), tidak perlu memakan ruang layar
-        if (found.length <= 1 && !cashierSegment) {
+        // Jika tidak ada kategori yang ditemukan sama sekali, kosongkan
+        if (found.length === 0) {
           tabsEl.innerHTML = '';
           return;
         }
-        tabsEl.innerHTML = cats.map(cat => {
+        tabsEl.innerHTML = `<span class="text-[10px] font-bold text-stone-400 shrink-0 mr-0.5">Jenis:</span>` + cats.map(cat => {
           const active = cat === cashierCategory;
           const shortLabel = cat.replace(/\s+Anak$/i, '').replace(/\s+Dewasa$/i, '');
           return `<button type="button" data-cash-cat="${cat}" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? 'bg-stone-900 text-amber-300 border-stone-900 shadow-sm' : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'}">${cat === 'Semua' ? 'Semua Jenis' : shortLabel}</button>`;
