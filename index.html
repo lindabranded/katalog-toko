@@ -71,18 +71,8 @@
 
   <main class="max-w-5xl mx-auto px-4 pt-4">
     <div class="bg-white rounded-2xl border border-[#e7e0d4] p-3 sm:p-4 shadow-[0_2px_10px_rgba(41,37,36,0.04)] mb-4">
-      <div class="space-y-2">
-        <div class="relative w-full">
-          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="search" name="cari_produk_katalog" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="searchbox" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" placeholder="Cari oblong, kaos, kemeja, hem, celana, kulot, gamis, kerudung, jilbab, mukena, dalaman, bh, cd, bra, sandal, sepatu..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#a71a2b] focus:bg-white transition" />
-          <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-
       <!-- Kategori Barang untuk Pembeli (1 Baris Gulir ke Kanan, Proporsional & Ergonomis) -->
-      <div class="mt-2.5 space-y-1.5">
+      <div class="space-y-1.5">
         <div class="flex items-center justify-between text-[10px] text-stone-400 font-medium px-0.5 sm:hidden">
           <span>Kategori:</span>
           <span class="inline-flex items-center gap-0.5 text-[#a71a2b] font-semibold">Geser kanan &rarr;</span>
@@ -2692,7 +2682,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
               renderCategories();
             }
             visibleCount = PAGE_SIZE;
-            document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+            document.getElementById('clearSearchBtn')?.classList.toggle('hidden', !searchQuery);
             const sInput = document.getElementById('searchInput');
       if (sInput) {
         sInput.value = '';
@@ -2707,7 +2697,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         });
       }
 
-      document.getElementById('searchInput').addEventListener('input', e => {
+      document.getElementById('searchInput')?.addEventListener('input', e => {
         if (e.target.value.includes('script.google.com/macros')) {
           e.target.value = '';
         }
@@ -2717,12 +2707,12 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
           renderCategories();
         }
         visibleCount = PAGE_SIZE;
-        document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+        document.getElementById('clearSearchBtn')?.classList.toggle('hidden', !searchQuery);
         renderQuickKeywords();
         renderProducts();
       });
-      document.getElementById('clearSearchBtn').addEventListener('click', () => { searchQuery = ''; visibleCount = PAGE_SIZE; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderQuickKeywords(); renderProducts(); });
-      document.getElementById('resetFilterBtn').addEventListener('click', () => { searchQuery = ''; activeCategory = 'Semua'; activeSegment = ''; visibleCount = PAGE_SIZE; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderCategories(); renderQuickKeywords(); renderProducts(); });
+      document.getElementById('clearSearchBtn')?.addEventListener('click', () => { searchQuery = ''; visibleCount = PAGE_SIZE; const si = document.getElementById('searchInput'); if (si) si.value = ''; document.getElementById('clearSearchBtn')?.classList.add('hidden'); renderQuickKeywords(); renderProducts(); });
+      document.getElementById('resetFilterBtn')?.addEventListener('click', () => { searchQuery = ''; activeCategory = 'Semua'; activeSegment = ''; visibleCount = PAGE_SIZE; const si = document.getElementById('searchInput'); if (si) si.value = ''; document.getElementById('clearSearchBtn')?.classList.add('hidden'); renderCategories(); renderQuickKeywords(); renderProducts(); });
       document.getElementById('openCartBtn').addEventListener('click', () => { renderCartModal(); openModalWithHistory('cartModal'); });
       document.getElementById('floatingCartBtn').addEventListener('click', () => { renderCartModal(); openModalWithHistory('cartModal'); });
       document.getElementById('closeCartModalBtn').addEventListener('click', () => closeModalWithHistory('cartModal'));
