@@ -636,6 +636,22 @@
                   <input id="settingFiturDetailUkuran" type="checkbox" class="rounded border-stone-300 text-[#a71a2b]" />
                   <span class="font-semibold text-stone-700 text-[11px]">Detail Ukuran</span>
                 </label>
+                <label class="inline-flex items-center gap-2 bg-white border border-stone-200 rounded-lg px-2.5 py-2 cursor-pointer">
+                  <input id="settingFiturUkuran" type="checkbox" class="rounded border-stone-300 text-[#00529C]" />
+                  <span class="font-semibold text-stone-700 text-[11px]">Kolom Ukuran</span>
+                </label>
+                <label class="inline-flex items-center gap-2 bg-white border border-stone-200 rounded-lg px-2.5 py-2 cursor-pointer">
+                  <input id="settingFiturWarna" type="checkbox" class="rounded border-stone-300 text-[#00529C]" />
+                  <span class="font-semibold text-stone-700 text-[11px]">Kolom Warna</span>
+                </label>
+                <label class="inline-flex items-center gap-2 bg-white border border-stone-200 rounded-lg px-2.5 py-2 cursor-pointer">
+                  <input id="settingFiturBahan" type="checkbox" class="rounded border-stone-300 text-[#00529C]" />
+                  <span class="font-semibold text-stone-700 text-[11px]">Kolom Bahan</span>
+                </label>
+                <label class="inline-flex items-center gap-2 bg-white border border-stone-200 rounded-lg px-2.5 py-2 cursor-pointer">
+                  <input id="settingKategoriOtomatis" type="checkbox" class="rounded border-stone-300 text-[#00529C]" />
+                  <span class="font-semibold text-stone-700 text-[11px]">Kategori dari Data</span>
+                </label>
               </div>
             </div>
 
@@ -1098,6 +1114,10 @@
         fitur_tampil_stok: true,
         fitur_berat: true,
         fitur_detail_ukuran: true,
+        fitur_ukuran: true,
+        fitur_warna: true,
+        fitur_bahan: true,
+        kategori_otomatis: true,
         fitur_preorder: true,
         fitur_diskon_hari: true,
         diskon_hari_aktif: 'Senin,Kamis',
@@ -1659,16 +1679,25 @@
       function getDynamicCategories() {
         const found = [...new Set(state.variants.map(v => String(v.category || '').trim()).filter(Boolean))];
         const list = ['Semua'];
-        if (state.settings.fitur_promo !== false) list.push('Promo');
+        if (state.settings.fitur_promo !== false && state.variants.some(v => isPromoActive(v))) list.push('Promo');
         if (state.settings.fitur_preorder !== false && state.variants.some(v => isPreOrder(v))) list.push('Pre-Order');
-        // Selalu tampilkan 14 kategori standar di Katalog Pembeli
+
+        // Mode Universal: hanya tampilkan jenis produk yang benar-benar ada di data input
+        if (state.settings.kategori_otomatis !== false) {
+          found.sort((a, b) => a.localeCompare(b, 'id')).forEach(c => {
+            if (!list.some(existing => existing.toLowerCase() === c.toLowerCase())) {
+              list.push(c);
+            }
+          });
+          return list;
+        }
+
+        // Mode Lama (khusus LINDABranded): tetap tampilkan 14 kategori standar pakaian
         PREFERRED_CATALOG_CATEGORIES.forEach(pref => {
           const match = found.find(c => c.toLowerCase() === pref.toLowerCase());
           const label = match || pref;
           if (!list.includes(label)) list.push(label);
         });
-        // Tambahkan kategori lain dari Google Sheets yang belum masuk daftar standar
-        // Kecualikan "celana panjang anak" karena digabung ke "Bawahan Anak(L)"
         found.forEach(c => {
           const low = c.toLowerCase();
           if (low.includes('celana panjang anak')) return;
@@ -1761,6 +1790,10 @@
         const detailSizeText = exactVariant && exactVariant.detail_ukuran
           ? `${exactVariant.detail_ukuran}${exactVariant.berat_gram ? ` • ±${exactVariant.berat_gram}g` : ''}`
           : (exactVariant && exactVariant.berat_gram ? `Berat ±${exactVariant.berat_gram}g` : 'Pilih ukuran di bawah untuk cek detail');
+        const showBahan = state.settings.fitur_bahan !== false && m.bahan && String(m.bahan).trim() !== '';
+        const showColor = state.settings.fitur_warna !== false && colors.filter(Boolean).length > 0;
+        const showSize = state.settings.fitur_ukuran !== false && sizes.filter(Boolean).length > 0;
+        const showDetailSize = state.settings.fitur_detail_ukuran !== false && exactVariant && exactVariant.detail_ukuran && String(exactVariant.detail_ukuran).trim() !== '';
 
         return `
           <article data-model-card="${m.id_model}" class="bg-white rounded-2xl border border-[#cfe0f0] shadow-[0_2px_10px_rgba(41,37,36,0.04)] overflow-hidden flex flex-col hover:border-[#a71a2b]/50 hover:shadow-[0_6px_20px_rgba(0,82,156,0.12)] transition ${out ? 'opacity-75' : ''}">
@@ -1780,14 +1813,15 @@
               <div>
                 <p class="text-[10px] font-bold uppercase tracking-wide text-[#a71a2b]">${m.category}${m.variants[0] && m.variants[0].gender ? ` • ${m.variants[0].gender}` : ''}</p>
                 <h3 class="text-sm font-bold text-stone-900 leading-snug mt-0.5">${m.name}</h3>
-                ${m.bahan ? `<p class="text-[11px] font-medium text-stone-600 mt-0.5">Bahan: ${m.bahan}</p>` : ''}
+                ${showBahan ? `<p class="text-[11px] font-medium text-stone-600 mt-0.5">Bahan: ${m.bahan}</p>` : ''}
               </div>
 
-              <div class="bg-gradient-to-r from-[#f0f6fc] to-[#e4effa] border border-[#cfe0f0] rounded-lg px-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] text-[11px] text-[#00529C] flex items-start gap-1.5">
+              ${showDetailSize ? `<div class="bg-gradient-to-r from-[#f0f6fc] to-[#e4effa] border border-[#cfe0f0] rounded-lg px-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] text-[11px] text-[#00529C] flex items-start gap-1.5">
                 <i data-lucide="ruler" class="w-3.5 h-3.5 text-[#a71a2b] shrink-0 mt-0.5"></i>
                 <span class="leading-tight"><strong>Info Ukuran${exactVariant ? ' (' + cleanSizeText(exactVariant.ukuran) + ')' : ''}:</strong> ${detailSizeText}</span>
-              </div>
+              </div>` : ''}
 
+              ${showColor ? `
               <div>
                 <div>
                 <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-1">Warna: <span class="text-stone-700 font-bold normal-case tracking-normal">${sel.color}</span></p>
@@ -1803,7 +1837,9 @@
                 </div>
               </div>
               </div>
+              ` : ''}
 
+              ${showSize ? `
               <div>
                 <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-1">Ukuran &amp; Stok</p>
                 <div class="flex flex-wrap items-center gap-1">
@@ -1818,6 +1854,7 @@
                   }).join('')}
                 </div>
               </div>
+              ` : ''}
 
               <div class="mt-auto pt-2 border-t border-stone-100 space-y-2">
                 <div class="flex items-center justify-between gap-2">
@@ -2684,6 +2721,10 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         document.getElementById('settingFiturPreorder').checked = state.settings.fitur_preorder !== false;
         document.getElementById('settingFiturTampilStok').checked = state.settings.fitur_tampil_stok !== false;
         document.getElementById('settingFiturDetailUkuran').checked = state.settings.fitur_detail_ukuran !== false;
+        document.getElementById('settingFiturUkuran').checked = state.settings.fitur_ukuran !== false;
+        document.getElementById('settingFiturWarna').checked = state.settings.fitur_warna !== false;
+        document.getElementById('settingFiturBahan').checked = state.settings.fitur_bahan !== false;
+        document.getElementById('settingKategoriOtomatis').checked = state.settings.kategori_otomatis !== false;
 
         document.getElementById('settingStoreName').value = state.settings.storeName || '';
         const lUrl = String(state.settings.logo_url || '').trim();
@@ -3023,6 +3064,10 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
           fitur_preorder: document.getElementById('settingFiturPreorder').checked ? 'YA' : 'TIDAK',
           fitur_tampil_stok: document.getElementById('settingFiturTampilStok').checked ? 'YA' : 'TIDAK',
           fitur_detail_ukuran: document.getElementById('settingFiturDetailUkuran').checked ? 'YA' : 'TIDAK',
+          fitur_ukuran: document.getElementById('settingFiturUkuran').checked ? 'YA' : 'TIDAK',
+          fitur_warna: document.getElementById('settingFiturWarna').checked ? 'YA' : 'TIDAK',
+          fitur_bahan: document.getElementById('settingFiturBahan').checked ? 'YA' : 'TIDAK',
+          kategori_otomatis: document.getElementById('settingKategoriOtomatis').checked ? 'YA' : 'TIDAK',
           fitur_diskon_hari: document.getElementById('settingFiturDiskonHari').checked ? 'YA' : 'TIDAK',
           diskon_hari_aktif: document.getElementById('settingDiskonHariAktif').value.trim() || 'Senin,Kamis',
           diskon_kelipatan_min: Math.max(0, Number(document.getElementById('settingDiskonKelipatanMin').value) || 0),
