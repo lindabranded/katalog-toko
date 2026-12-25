@@ -3,611 +3,278 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Katalog Toko</title>
+  <meta name="color-scheme" content="light only" />
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v42 — Mode Pembeli Bersih &amp; Login Admin 1 Pintu)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --success: #16a34a;
-      --success-soft: #dcfce7;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 14px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
+    html, body { color-scheme: light only; }
     body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #faf7f2 0%, #f5f2eb 100%);
+      background-attachment: fixed;
+      color: #292524;
     }
-
-    /* ===== HEADER UTAMA (RAMAH PEMBELI) ===== */
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.12rem;
-      color: var(--text);
-    }
-
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.95rem;
-    }
-
-    .admin-area {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* Tautan Admin yang rapi & tidak mengganggu calon pembeli */
-    .admin-link {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-decoration: none;
-      padding: 7px 12px;
-      border-radius: 8px;
-      transition: background 0.15s, color 0.15s;
-      cursor: pointer;
-    }
-
-    .admin-link:hover {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 15px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.18s, transform 0.1s;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      width: 100%;
-      padding: 12px;
-      font-size: 0.95rem;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-dark);
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: var(--text);
-    }
-
-    .btn-secondary:hover {
-      background: #cbd5e1;
-    }
-
-    .btn-lock {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid #fecaca;
-    }
-
-    .btn-lock:hover {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .badge-admin {
-      background: var(--success-soft);
-      color: var(--success);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--success);
-    }
-
-    /* ===== NAVIGASI KHUSUS ADMIN (HANYA MUNCUL SETELAH LOGIN) ===== */
-    #admin-nav {
-      display: none;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 0 20px;
-      gap: 6px;
-      overflow-x: auto;
-    }
-
-    body.is-admin #admin-nav {
-      display: flex;
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      padding: 13px 16px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      white-space: nowrap;
-    }
-
-    .nav-btn:hover {
-      color: var(--text);
-    }
-
-    .nav-btn.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
-    }
-
-    /* Elemen khusus admin (tersembunyi untuk pembeli) */
-    .admin-only {
-      display: none !important;
-    }
-
-    body.is-admin .admin-only {
-      display: inline-flex !important;
-    }
-
-    .admin-only-block {
-      display: none;
-    }
-
-    body.is-admin .admin-only-block {
-      display: block;
-    }
-
-    /* ===== KONTEN UTAMA ===== */
-    main {
-      padding: 28px 20px;
-      max-width: 1020px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .menu-page {
-      display: none;
-    }
-
-    .menu-page.active {
-      display: block;
-    }
-
-    .hero-katalog {
-      margin-bottom: 24px;
-    }
-
-    .hero-katalog h1 {
-      font-size: 1.55rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .hero-katalog p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .grid-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
-    }
-
-    .item-card {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      background: var(--card);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .item-card .thumb {
-      height: 110px;
-      border-radius: 10px;
-      background: #e2e8f0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #64748b;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .item-card h3 {
-      font-size: 1rem;
-      margin-bottom: 2px;
-    }
-
-    .item-card .price {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .panel-box {
-      background: var(--card);
-      padding: 24px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    }
-
-    .panel-box h2 {
-      font-size: 1.25rem;
-      margin-bottom: 8px;
-    }
-
-    .panel-box p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.5;
-      margin-bottom: 16px;
-    }
-
-    .info-box {
-      margin-top: 20px;
-      padding: 14px 16px;
-      background: var(--primary-soft);
-      border-left: 4px solid var(--primary);
-      border-radius: 8px;
-      font-size: 0.88rem;
-      color: #1e3a8a;
-      line-height: 1.5;
-    }
-
-    /* ===== MODAL LOGIN ADMIN (1 KALI SAJA) ===== */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.show {
-      display: flex;
-    }
-
-    .modal-card {
-      background: var(--card);
-      width: 100%;
-      max-width: 360px;
-      padding: 26px 22px;
-      border-radius: 18px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.16);
-      text-align: center;
-    }
-
-    .modal-card h3 {
-      font-size: 1.2rem;
-      margin-bottom: 6px;
-    }
-
-    .modal-card p {
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
-
-    .form-group {
-      text-align: left;
-      margin-bottom: 14px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 1rem;
-      outline: none;
-    }
-
-    .form-group input:focus {
-      border-color: var(--primary);
-    }
-
-    .error-msg {
-      color: var(--danger);
-      font-size: 0.84rem;
-      margin-top: 10px;
-      min-height: 18px;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .modal-backdrop { background: rgba(17, 24, 39, 0.52); backdrop-filter: blur(2px); }
+    .toast-enter { animation: slideUp 0.25s ease-out; }
+    @keyframes slideUp { from { transform: translate(-50%, 16px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
   </style>
 </head>
-<body>
+<body class="min-h-screen pb-28">
+  <header class="sticky top-0 z-30 bg-[#3f5e4d] text-white shadow-md border-b border-[#344f40]">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 text-emerald-950 shrink-0">
+          <i data-lucide="store" class="w-4 h-4"></i>
+        </span>
+        <div class="min-w-0">
+          <h1 id="storeNameDisplay" class="text-base sm:text-lg font-bold leading-tight truncate">Toko Baju Berkah</h1>
+          <p class="text-[11px] text-emerald-100 truncate">Stok real-time per warna &amp; ukuran • Keep maks. 1×24 jam</p>
+        </div>
+      </div>
 
-  <!-- ============================================ -->
-  <!-- 1. HEADER ATAS: BERSIH UNTUK CALON PEMBELI   -->
-  <!--    + TAUTAN "Admin" DI POJOK KANAN ATAS      -->
-  <!-- ============================================ -->
-  <header>
-    <div class="brand">
-      <span class="brand-icon">T</span>
-      <span>Katalog Toko</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Muncul saat mode pembeli (rapi & tidak mengganggu) -->
+        <button id="openAdminLoginBtn" type="button" class="inline-flex items-center gap-1 rounded-lg bg-[#4d705c]/70 hover:bg-[#588069] px-2.5 py-2 text-[11px] font-semibold text-emerald-100 hover:text-white transition border border-white/15">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          <span>Admin</span>
+        </button>
+
+        <!-- Otomatis muncul setelah Admin berhasil login 1x -->
+        <button id="openCashierBtn" type="button" class="hidden inline-flex items-center gap-1.5 rounded-lg bg-stone-900/90 hover:bg-stone-900 px-3 py-2 text-xs font-bold text-amber-300 transition border border-amber-300/30 shadow-sm">
+          <i data-lucide="calculator" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Kasir</span>
+        </button>
+        <button id="openManageBtn" type="button" class="hidden inline-flex items-center gap-1.5 rounded-lg bg-[#4d705c] hover:bg-[#588069] px-3 py-2 text-xs font-semibold text-white transition border border-white/10">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Kelola</span>
+        </button>
+
+        <button id="openCartBtn" type="button" class="relative inline-flex items-center gap-1.5 rounded-lg bg-[#d4af6a] hover:bg-[#dfbe7f] px-3 py-2 text-xs font-bold text-stone-950 transition shadow-sm">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Keranjang</span>
+          <span id="headerCartBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-950 text-white text-[11px] font-bold">0</span>
+        </button>
+      </div>
     </div>
 
-    <div class="admin-area">
-      <!-- Tautan Admin (tampil saat mode pembeli) -->
-      <a href="#admin" id="btn-open-admin" class="admin-link" onclick="bukaModalAdmin(event)">
-        Admin
-      </a>
-
-      <!-- Tampil otomatis setelah Admin berhasil login -->
-      <span id="badge-admin-aktif" class="badge-admin" style="display: none;">
-        <span class="pulse-dot"></span>
-        Mode Admin
-      </span>
-      <button type="button" id="btn-logout-admin" class="btn btn-lock" style="display: none;" onclick="logoutAdmin()">
-        Keluar Admin
-      </button>
+    <div class="bg-[#344f40] border-t border-[#4b6f5b]/60">
+      <div class="max-w-5xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] text-emerald-100">
+        <span class="flex items-center gap-1.5 truncate">
+          <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-amber-300 shrink-0"></i>
+          <span id="promoBannerText" class="truncate">Hujan deras? Pesan lewat WA, stok dikunci 1×24 jam. Bisa COD atau ambil di toko.</span>
+        </span>
+        <span id="syncStatusBadge" class="hidden sm:inline-flex items-center gap-1 text-emerald-300 font-semibold shrink-0">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Stok Akurat per SKU
+        </span>
+      </div>
     </div>
   </header>
 
-  <!-- ============================================ -->
-  <!-- 2. BARIS MENU ADMIN (TIDAK MUNCUL BAGI       -->
-  <!--    CALON PEMBELI; MUNCUL SETELAH LOGIN)      -->
-  <!-- ============================================ -->
-  <nav id="admin-nav">
-    <button type="button" class="nav-btn active" onclick="bukaMenu('katalog', this)">Katalog</button>
-    <button type="button" class="nav-btn" onclick="bukaMenu('kasir', this)">Kasir</button>
-    <button type="button" class="nav-btn" onclick="bukaMenu('pemilik', this)">Pemilik / Edit</button>
-    <button type="button" class="nav-btn" onclick="bukaMenu('pengaturan', this)">Pengaturan</button>
-  </nav>
-
-  <!-- ============================================ -->
-  <!-- 3. HALAMAN UTAMA (LANGSUNG KATALOG)          -->
-  <!-- ============================================ -->
-  <main>
-    <!-- HALAMAN UTAMA KATALOG (SIAPAPUN LANGSUNG MASUK KE SINI) -->
-    <section id="page-katalog" class="menu-page active">
-      <div class="hero-katalog">
-        <h1>Katalog Produk</h1>
-        <p>Selamat datang! Silakan lihat pilihan produk kami di bawah ini.</p>
+  <main class="max-w-5xl mx-auto px-4 pt-4">
+    <div class="bg-white rounded-xl border border-[#e7e0d4] p-2 sm:p-2.5 shadow-[0_2px_8px_rgba(41,37,36,0.04)] mb-3">
+      <div class="relative w-full">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="searchInput" type="search" name="cari_produk_katalog" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="searchbox" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" placeholder="Cari oblong, kaos, kemeja, celana, gamis, kerudung, mukena, dalaman, sandal..." class="w-full rounded-lg border border-stone-200 bg-stone-50 pl-8 pr-8 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition" />
+        <button id="clearSearchBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-0.5">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
       </div>
 
-      <div class="grid-cards">
-        <div class="item-card">
-          <div>
-            <div class="thumb">Foto Produk A</div>
-            <h3 style="margin-top: 12px;">Produk A</h3>
-            <div class="price">Rp 15.000</div>
-          </div>
-          <!-- Tombol Edit hanya muncul untuk Admin -->
-          <button type="button" class="btn btn-secondary admin-only" onclick="alert('Form Edit Produk A terbuka (bebas PIN)')">
-            Edit Produk
-          </button>
-        </div>
-
-        <div class="item-card">
-          <div>
-            <div class="thumb">Foto Produk B</div>
-            <h3 style="margin-top: 12px;">Produk B</h3>
-            <div class="price">Rp 25.000</div>
-          </div>
-          <button type="button" class="btn btn-secondary admin-only" onclick="alert('Form Edit Produk B terbuka (bebas PIN)')">
-            Edit Produk
-          </button>
-        </div>
-
-        <div class="item-card">
-          <div>
-            <div class="thumb">Foto Produk C</div>
-            <h3 style="margin-top: 12px;">Produk C</h3>
-            <div class="price">Rp 40.000</div>
-          </div>
-          <button type="button" class="btn btn-secondary admin-only" onclick="alert('Form Edit Produk C terbuka (bebas PIN)')">
-            Edit Produk
-          </button>
-        </div>
+      <!-- Kategori Barang untuk Pembeli (1 Baris Geser Horizontal Ramping) -->
+      <div class="mt-1.5 flex items-center gap-1.5">
+        <div id="categoryTabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar flex-1"></div>
+        <span class="text-[10px] text-emerald-700 font-semibold shrink-0 sm:hidden">Geser &rarr;</span>
       </div>
+    </div>
 
-      <div class="info-box admin-only-block">
-        <strong>Sesi Admin Aktif:</strong> Anda bebas menggunakan menu <em>Kasir</em>, <em>Pemilik / Edit</em>, <em>Pengaturan</em>, dan mengedit katalog tanpa diminta password lagi selama tab/aplikasi belum ditutup.
+    <div id="adminLiveBar" class="hidden mb-3 bg-stone-900 text-white rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2 text-xs">
+        <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-bold">Mode Admin Aktif</span>
+        <span class="hidden sm:inline text-stone-300 text-[11px]">• Bebas akses Kasir, Kelola, dan Edit Langsung tanpa PIN ulang</span>
       </div>
-    </section>
+      <div class="flex items-center gap-2">
+        <button id="adminQuickAddBtn" type="button" class="text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg transition">+ Produk Baru</button>
+        <button id="adminLiveLogoutBtn" type="button" class="text-[11px] font-semibold bg-stone-700 hover:bg-stone-600 text-amber-200 px-2.5 py-1 rounded-lg transition">Kunci Admin</button>
+      </div>
+    </div>
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    <div id="loadMoreWrap" class="hidden mt-5 text-center">
+      <button id="loadMoreBtn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold px-5 py-2.5 shadow-sm transition">
+        <i data-lucide="chevron-down" class="w-4 h-4 text-emerald-700"></i>
+        <span id="loadMoreLabel">Muat Lebih Banyak</span>
+      </button>
+      <p id="loadMoreInfo" class="text-[11px] text-stone-500 mt-1.5"></p>
+    </div>
 
-    <!-- HALAMAN KASIR (HANYA ADMIN) -->
-    <section id="page-kasir" class="menu-page">
-      <div class="panel-box">
-        <h2>Menu Kasir</h2>
-        <p>Langsung terbuka tanpa minta password lagi karena sesi Admin sudah aktif.</p>
-        <div class="grid-cards">
-          <div class="item-card">
-            <h3>Transaksi Hari Ini</h3>
-            <div class="price">0</div>
-          </div>
-          <div class="item-card">
-            <h3>Total Omzet</h3>
-            <div class="price">Rp 0</div>
-          </div>
+    <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-stone-300 p-10 text-center my-4">
+      <div class="mx-auto w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center mb-3 text-stone-400">
+        <i data-lucide="search-x" class="w-6 h-6"></i>
+      </div>
+      <h2 class="text-sm font-bold text-stone-800">Barang tidak ditemukan</h2>
+      <p class="text-xs text-stone-500 mt-1">Coba ganti kata kunci atau pilih kategori "Semua".</p>
+      <button id="resetFilterBtn" type="button" class="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 transition">
+        Tampilkan Semua Produk
+      </button>
+    </div>
+
+    <section class="mt-6 bg-[#fcf8f0] border border-[#e5d8c0] rounded-2xl p-4 text-xs text-stone-800 space-y-3">
+      <div class="flex items-start gap-2.5">
+        <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+        <div class="space-y-1">
+          <p class="font-bold">Cara Pesan &amp; Aturan Keep:</p>
+          <p>1. Pilih model → cek <strong>bahan &amp; detail ukuran (LD/PB/LP)</strong> → pilih <strong>warna &amp; ukuran</strong> yang masih tersedia.</p>
+          <p>2. Saat menekan <strong>Kirim Pesanan ke WhatsApp &amp; Kunci Stok</strong>, stok varian otomatis <strong>dikunci selama 1×24 jam</strong>. Jika belum dikonfirmasi/diambil lewat 24 jam, stok otomatis kembali terbuka.</p>
+          <p id="returnPolicyDisplay" class="text-emerald-900 font-medium pt-0.5"></p>
         </div>
       </div>
-    </section>
-
-    <!-- HALAMAN PEMILIK / EDIT (HANYA ADMIN) -->
-    <section id="page-pemilik" class="menu-page">
-      <div class="panel-box">
-        <h2>Menu Pemilik &amp; Edit Data</h2>
-        <p>Bebas menambah, mengubah harga, mengatur stok, dan memantau laporan pemilik dalam satu sesi.</p>
-      </div>
-    </section>
-
-    <!-- HALAMAN PENGATURAN (HANYA ADMIN) -->
-    <section id="page-pengaturan" class="menu-page">
-      <div class="panel-box">
-        <h2>Pengaturan Toko</h2>
-        <p>Bebas mengatur nama toko, kontak, dan konfigurasi aplikasi lainnya tanpa diminta password lagi.</p>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-amber-200/80">
+        <div class="inline-flex items-center gap-1.5 text-amber-950 font-semibold">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-700 shrink-0"></i>
+          <span id="storeHoursDisplay">Buka setiap hari 08.00 – 21.00 WIB</span>
+        </div>
+        <a id="storeMapsBtn" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-1.5 text-[11px] font-bold transition shadow-sm">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-300"></i> Lokasi Toko (Google Maps)
+        </a>
       </div>
     </section>
   </main>
 
-  <!-- ============================================ -->
-  <!-- 4. MODAL LOGIN ADMIN (1 KALI SAJA)           -->
-  <!-- ============================================ -->
-  <div id="admin-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <h3>Login Admin</h3>
-      <p>Masukkan password 1 kali untuk membuka penuh fitur Kasir, Edit, dan Pengaturan.</p>
-
-      <form id="admin-login-form">
-        <div class="form-group">
-          <label for="admin-pin-input">Password / PIN Admin</label>
-          <input
-            type="password"
-            id="admin-pin-input"
-            placeholder="Masukkan PIN (default: 1234)"
-            autocomplete="current-password"
-            required
-          />
+  <div id="floatingCartBar" class="hidden fixed bottom-3 left-0 right-0 z-30 px-4">
+    <div class="max-w-lg mx-auto">
+      <button id="floatingCartBtn" type="button" class="w-full flex items-center justify-between gap-3 rounded-2xl bg-[#3f5e4d] hover:bg-[#344f40] text-white px-4 py-3 shadow-xl border border-[#527863] transition">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="floatingCartCount" class="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-lg bg-[#d4af6a] text-stone-950 text-xs font-extrabold">0</span>
+          <div class="text-left min-w-0">
+            <p class="text-[11px] text-emerald-200 leading-none">Total Sementara</p>
+            <p id="floatingCartTotal" class="text-sm sm:text-base font-extrabold leading-tight truncate">Rp0</p>
+          </div>
         </div>
-
-        <button type="submit" class="btn btn-primary">Masuk</button>
-        <button type="button" class="btn btn-secondary" style="width:100%; margin-top:8px;" onclick="tutupModalAdmin()">Batal</button>
-        <div id="admin-login-error" class="error-msg"></div>
-      </form>
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-white text-emerald-900 rounded-xl px-3 py-2 shrink-0">
+          Lihat Keranjang <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </span>
+      </button>
     </div>
   </div>
 
-  <!-- ============================================ -->
-  <!-- 5. LOGIKA SESI ADMIN 1 PINTU                 -->
-  <!-- ============================================ -->
-  <script>
-    const ADMIN_PIN = '1234'; // Ganti PIN/password admin di sini
-    const SESSION_KEY = 'isAdminSessionActive';
+  <!-- Modal Pilih Varian SKU -->
+  <div id="variantModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-white border-b border-stone-100 px-4 py-3 flex items-center justify-between z-10">
+        <h2 class="text-sm font-bold text-stone-800">Detail &amp; Pilih Varian</h2>
+        <button id="closeVariantModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="variantModalBody" class="p-4 space-y-4"></div>
+    </div>
+  </div>
 
-    function isAdmin() {
-      return sessionStorage.getItem(SESSION_KEY) === 'true';
-    }
+  <!-- Modal Keranjang -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-emerald-900 text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-300"></i>
+          <h2 class="text-sm font-bold">Keranjang Belanja</h2>
+        </div>
+        <button id="closeCartModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-emerald-800 text-emerald-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
 
-    function updateAdminUI() {
-      const aktif = isAdmin();
-      document.body.classList.toggle('is-admin', aktif);
+      <div class="p-4 overflow-y-auto flex-1 space-y-4">
+        <div id="cartItemsContainer" class="space-y-2.5"></div>
 
-      document.getElementById('btn-open-admin').style.display = aktif ? 'none' : 'inline-flex';
-      document.getElementById('badge-admin-aktif').style.display = aktif ? 'inline-flex' : 'none';
-      document.getElementById('btn-logout-admin').style.display = aktif ? 'inline-flex' : 'none';
-    }
+        <div id="checkoutFormSection" class="space-y-3 border-t border-stone-200 pt-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1.5">Metode Pengambilan / Pengiriman</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-delivery="pickup" class="delivery-opt rounded-xl border-2 p-2.5 text-left transition">
+                <p class="text-xs font-bold">Ambil di Toko</p>
+                <p class="text-[11px] text-stone-500">Keep maks. 1×24 jam</p>
+              </button>
+              <button type="button" data-delivery="cod" class="delivery-opt rounded-xl border-2 p-2.5 text-left transition">
+                <p class="text-xs font-bold">Minta Diantar</p>
+                <p id="codFeeLabel" class="text-[11px] text-stone-500">Konfirmasi via WA</p>
+              </button>
+            </div>
+            <div id="deliveryTermsBox" class="hidden mt-2 rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-950 leading-relaxed flex items-start gap-2">
+              <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+              <div id="deliveryTermsText"></div>
+            </div>
+          </div>
 
-    function bukaModalAdmin(e) {
-      if (e) e.preventDefault();
-      document.getElementById('admin-modal').classList.add('show');
-      document.getElementById('admin-login-error').textContent = '';
-      const input = document.getElementById('admin-pin-input');
-      input.value = '';
-      setTimeout(() => input.focus(), 50);
-    }
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="buyerName" class="block text-xs font-semibold text-stone-700 mb-1">Nama Pembeli <span class="text-rose-600">*</span></label>
+              <input id="buyerName" type="text" placeholder="Contoh: Bu Ani" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label for="buyerAddress" class="block text-xs font-semibold text-stone-700 mb-1">Dusun / RT-RW / Patokan <span id="addressReqMark" class="text-rose-600">*</span></label>
+              <input id="buyerAddress" type="text" placeholder="Contoh: RT 02 / dekat masjid" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+          </div>
 
-    function tutupModalAdmin() {
-      document.getElementById('admin-modal').classList.remove('show');
-    }
+          <div>
+            <label for="buyerNote" class="block text-xs font-semibold text-stone-700 mb-1">Catatan (opsional)</label>
+            <input id="buyerNote" type="text" placeholder="Contoh: Antar pas hujan reda / habis Tarawih" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
 
-    document.getElementById('admin-login-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const inputPin = document.getElementById('admin-pin-input').value.trim();
-      const errorEl = document.getElementById('admin-login-error');
+          <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-1.5 text-xs">
+            <div class="flex justify-between text-stone-600">
+              <span>Subtotal (<span id="summaryItemQty">0</span> potong)</span>
+              <span id="summarySubtotal" class="font-semibold">Rp0</span>
+            </div>
+            <div id="summaryDayDiscountRow" class="hidden flex justify-between text-rose-700 font-semibold">
+              <span id="summaryDayDiscountLabel">Potongan Promo Hari Ini</span>
+              <span id="summaryDayDiscount">-Rp0</span>
+            </div>
+            <div class="flex justify-between text-stone-600">
+              <span>Biaya Antar</span>
+              <span id="summaryDeliveryFee" class="font-semibold">Rp0</span>
+            </div>
+            <div class="flex justify-between text-stone-500 text-[11px]">
+              <span>Estimasi Berat Paket</span>
+              <span id="summaryWeight">0 gram</span>
+            </div>
+            <div class="border-t border-stone-200 pt-1.5 flex justify-between text-sm font-extrabold text-emerald-900">
+              <span>Total Bayar</span>
+              <span id="summaryGrandTotal">Rp0</span>
+            </div>
+          </div>
 
-      if (inputPin === ADMIN_PIN) {
-        sessionStorage.setItem(SESSION_KEY, 'true');
-        updateAdminUI();
-        tutupModalAdmin();
-      } else {
-        errorEl.textContent = 'Password / PIN salah!';
-        document.getElementById('admin-pin-input').select();
-      }
-    });
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
+            <p class="text-[11px] font-bold text-emerald-900 mb-1">Pratinjau Pesan WhatsApp:</p>
+            <pre id="waPreviewText" class="text-[11px] text-emerald-950 whitespace-pre-wrap font-sans leading-relaxed max-h-36 overflow-y-auto"></pre>
+          </div>
+        </div>
+      </div>
 
-    function bukaMenu(namaMenu, tombol) {
-      document.querySelectorAll('.menu-page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-
-      const target = document.getElementById('page-' + namaMenu);
-      if (target) target.classList.add('active');
-      if (tombol) tombol.classList.add('active');
-    }
-
-    function logoutAdmin() {
-      sessionStorage.removeItem(SESSION_KEY);
-      updateAdminUI();
-      // Kembalikan otomatis ke halaman Katalog
-      const tombolKatalog = document.querySelector('#admin-nav .nav-btn');
-      bukaMenu('katalog', tombolKatalog);
-    }
-
-    // Saat halaman dibuka, langsung tampilkan Katalog sesuai status sesi
-    updateAdminUI();
-  </script>
-</body>
-</html>
+      <div id="cartFooterActions" class="border-t border-stone-200 bg-white p-3.5 shrink-0 space-y-2">
+        <button id="continueShoppingBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold text-xs py-2.5 px-4 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-700"></i>
+          <span>Tambah Barang Lain (Kembali ke Katalog)</span>
+        </button>
+        <button id="sendWaBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-stone-400 text-white font-bold text-sm py-3 px-4 transition shadow-sm">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span id="sendWaBtnLabel">Kirim Pesanan ke WhatsApp &amp; Kunci Stok</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="copyOrderBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold text-xs py-2.5 px-3 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks Pesanan
+          </button>
+          <button id="clearCartBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-700 font-semibold text-xs py-2.5 px-3 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Kosongkan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
