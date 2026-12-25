@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Kasir &amp; Pemilik - 1 Pintu Admin</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ===== LAYAR LOGIN 1 PINTU ===== */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 380px;
+      padding: 32px 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      text-align: center;
+    }
+
+    .login-card h1 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    .login-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    /* ===== APLIKASI UTAMA (SETELAH LOGIN) ===== */
+    #app-screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge-online {
+      background: #dcfce7;
+      color: var(--success);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    nav {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    main {
+      padding: 24px 20px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .menu-page {
+      display: none;
+      background: var(--card);
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .menu-page.active {
+      display: block;
+    }
+
+    .menu-page h2 {
+      margin-bottom: 10px;
+      font-size: 1.25rem;
+    }
+
+    .menu-page p {
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #f8fafc;
+    }
+
+    .stat-card h3 {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-card .value {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================ -->
+  <!-- 1. PINTU AWAL LOGIN ADMIN (1 KALI SAJA)       -->
+  <!-- ============================================ -->
+  <section id="login-screen">
+    <div class="login-card">
+      <h1>Login Admin</h1>
+      <p>Masuk 1 kali untuk akses bebas ke Kasir, Pemilik, dan Pengaturan.</p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="pin-input">PIN / Password Admin</label>
+          <input
+            type="password"
+            id="pin-input"
+            placeholder="Masukkan PIN (default: 1234)"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary">Masuk</button>
+        <div id="login-error" class="error-msg"></div>
+      </form>
+
+      <p class="hint">Tip: Ubah variabel <code>ADMIN_PIN</code> di dalam kode untuk mengganti PIN.</p>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- 2. HALAMAN UTAMA (SETELAH LOGIN)              -->
+  <!-- ============================================ -->
+  <section id="app-screen">
+    <header>
+      <div class="brand">Panel Admin &amp; Kasir</div>
+      <div class="status-bar">
+        <span class="badge-online">Admin Aktif</span>
+        <button class="btn btn-danger" onclick="logoutAdmin()">Kunci / Logout</button>
+      </div>
+    </header>
+
+    <!-- DAFTAR MENU NAVIGASI -->
+    <nav id="main-nav">
+      <button class="nav-btn active" onclick="bukaMenu('kasir', this)">Kasir</button>
+      <button class="nav-btn" onclick="bukaMenu('pemilik', this)">Pemilik</button>
+      <button class="nav-btn" onclick="bukaMenu('pengaturan', this)">Pengaturan</button>
+      <!-- Tambah tombol menu baru di sini -->
+    </nav>
+
+    <main>
+      <!-- MENU 1: KASIR -->
+      <div id="page-kasir" class="menu-page active">
+        <h2>Menu Kasir</h2>
+        <p>Anda sudah login di pintu awal, sehingga menu Kasir langsung terbuka tanpa minta PIN lagi.</p>
+        <div class="grid-cards">
+          <div class="stat-card">
+            <h3>Transaksi Hari Ini</h3>
+            <div class="value">0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Total Pendapatan</h3>
+            <div class="value">Rp 0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENU 2: PEMILIK -->
+      <div id="page-pemilik" class="menu-page">
+        <h2>Menu Pemilik / Laporan</h2>
+        <p>Bebas berpindah dari Kasir ke menu Pemilik tanpa perlu mengulang login password.</p>
+        <div class="grid-cards">
+          <div class="stat-card">
+            <h3>Laba Bulan Ini</h3>
+            <div class="value">Rp 0</div>
+          </div>
+          <div class="stat-card">
+            <h3>Produk Aktif</h3>
+            <div class="value">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENU 3: PENGATURAN -->
+      <div id="page-pengaturan" class="menu-page">
+        <h2>Pengaturan Toko</h2>
+        <p>Silakan tempatkan form ubah nama toko, cetak struk, backup data, atau pengaturan lainnya di sini.</p>
+      </div>
+
+      <!-- Tambah <div id="page-namamenu" class="menu-page">...</div> baru di sini -->
+    </main>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- 3. LOGIKA SESI 1 PINTU (JAVASCRIPT)           -->
+  <!-- ============================================ -->
+  <script>
+    // Konfigurasi PIN Admin (ubah sesuai kebutuhan)
+    const ADMIN_PIN = '1234';
+    const SESSION_KEY = 'isAdminLoggedIn';
+
+    // Cek apakah sesi admin masih aktif
+    function isAdminLoggedIn() {
+      return sessionStorage.getItem(SESSION_KEY) === 'true';
+    }
+
+    // Perbarui tampilan antara Layar Login dan Aplikasi Utama
+    function renderUI() {
+      const loginScreen = document.getElementById('login-screen');
+      const appScreen = document.getElementById('app-screen');
+
+      if (isAdminLoggedIn()) {
+        loginScreen.style.display = 'none';
+        appScreen.style.display = 'flex';
+      } else {
+        loginScreen.style.display = 'flex';
+        appScreen.style.display = 'none';
+        document.getElementById('pin-input').value = '';
+      }
+    }
+
+    // Proses Login 1 Pintu
+    document.getElementById('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const inputPin = document.getElementById('pin-input').value.trim();
+      const errorEl = document.getElementById('login-error');
+
+      if (inputPin === ADMIN_PIN) {
+        sessionStorage.setItem(SESSION_KEY, 'true');
+        errorEl.textContent = '';
+        renderUI();
+      } else {
+        errorEl.textContent = 'PIN salah! Silakan coba lagi.';
+      }
+    });
+
+    // Fungsi Navigasi Antar Menu (otomatis tanpa minta PIN lagi selama sesi aktif)
+    function bukaMenu(namaMenu, tombolAktif) {
+      // Pengaman tambahan: jika sesi sudah habis/logout, kembali ke pintu login
+      if (!isAdminLoggedIn()) {
+        renderUI();
+        return;
+      }
+
+      // Sembunyikan semua halaman menu
+      const semuaHalaman = document.querySelectorAll('.menu-page');
+      semuaHalaman.forEach(halaman => halaman.classList.remove('active'));
+
+      // Nonaktifkan semua tombol navigasi
+      const semuaTombol = document.querySelectorAll('.nav-btn');
+      semuaTombol.forEach(btn => btn.classList.remove('active'));
+
+      // Tampilkan halaman menu yang dipilih
+      const target = document.getElementById('page-' + namaMenu);
+      if (target) {
+        target.classList.add('active');
+      }
+      if (tombolAktif) {
+        tombolAktif.classList.add('active');
+      }
+    }
+
+    // Fungsi Kunci / Logout Sesi Admin
+    function logoutAdmin() {
+      sessionStorage.removeItem(SESSION_KEY);
+      renderUI();
+    }
+
+    // Jalankan saat halaman pertama kali dibuka / di-refresh
+    renderUI();
+  </script>
+</body>
+</html>
