@@ -655,18 +655,56 @@
               </div>
             </div>
 
-            <!-- 6. KONEKSI DATABASE (TEKNIS) -->
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
-              <div class="flex items-center gap-2">
-                <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-slate-200 text-slate-700 font-bold text-xs">6</span>
+            <!-- 6. KONEKSI DATABASE & TEMPLATE GOOGLE SHEET -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-3 shadow-sm">
+              <div class="flex items-center gap-2 border-b border-slate-200/80 pb-2">
+                <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#eaf2fa] text-[#00529C] font-bold text-xs">6</span>
                 <div>
-                  <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide leading-none">Koneksi Database (Teknis)</h4>
-                  <p class="text-[10px] text-slate-500 mt-0.5">Ubah hanya jika menyambungkan ke salinan Google Sheets baru</p>
+                  <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide leading-none">Koneksi Database &amp; Template Sheet Kosong</h4>
+                  <p class="text-[10px] text-slate-500 mt-0.5">Alur cepat membuat Google Sheet toko baru yang siap pakai</p>
                 </div>
               </div>
-              <div>
-                <label for="settingApiUrl" class="block text-[11px] font-semibold text-slate-700 mb-1">URL Apps Script Web App (akhiran /exec)</label>
-                <input id="settingApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
+
+              <!-- Panduan 3 Langkah Ergonomis -->
+              <div class="bg-white border border-[#cfe0f0] rounded-xl p-3 space-y-2 text-[11px] text-slate-700">
+                <p class="font-extrabold text-[#00529C] flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#a71a2b]"></i> Panduan Cepat Pengguna Baru (3 Langkah)
+                </p>
+                <ol class="list-decimal list-inside space-y-1 text-[11px] leading-relaxed">
+                  <li>Klik tombol <strong>Buka Template Google Sheet Kosong</strong> di bawah, lalu pilih <strong>Buat Salinan (Make a copy)</strong>.</li>
+                  <li>Isi data produk pada kolom yang dibutuhkan saja (kolom seperti <em>Ukuran, Warna, Bahan, Detail Ukuran</em> boleh dikosongkan sesuai centang di Bagian 5).</li>
+                  <li>Di Google Sheet salinan tersebut, buka <strong>Extensions → Apps Script → Deploy Web App</strong>, lalu tempel URL akhiran <code>/exec</code> ke kotak di bawah dan klik <strong>Simpan Pengaturan</strong>.</li>
+                </ol>
+              </div>
+
+              <!-- Tombol Aksi Template Sheet Kosong -->
+              <div class="space-y-2">
+                <div class="flex flex-wrap gap-2">
+                  <button id="openSheetTemplateBtn" type="button" class="flex-1 min-w-[200px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#00529C] hover:bg-[#003d75] text-white font-bold text-xs py-2.5 px-3 transition shadow-sm">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-300"></i>
+                    <span>Buka Template Google Sheet Kosong</span>
+                  </button>
+                  <button id="copySheetTemplateBtn" type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-xs py-2.5 px-3 transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>Salin Link</span>
+                  </button>
+                </div>
+                <div>
+                  <label for="settingSheetTemplateUrl" class="block text-[11px] font-semibold text-slate-700 mb-1">Link Master Template Google Sheet (akhiran <code>/copy</code>)</label>
+                  <input id="settingSheetTemplateUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/ID_SHEET_TEMPLATE/copy" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
+                  <p class="text-[10px] text-slate-500 mt-1">Tips: Ubah akhiran URL Google Sheet template dari <code>/edit</code> menjadi <code>/copy</code> agar pengguna otomatis diminta membuat salinan baru.</p>
+                </div>
+              </div>
+
+              <!-- Input URL Apps Script + Tes Koneksi -->
+              <div class="pt-2 border-t border-slate-200/80 space-y-1.5">
+                <label for="settingApiUrl" class="block text-[11px] font-semibold text-slate-700">URL Apps Script Web App (akhiran <code>/exec</code>)</label>
+                <div class="flex gap-2">
+                  <input id="settingApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
+                  <button id="testApiConnBtn" type="button" class="shrink-0 inline-flex items-center justify-center gap-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-[11px] px-3 py-2 transition shadow-sm">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tes &amp; Sync
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1125,6 +1163,7 @@
         diskon_kelipatan_nilai: 5000,
         diskon_kecuali_promo: true,
         logo_url: '',
+        sheetTemplateUrl: '',
         apiUrl: 'https://script.google.com/macros/s/AKfycbyMyk-hFn3XqftxRuTk-6xfochgij5w-srn8IQaH4HW7OI-hpi9To8F4zmOMFlk6xhs/exec'
       };
 
@@ -2749,6 +2788,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         document.getElementById('settingDiskonKelipatanMin').value = Number(state.settings.diskon_kelipatan_min) || 100000;
         document.getElementById('settingDiskonKelipatanNilai').value = Number(state.settings.diskon_kelipatan_nilai) || 5000;
         document.getElementById('settingDiskonKecualiPromo').checked = state.settings.diskon_kecuali_promo !== false;
+        document.getElementById('settingSheetTemplateUrl').value = state.settings.sheetTemplateUrl || '';
         document.getElementById('settingApiUrl').value = state.settings.apiUrl || '';
 
         updateRecapSummary();
@@ -3074,6 +3114,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
           diskon_kelipatan_nilai: Math.max(0, Number(document.getElementById('settingDiskonKelipatanNilai').value) || 0),
           diskon_kecuali_promo: document.getElementById('settingDiskonKecualiPromo').checked ? 'YA' : 'TIDAK'
         };
+        state.settings.sheetTemplateUrl = document.getElementById('settingSheetTemplateUrl').value.trim();
         state.settings.apiUrl = document.getElementById('settingApiUrl').value.trim();
         Object.keys(updates).forEach(k => {
           const val = updates[k];
@@ -3172,6 +3213,29 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         reader.readAsDataURL(file);
       });
       document.getElementById('syncNowBtn').addEventListener('click', () => { state.settings.apiUrl = document.getElementById('settingApiUrl').value.trim(); saveState(); fetchFromAppsScript(true); });
+      document.getElementById('openSheetTemplateBtn')?.addEventListener('click', () => {
+        const rawUrl = (document.getElementById('settingSheetTemplateUrl')?.value || state.settings.sheetTemplateUrl || '').trim();
+        if (!rawUrl) {
+          showToast('Tempel Link Master Template Google Sheet (/copy) terlebih dahulu');
+          document.getElementById('settingSheetTemplateUrl')?.focus();
+          return;
+        }
+        window.open(rawUrl, '_blank', 'noopener');
+      });
+      document.getElementById('copySheetTemplateBtn')?.addEventListener('click', () => {
+        const rawUrl = (document.getElementById('settingSheetTemplateUrl')?.value || state.settings.sheetTemplateUrl || '').trim();
+        if (!rawUrl) {
+          showToast('Belum ada link template untuk disalin');
+          document.getElementById('settingSheetTemplateUrl')?.focus();
+          return;
+        }
+        navigator.clipboard?.writeText(rawUrl).then(() => showToast('Link template Google Sheet berhasil disalin!'));
+      });
+      document.getElementById('testApiConnBtn')?.addEventListener('click', () => {
+        state.settings.apiUrl = document.getElementById('settingApiUrl').value.trim();
+        saveState();
+        fetchFromAppsScript(true);
+      });
       document.getElementById('recapDateFrom').addEventListener('change', updateRecapSummary);
       document.getElementById('recapDateTo').addEventListener('change', updateRecapSummary);
       document.getElementById('exportOrdersCsvBtn').addEventListener('click', exportOrdersToCsv);
