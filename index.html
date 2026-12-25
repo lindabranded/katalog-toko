@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v39 — Kasir Hybrid (Segmen & Jenis Barang di Atas, Tanpa Auto-Focus))</title>
+  <title>LINDABranded — Katalog Toko Pakaian &amp; Stok Real-Time</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -15,7 +15,7 @@
     html, body { color-scheme: light only; }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(180deg, #faf7f2 0%, #f5f2eb 100%);
+      background: linear-gradient(180deg, #f8f7fa 0%, #f1eff4 100%);
       background-attachment: fixed;
       color: #292524;
     }
@@ -27,46 +27,46 @@
   </style>
 </head>
 <body class="min-h-screen pb-28">
-  <header class="sticky top-0 z-30 bg-[#3f5e4d] text-white shadow-md border-b border-[#344f40]">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 text-emerald-950 shrink-0">
-          <i data-lucide="store" class="w-4 h-4"></i>
+  <header class="sticky top-0 z-30 bg-white text-[#292346] shadow-md border-b border-[#e4e0ea]">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#e4e0ea] shadow-sm p-1 shrink-0">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAE4AAABPCAYAAABF9vO4AAAIwklEQVR4nO2cT2gc1x3HP6kWdkELGtBCTLRggQ0upOCADjo4RBBDDQ7U0EJzCOTQQw8ptLcWemihPZWSXAIpNTSQQBOSgyGBFmyowQUFXDAk0EIEMXhBAhlkWMMK1rCBHn7zNG+fZt7vN7NvbLn1FwZpZt7M2/nO7/3+vd+85z5+4UWeoT6+86R/wNOKZ8Q1xDPiGqLT8LplYAs4B2T5sQPgLnAd+LbkmtPAIG/X9/rvALN8f+Yd93+jOz7J/5/mfydeu0eNnqQhmhL3JvBT4KXg+C7wPvDbkvZvAptenz5J/u+YUZA1AfYRUhxh7py/Aex456fevdz/7u8e8B+glx8bA/f1R55HE+KeB65wnDSAISKFy8Chd3wTuFjzN3WQhxsYr3vN2C7EN8Bt4AbwGfDQclET4k4hw64K02C/i5B5UnE2394A/g3cQUj8GxESm0pcP3L+EfPS9l3iRJ8kfC/frgCXgZvAB5To7CbEDSkMQhnuBfurxIk+icgQCdzK998PGzRxR9aIE/GPkmOTkmNPA4aIUXslPFGXuFXgTOT8jOMWagfYRtyQ/Xx7mrCFeBAr/sG6Q3WAGIcqzBAxH3nH9oB3gb8jhqOPSG3m/QZnQR26+d917NYYCsMUujiL4keIwfjQHah78+fzrQqTivN38q0u1oC/AJeUdgfA77w+nK/n+4y9fH89vy/I6LmQH4uhB7yKqKE910EdDIj7VbeRoZkKe8BX6MTdQiT6boM+XgHeAl5X2m0h/ug1qE9ch7hh2CG9DpvpTRgt0O8/8+tniCWtwjpwnpy4JsahFzl/m/Qxo8WVuce871gXI+A9xAGO4QwSFdUmbkg1cTOa6bEYusjL0vAgQV9fIC8+hiG5PqxD3BJx/WYZUnXRI+5sO6TyE0d6E0Ed4gYEvkyAXY7HqYtigI24g0T9mY1LHeL6iKhW4QHpieuhD9UJxoyGAZpxOxpVdYjTfLh90g/XFfS0Uspo5ID4yz/yQuoQNyT+ECPSvXmHvtIniKSnMA61UIe401TrmxnHsyIpYHFFUvqNLxLXqUcZZytxS8oNp9SwSDVgIS6VYYC4cIAXA1uJ09yCKe1kPWLOtkPKYRozftBA4lxGowr7NJjwUNAlbowc7iXsU+vvyHjUIS5WKzEivY4bogf3U8TjT4EVdIm7Qa6SrMRlyk3HlM+lLgJNyl2/UOTvFsEpJPtRhQO8WNZK3DJxfbNIgF2FFXTj4HzHFP7jZeJ6/C6eAawjcTGMjfepg3V0H24PmRddVNrPoOfjbuHpcStxsXQ5SJyaGpYpxRFp0ljfJz5M7wGf+gcsxC0Rf4gJeTo5MTRFDYvrtjXgz0guLoaPCFJmlgxwnzhx+6R1Qh00wwCiQlaoH+qdQSTsJ+iTQdsE0gZ24mJDdYdmuf4YuthqRi4Bv0Re3g5FXs6vP/EnbDoIaRfzay3G5z1k3mMOFuIy4o7hiPQS1yee+/Pb/drb92e2UuAq8EnZCUsnWrg1Jv08Q49mZRMpSXsLIa7UYls62iCuqNvQb5tKn23iOmIM/krEzbEQpynpNizqkyoL20ak7JrW0OKOZJFzY9opqEk55OpgGfEgYvUxgO0HxgzDAe1EDVkL97TgpXzbAH5FZDRpxJ0mrmtGsZs3hDWdBDIPOqYo9nFwce4pbDm9EG/k176DlFYcg0bcOXSJS20cMvQQD8RN+CPFZM1ZioLoDsVET4bo6XVkxsxqeC5SFGLfDE9qxGkTNPdJnxnpYJO4HebDIGuxz6uIq3ERXSVsAT8nyIyAbhxWlZu3EdxbJ6GbRis3gZ8BLyMuh4YrwA/Dgxpx2pBJnS4H0XGZ0mbCYkbpPvKtwy+Q+jsNVwhcJI04LexJPXMPeikZFF/YLIoHwJ+QXFsMmwRTBzHiuugRQxszWxbFvUc6ab+DfNMQQ48axG2EjQNso5dFNcF5Q5sv0WvZ6uBz4GulzYa/U0WcK+nKIje6T/rgvostD/cwcd+76BI8IC8qhGrieohhiOmatkItiw+Xuu9DdH90LmNTRZxlaq6NrEgH21zDuIW+tYqAFbyXGpM47QHayIr0sBmHNtygsXK+j6HMa0C89t99R5oaQ2wJzHELfVuw5P6pIq5LXOJ2aacmzRJqtREfg+50T/HCyyriMuJDxqJMmyAztBnTjprQXtoDvGeOGYdYAmDRkKcKFombkN6qLmML8476jRGn3SR12SrYXJFD0hOXYSvxUoeqtvxNGxHDOQLvvALbpK+MOkDyeTHMpa2qiIuVyLeVLl/BpuPaSGUN0XOTc2msMuKW0YdqG1/RaB+gOLRRUnbB0GbOGJYRp33MO6GdH39K6RfkhaW25l104sYYMsBrxH24EXomoQm66JI+Jj1xFyj55j7AVwQqooy4dfSy1TZCnnVDmzHprflryBIfMdwicPirJC4Gf9mdlLAE96n7/jFS6hXDHUpWtqjScTFkiOuwhBe7LQh/cYMYUtX7AvwA+IOh3+uICzSHMhOs3eg8Ui97HnmIfyFDqM98MfMMmxFZze9lqRdZNHm5jBigDeBt9EzM14i0mVa60VyCATIvWQZ/5Sy3uYmVQwpCd/P9VYpVGSzppEUkzpF2GfgNtsLFa1R89R0St4ot7KlCL/ibGpuIpNxFrOtDCjL7yItyX788RCz1WUR/nkae7RK2mpl9pIS11BiFN3CL6Z1kaGX1KfAN8HtKSlgdQuOwxmIS97+Cq3ir2pQhJO6xLpd4AjFBaoqvag3Dobpc2ur/A18ia0AdW/KsDCFxU8TiPan62yeBKbLE41VKyrmqEBJ3Iz/masj6iJPrZ4T7FAs8tWU9Hxc+oSZhDs8ZluxeoiAp3LoUJLoivIxi2Yt+vt+n+ALRrai14l3X8841KdOvgzESe36OENco02PxZ77Nt0c0D7Ad+W7L8q0TtOl5xxyJfe+6Je98L2jvf1TiRoLz58b5doi4GjssmKh4XNXdPvkgD9PG4gePDc+W7G6I/wLIA8UYIq3htQAAAABJRU5ErkJggg==" alt="Logo LB" class="w-full h-full object-contain" />
         </span>
         <div class="min-w-0">
-          <h1 id="storeNameDisplay" class="text-base sm:text-lg font-bold leading-tight truncate">Toko Baju Berkah</h1>
-          <p class="text-[11px] text-emerald-100 truncate">Stok real-time per warna &amp; ukuran • Keep maks. 1×24 jam</p>
+          <h1 id="storeNameDisplay" class="text-lg sm:text-xl font-extrabold leading-none tracking-tight truncate"><span class="text-[#292346]">LINDA</span><span class="text-[#a71a2b]">Branded</span></h1>
+          <p class="text-[11px] text-[#5e5875] truncate mt-0.5">Stok real-time per warna &amp; ukuran • Keep maks. 1×24 jam</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="openCashierBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-stone-900/90 hover:bg-stone-900 px-3 py-2 text-xs font-bold text-amber-300 transition border border-amber-300/30 shadow-sm">
-          <i data-lucide="calculator" class="w-4 h-4"></i>
+        <button id="openCashierBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-[#292346] hover:bg-[#1e1936] px-3 py-2 text-xs font-bold text-white transition shadow-sm">
+          <i data-lucide="calculator" class="w-4 h-4 text-[#f5cbd0]"></i>
           <span class="hidden sm:inline">Kasir</span>
         </button>
-        <button id="openManageBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-[#4d705c] hover:bg-[#588069] px-3 py-2 text-xs font-semibold text-white transition border border-white/10">
+        <button id="openManageBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-[#f2f0f6] hover:bg-[#e6e2ee] px-3 py-2 text-xs font-semibold text-[#292346] transition border border-[#d8d3e2]">
           <i data-lucide="settings" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Kelola</span>
         </button>
-        <button id="openCartBtn" type="button" class="relative inline-flex items-center gap-1.5 rounded-lg bg-[#d4af6a] hover:bg-[#dfbe7f] px-3 py-2 text-xs font-bold text-stone-950 transition shadow-sm">
+        <button id="openCartBtn" type="button" class="relative inline-flex items-center gap-1.5 rounded-lg bg-[#a71a2b] hover:bg-[#8f1524] px-3 py-2 text-xs font-bold text-white transition shadow-sm">
           <i data-lucide="shopping-bag" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Keranjang</span>
-          <span id="headerCartBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-950 text-white text-[11px] font-bold">0</span>
+          <span id="headerCartBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#292346] text-white text-[11px] font-bold">0</span>
         </button>
-        <button id="openAdminMenuBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 px-3 py-2 text-xs font-bold text-emerald-300 transition border border-emerald-400/30 shadow-sm">
-          <i data-lucide="shield" class="w-4 h-4"></i>
+        <button id="openAdminMenuBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-[#292346] hover:bg-[#1e1936] px-3 py-2 text-xs font-bold text-white transition border border-[#292346] shadow-sm">
+          <i data-lucide="shield" class="w-4 h-4 text-[#f5cbd0]"></i>
           <span id="adminMenuBtnLabel" class="hidden sm:inline">Admin</span>
         </button>
       </div>
     </div>
 
-    <div class="bg-[#344f40] border-t border-[#4b6f5b]/60">
-      <div class="max-w-5xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] text-emerald-100">
+    <div class="bg-[#292346] border-t border-[#3b3361]">
+      <div class="max-w-5xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2 text-[11px] text-slate-100">
         <span class="flex items-center gap-1.5 truncate">
-          <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-amber-300 shrink-0"></i>
+          <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-[#f4a8b1] shrink-0"></i>
           <span id="promoBannerText" class="truncate">Hujan deras? Pesan lewat WA, stok dikunci 1×24 jam. Bisa COD atau ambil di toko.</span>
         </span>
-        <span id="syncStatusBadge" class="hidden sm:inline-flex items-center gap-1 text-emerald-300 font-semibold shrink-0">
+        <span id="syncStatusBadge" class="hidden sm:inline-flex items-center gap-1 text-[#f4a8b1] font-semibold shrink-0">
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Stok Akurat per SKU
         </span>
       </div>
@@ -78,7 +78,7 @@
       <div class="space-y-2">
         <div class="relative w-full">
           <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="search" name="cari_produk_katalog" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="searchbox" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" placeholder="Cari oblong, kaos, kemeja, hem, celana, kulot, gamis, kerudung, jilbab, mukena, dalaman, bh, cd, bra, sandal, sepatu..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition" />
+          <input id="searchInput" type="search" name="cari_produk_katalog" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" role="searchbox" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" placeholder="Cari oblong, kaos, kemeja, hem, celana, kulot, gamis, kerudung, jilbab, mukena, dalaman, bh, cd, bra, sandal, sepatu..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-9 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#a71a2b] focus:bg-white transition" />
           <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
@@ -92,7 +92,7 @@
       <div class="mt-3 space-y-1">
         <div class="flex items-center justify-between text-[10px] text-stone-400 font-medium px-0.5 sm:hidden">
           <span>Pilih Kategori:</span>
-          <span class="inline-flex items-center gap-0.5 text-emerald-700 font-semibold">Geser &rarr;</span>
+          <span class="inline-flex items-center gap-0.5 text-[#a71a2b] font-semibold">Geser &rarr;</span>
         </div>
         <div class="overflow-x-auto no-scrollbar pb-1">
           <div id="categoryTabs" class="grid grid-rows-2 grid-flow-col auto-cols-max gap-1.5 w-max"></div>
@@ -107,14 +107,14 @@
         <span class="hidden sm:inline text-stone-300 text-[11px]">• Klik kontrol di setiap kartu produk untuk ubah stok, foto, atau promo</span>
       </div>
       <div class="flex items-center gap-2">
-        <button id="adminQuickAddBtn" type="button" class="text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg transition">+ Produk Baru</button>
+        <button id="adminQuickAddBtn" type="button" class="text-[11px] font-bold bg-emerald-600 hover:bg-[#f4f2f8]0 text-white px-2.5 py-1 rounded-lg transition">+ Produk Baru</button>
         <button id="adminLiveLogoutBtn" type="button" class="text-[11px] font-semibold bg-stone-700 hover:bg-stone-600 text-amber-200 px-2.5 py-1 rounded-lg transition">Kunci Admin</button>
       </div>
     </div>
     <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
     <div id="loadMoreWrap" class="hidden mt-5 text-center">
-      <button id="loadMoreBtn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold px-5 py-2.5 shadow-sm transition">
-        <i data-lucide="chevron-down" class="w-4 h-4 text-emerald-700"></i>
+      <button id="loadMoreBtn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-[#f4f2f8] border border-[#d6cfe3] text-[#292346] text-xs font-bold px-5 py-2.5 shadow-sm transition">
+        <i data-lucide="chevron-down" class="w-4 h-4 text-[#a71a2b]"></i>
         <span id="loadMoreLabel">Muat Lebih Banyak</span>
       </button>
       <p id="loadMoreInfo" class="text-[11px] text-stone-500 mt-1.5"></p>
@@ -126,27 +126,27 @@
       </div>
       <h2 class="text-sm font-bold text-stone-800">Barang tidak ditemukan</h2>
       <p class="text-xs text-stone-500 mt-1">Coba ganti kata kunci atau pilih kategori "Semua".</p>
-      <button id="resetFilterBtn" type="button" class="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 transition">
+      <button id="resetFilterBtn" type="button" class="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 hover:bg-[#292346] text-white text-xs font-semibold px-4 py-2 transition">
         Tampilkan Semua Produk
       </button>
     </div>
 
-    <section class="mt-6 bg-[#fcf8f0] border border-[#e5d8c0] rounded-2xl p-4 text-xs text-stone-800 space-y-3">
+    <section class="mt-6 bg-white border border-[#e4e0ea] rounded-2xl p-4 text-xs text-stone-800 space-y-3">
       <div class="flex items-start gap-2.5">
-        <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+        <i data-lucide="info" class="w-4 h-4 text-[#a71a2b] shrink-0 mt-0.5"></i>
         <div class="space-y-1">
           <p class="font-bold">Cara Pesan &amp; Aturan Keep:</p>
           <p>1. Pilih model → cek <strong>bahan &amp; detail ukuran (LD/PB/LP)</strong> → pilih <strong>warna &amp; ukuran</strong> yang masih tersedia.</p>
           <p>2. Saat menekan <strong>Kirim Pesanan ke WhatsApp &amp; Kunci Stok</strong>, stok varian otomatis <strong>dikunci selama 1×24 jam</strong>. Jika belum dikonfirmasi/diambil lewat 24 jam, stok otomatis kembali terbuka.</p>
-          <p id="returnPolicyDisplay" class="text-emerald-900 font-medium pt-0.5"></p>
+          <p id="returnPolicyDisplay" class="text-[#292346] font-medium pt-0.5"></p>
         </div>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-amber-200/80">
-        <div class="inline-flex items-center gap-1.5 text-amber-950 font-semibold">
-          <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-700 shrink-0"></i>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#e4e0ea]">
+        <div class="inline-flex items-center gap-1.5 text-[#292346] font-semibold">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-[#a71a2b] shrink-0"></i>
           <span id="storeHoursDisplay">Buka setiap hari 08.00 – 21.00 WIB</span>
         </div>
-        <a id="storeMapsBtn" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-1.5 text-[11px] font-bold transition shadow-sm">
+        <a id="storeMapsBtn" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 rounded-lg bg-[#292346] hover:bg-[#292346] text-white px-3 py-1.5 text-[11px] font-bold transition shadow-sm">
           <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-300"></i> Lokasi Toko (Google Maps)
         </a>
       </div>
@@ -155,15 +155,15 @@
 
   <div id="floatingCartBar" class="hidden fixed bottom-3 left-0 right-0 z-30 px-4">
     <div class="max-w-lg mx-auto">
-      <button id="floatingCartBtn" type="button" class="w-full flex items-center justify-between gap-3 rounded-2xl bg-[#3f5e4d] hover:bg-[#344f40] text-white px-4 py-3 shadow-xl border border-[#527863] transition">
+      <button id="floatingCartBtn" type="button" class="w-full flex items-center justify-between gap-3 rounded-2xl bg-[#292346] hover:bg-[#1e1936] text-white px-4 py-3 shadow-xl border border-[#3f3668] transition">
         <div class="flex items-center gap-3 min-w-0">
-          <span id="floatingCartCount" class="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-lg bg-[#d4af6a] text-stone-950 text-xs font-extrabold">0</span>
+          <span id="floatingCartCount" class="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-lg bg-[#a71a2b] text-white text-xs font-extrabold">0</span>
           <div class="text-left min-w-0">
-            <p class="text-[11px] text-emerald-200 leading-none">Total Sementara</p>
+            <p class="text-[11px] text-slate-200 leading-none">Total Sementara</p>
             <p id="floatingCartTotal" class="text-sm sm:text-base font-extrabold leading-tight truncate">Rp0</p>
           </div>
         </div>
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-white text-emerald-900 rounded-xl px-3 py-2 shrink-0">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-white text-[#292346] rounded-xl px-3 py-2 shrink-0">
           Lihat Keranjang <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
         </span>
       </button>
@@ -186,12 +186,12 @@
   <!-- Modal Keranjang -->
   <div id="cartModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="bg-emerald-900 text-white px-4 py-3 flex items-center justify-between shrink-0">
+      <div class="bg-[#292346] text-white px-4 py-3 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
           <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-300"></i>
           <h2 class="text-sm font-bold">Keranjang Belanja</h2>
         </div>
-        <button id="closeCartModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-emerald-800 text-emerald-100">
+        <button id="closeCartModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-[#292346] text-slate-200">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -212,8 +212,8 @@
                 <p id="codFeeLabel" class="text-[11px] text-stone-500">Konfirmasi via WA</p>
               </button>
             </div>
-            <div id="deliveryTermsBox" class="hidden mt-2 rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-950 leading-relaxed flex items-start gap-2">
-              <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+            <div id="deliveryTermsBox" class="hidden mt-2 rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-[#292346] leading-relaxed flex items-start gap-2">
+              <i data-lucide="info" class="w-4 h-4 text-[#a71a2b] shrink-0 mt-0.5"></i>
               <div id="deliveryTermsText"></div>
             </div>
           </div>
@@ -221,17 +221,17 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label for="buyerName" class="block text-xs font-semibold text-stone-700 mb-1">Nama Pembeli <span class="text-rose-600">*</span></label>
-              <input id="buyerName" type="text" placeholder="Contoh: Bu Ani" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <input id="buyerName" type="text" placeholder="Contoh: Bu Ani" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
             </div>
             <div>
               <label for="buyerAddress" class="block text-xs font-semibold text-stone-700 mb-1">Dusun / RT-RW / Patokan <span id="addressReqMark" class="text-rose-600">*</span></label>
-              <input id="buyerAddress" type="text" placeholder="Contoh: RT 02 / dekat masjid" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <input id="buyerAddress" type="text" placeholder="Contoh: RT 02 / dekat masjid" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
             </div>
           </div>
 
           <div>
             <label for="buyerNote" class="block text-xs font-semibold text-stone-700 mb-1">Catatan (opsional)</label>
-            <input id="buyerNote" type="text" placeholder="Contoh: Antar pas hujan reda / habis Tarawih" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <input id="buyerNote" type="text" placeholder="Contoh: Antar pas hujan reda / habis Tarawih" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
           </div>
 
           <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-1.5 text-xs">
@@ -251,25 +251,25 @@
               <span>Estimasi Berat Paket</span>
               <span id="summaryWeight">0 gram</span>
             </div>
-            <div class="border-t border-stone-200 pt-1.5 flex justify-between text-sm font-extrabold text-emerald-900">
+            <div class="border-t border-stone-200 pt-1.5 flex justify-between text-sm font-extrabold text-[#292346]">
               <span>Total Bayar</span>
               <span id="summaryGrandTotal">Rp0</span>
             </div>
           </div>
 
-          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
-            <p class="text-[11px] font-bold text-emerald-900 mb-1">Pratinjau Pesan WhatsApp:</p>
-            <pre id="waPreviewText" class="text-[11px] text-emerald-950 whitespace-pre-wrap font-sans leading-relaxed max-h-36 overflow-y-auto"></pre>
+          <div class="bg-[#f6f4f9] border border-[#e4e0ea] rounded-xl p-3">
+            <p class="text-[11px] font-bold text-[#292346] mb-1">Pratinjau Pesan WhatsApp:</p>
+            <pre id="waPreviewText" class="text-[11px] text-[#292346] whitespace-pre-wrap font-sans leading-relaxed max-h-36 overflow-y-auto"></pre>
           </div>
         </div>
       </div>
 
       <div id="cartFooterActions" class="border-t border-stone-200 bg-white p-3.5 shrink-0 space-y-2">
-        <button id="continueShoppingBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold text-xs py-2.5 px-4 transition">
-          <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-700"></i>
+        <button id="continueShoppingBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#f4f2f8] hover:bg-emerald-100 border border-[#e4e0ea] text-[#292346] font-bold text-xs py-2.5 px-4 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-[#a71a2b]"></i>
           <span>Tambah Barang Lain (Kembali ke Katalog)</span>
         </button>
-        <button id="sendWaBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-stone-400 text-white font-bold text-sm py-3 px-4 transition shadow-sm">
+        <button id="sendWaBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#a71a2b] hover:bg-[#8f1524] disabled:bg-stone-400 text-white font-bold text-sm py-3 px-4 transition shadow-sm">
           <i data-lucide="message-circle" class="w-4 h-4"></i>
           <span id="sendWaBtnLabel">Kirim Pesanan ke WhatsApp &amp; Kunci Stok</span>
         </button>
@@ -303,7 +303,7 @@
 
       <!-- Layar Kunci PIN Admin -->
       <div id="adminPinScreen" class="p-6 text-center space-y-4 overflow-y-auto">
-        <div class="mx-auto w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-[#f4f2f8] border border-[#e4e0ea] flex items-center justify-center text-[#292346]">
           <i data-lucide="lock" class="w-7 h-7"></i>
         </div>
         <div>
@@ -311,8 +311,8 @@
           <p class="text-xs text-stone-500 mt-1 max-w-xs mx-auto">Akses edit produk, stok, foto, promo, dan pengaturan toko langsung dari HP/Laptop yang tersinkron ke Google Sheets.</p>
         </div>
         <div class="max-w-[220px] mx-auto space-y-2.5">
-          <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN Admin (default: 123456)" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-          <button id="adminPinSubmitBtn" type="button" class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 transition shadow-sm">
+          <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN Admin (default: 123456)" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
+          <button id="adminPinSubmitBtn" type="button" class="w-full rounded-xl bg-emerald-700 hover:bg-[#292346] text-white text-xs font-bold py-2.5 transition shadow-sm">
             Buka Panel Admin
           </button>
           <p id="adminPinError" class="hidden text-[11px] text-rose-600 font-semibold"></p>
@@ -340,87 +340,87 @@
             <div class="flex items-center justify-between gap-2">
               <div class="relative flex-1">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="adminProductSearch" type="text" placeholder="Cari SKU / nama / warna..." class="w-full rounded-xl border border-stone-300 pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="adminProductSearch" type="text" placeholder="Cari SKU / nama / warna..." class="w-full rounded-xl border border-stone-300 pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
-              <button id="adminNewProductBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 transition shadow-sm">
+              <button id="adminNewProductBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-[#292346] text-white text-xs font-bold px-3 py-2 transition shadow-sm">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> Produk Baru
               </button>
             </div>
 
             <!-- Form Tambah / Edit Stok (Hidden by default) -->
-            <div id="adminProductFormWrap" class="hidden bg-emerald-50/50 border border-emerald-200 rounded-2xl p-3.5 space-y-3">
+            <div id="adminProductFormWrap" class="hidden bg-[#f6f4f9] border border-[#e4e0ea] rounded-2xl p-3.5 space-y-3">
               <div class="flex items-center justify-between">
-                <h4 id="adminFormTitle" class="text-xs font-extrabold text-emerald-950 uppercase tracking-wide">Tambah Produk / Varian Baru</h4>
+                <h4 id="adminFormTitle" class="text-xs font-extrabold text-[#292346] uppercase tracking-wide">Tambah Produk / Varian Baru</h4>
                 <button id="adminCancelFormBtn" type="button" class="text-[11px] font-semibold text-stone-500 hover:text-stone-800">Tutup Form</button>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">SKU <span class="text-rose-600">*</span></label>
-                  <input id="afSku" type="text" placeholder="KK1-M-PTH" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afSku" type="text" placeholder="KK1-M-PTH" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">ID Model (Grup)</label>
-                  <input id="afIdModel" type="text" placeholder="koko-dw-1" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afIdModel" type="text" placeholder="koko-dw-1" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
                 <div class="col-span-2 sm:col-span-1">
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Kategori</label>
-                  <input id="afCategory" type="text" placeholder="Koko Dewasa" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afCategory" type="text" placeholder="Koko Dewasa" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Nama Produk <span class="text-rose-600">*</span></label>
-                  <input id="afName" type="text" placeholder="Koko Dewasa Lengan Pendek" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afName" type="text" placeholder="Koko Dewasa Lengan Pendek" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Bahan</label>
-                  <input id="afBahan" type="text" placeholder="Katun Toyobo Adem" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afBahan" type="text" placeholder="Katun Toyobo Adem" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
               </div>
 
               <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Ukuran</label>
-                  <input id="afUkuran" type="text" placeholder="M / L / XL" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afUkuran" type="text" placeholder="M / L / XL" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Warna</label>
-                  <input id="afWarna" type="text" placeholder="Putih / Navy" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afWarna" type="text" placeholder="Putih / Navy" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Kode Warna (#Hex)</label>
-                  <input id="afKodeWarna" type="text" placeholder="#1e3a5f (opsional)" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afKodeWarna" type="text" placeholder="#1e3a5f (opsional)" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
               </div>
 
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Harga Normal (Rp)</label>
-                  <input id="afPrice" type="number" min="0" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afPrice" type="number" min="0" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Stok (pcs)</label>
-                  <input id="afStock" type="number" min="0" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afStock" type="number" min="0" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Berat (gram)</label>
-                  <input id="afBerat" type="number" min="0" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afBerat" type="number" min="0" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Badge (opsional)</label>
-                  <input id="afBadge" type="text" placeholder="Terlaris / Baru" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afBadge" type="text" placeholder="Terlaris / Baru" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Detail Ukuran (LD/PB/LP)</label>
-                  <input id="afDetailUkuran" type="text" placeholder="LD 104 cm, PB 72 cm" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afDetailUkuran" type="text" placeholder="LD 104 cm, PB 72 cm" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
                 <div>
                   <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Deskripsi Singkat</label>
-                  <input id="afDesc" type="text" placeholder="Nyaman dipakai harian..." class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afDesc" type="text" placeholder="Nyaman dipakai harian..." class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                 </div>
               </div>
 
@@ -455,17 +455,17 @@
                 </div>
                 <div class="flex items-center gap-2">
                   <img id="afPhotoPreview" src="" alt="" class="hidden w-12 h-12 rounded-lg object-cover border border-stone-200 shrink-0" />
-                  <input id="afFotoUrl" type="text" placeholder="URL foto Drive / langsung..." class="flex-1 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                  <input id="afFotoUrl" type="text" placeholder="URL foto Drive / langsung..." class="flex-1 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
                   <label class="shrink-0 cursor-pointer inline-flex items-center gap-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-white text-[10px] font-bold px-2.5 py-1.5 transition">
                     <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload
                     <input id="afPhotoFileInput" type="file" accept="image/*" class="hidden" />
                   </label>
                 </div>
-                <p id="afUploadStatus" class="hidden text-[10px] text-emerald-700 font-semibold"></p>
+                <p id="afUploadStatus" class="hidden text-[10px] text-[#a71a2b] font-semibold"></p>
               </div>
 
               <div class="flex items-center gap-2 pt-1">
-                <button id="afSaveProductBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 transition shadow-sm">
+                <button id="afSaveProductBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-[#292346] text-white text-xs font-bold py-2.5 transition shadow-sm">
                   <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan ke Google Sheets
                 </button>
                 <button id="afDeleteProductBtn" type="button" class="hidden inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold px-3 py-2.5 transition">
@@ -485,7 +485,7 @@
               <p class="text-[11px] font-extrabold text-stone-800 uppercase tracking-wide">Tampilkan / Sembunyikan Fitur di Katalog</p>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                 <label class="inline-flex items-center gap-2 bg-white border border-stone-200 rounded-lg px-2.5 py-2 cursor-pointer">
-                  <input id="settingFiturAntar" type="checkbox" class="rounded border-stone-300 text-emerald-700" />
+                  <input id="settingFiturAntar" type="checkbox" class="rounded border-stone-300 text-[#a71a2b]" />
                   <span class="font-semibold text-stone-700 text-[11px]">Minta Diantar/COD</span>
                 </label>
                 <label class="inline-flex items-center gap-2 bg-white border border-stone-200 rounded-lg px-2.5 py-2 cursor-pointer">
@@ -501,11 +501,11 @@
                   <span class="font-semibold text-stone-700 text-[11px]">Tab Pre-Order</span>
                 </label>
                 <label class="inline-flex items-center gap-2 bg-white border border-stone-200 rounded-lg px-2.5 py-2 cursor-pointer">
-                  <input id="settingFiturTampilStok" type="checkbox" class="rounded border-stone-300 text-emerald-700" />
+                  <input id="settingFiturTampilStok" type="checkbox" class="rounded border-stone-300 text-[#a71a2b]" />
                   <span class="font-semibold text-stone-700 text-[11px]">Tampilkan Stok</span>
                 </label>
                 <label class="inline-flex items-center gap-2 bg-white border border-stone-200 rounded-lg px-2.5 py-2 cursor-pointer">
-                  <input id="settingFiturDetailUkuran" type="checkbox" class="rounded border-stone-300 text-emerald-700" />
+                  <input id="settingFiturDetailUkuran" type="checkbox" class="rounded border-stone-300 text-[#a71a2b]" />
                   <span class="font-semibold text-stone-700 text-[11px]">Detail Ukuran</span>
                 </label>
               </div>
@@ -514,44 +514,44 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label for="settingStoreName" class="block text-xs font-semibold text-stone-700 mb-1">Nama Toko</label>
-                <input id="settingStoreName" type="text" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="settingStoreName" type="text" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
               <div>
                 <label for="settingWaNumber" class="block text-xs font-semibold text-stone-700 mb-1">Nomor WA (awalan 62)</label>
-                <input id="settingWaNumber" type="text" placeholder="6281234567890" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="settingWaNumber" type="text" placeholder="6281234567890" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label for="settingStoreHours" class="block text-xs font-semibold text-stone-700 mb-1">Jam Buka Toko</label>
-                <input id="settingStoreHours" type="text" placeholder="Buka setiap hari 08.00 – 21.00 WIB" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="settingStoreHours" type="text" placeholder="Buka setiap hari 08.00 – 21.00 WIB" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
               <div>
                 <label for="settingMapsUrl" class="block text-xs font-semibold text-stone-700 mb-1">Link Google Maps Toko</label>
-                <input id="settingMapsUrl" type="url" placeholder="https://maps.google.com/..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="settingMapsUrl" type="url" placeholder="https://maps.google.com/..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
             </div>
             <div>
               <label for="settingReturnPolicy" class="block text-xs font-semibold text-stone-700 mb-1">Info Tukar Ukuran / Retur</label>
-              <input id="settingReturnPolicy" type="text" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <input id="settingReturnPolicy" type="text" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label for="settingDeliveryFee" class="block text-xs font-semibold text-stone-700 mb-1">Ongkir Standar (Rp, 0 = Gratis)</label>
-                <input id="settingDeliveryFee" type="number" min="0" step="1000" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="settingDeliveryFee" type="number" min="0" step="1000" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
               <div>
                 <label for="settingFreeDeliveryMin" class="block text-xs font-semibold text-stone-700 mb-1">Min. Belanja Gratis Ongkir (Rp)</label>
-                <input id="settingFreeDeliveryMin" type="number" min="0" step="5000" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="settingFreeDeliveryMin" type="number" min="0" step="5000" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
             </div>
             <div>
               <label for="settingDeliveryTerms" class="block text-xs font-semibold text-stone-700 mb-1">Syarat Antar (muncul saat pilih Minta Diantar)</label>
-              <textarea id="settingDeliveryTerms" rows="2" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+              <textarea id="settingDeliveryTerms" rows="2" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]"></textarea>
             </div>
             <div>
               <label for="settingPromoText" class="block text-xs font-semibold text-stone-700 mb-1">Teks Info Atas</label>
-              <input id="settingPromoText" type="text" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <input id="settingPromoText" type="text" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
             </div>
             <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3 space-y-2">
               <div class="flex items-center justify-between">
@@ -581,9 +581,9 @@
             </div>
             <div>
               <label for="settingApiUrl" class="block text-xs font-semibold text-stone-700 mb-1">URL Apps Script Web App (akhiran /exec)</label>
-              <input id="settingApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <input id="settingApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
             </div>
-            <button id="saveSettingsBtn" type="button" class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-3 transition shadow-sm">
+            <button id="saveSettingsBtn" type="button" class="w-full rounded-xl bg-emerald-700 hover:bg-[#292346] text-white text-xs font-bold py-3 transition shadow-sm">
               Simpan Pengaturan ke Aplikasi &amp; Google Sheets
             </button>
           </div>
@@ -591,7 +591,7 @@
           <!-- TAB 3: REKAP & SYNC -->
           <div id="adminTabRekap" class="hidden space-y-4">
             <div class="grid grid-cols-2 gap-2">
-              <button id="syncNowBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-bold py-2.5 transition">
+              <button id="syncNowBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#292346] text-xs font-bold py-2.5 transition">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tarik Data Terbaru (Sheets)
               </button>
               <button id="resetDemoBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-700 text-xs font-semibold py-2.5 transition">
@@ -601,10 +601,10 @@
 
             <div class="border-t border-stone-200 pt-3 space-y-2.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#292346] flex items-center gap-1.5">
                   <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Rekap &amp; Unduh Transaksi
                 </h3>
-                <span class="text-[10px] font-semibold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full">Siap Gabung Excel</span>
+                <span class="text-[10px] font-semibold bg-[#f4f2f8] text-[#292346] px-2 py-0.5 rounded-full">Siap Gabung Excel</span>
               </div>
               <div class="grid grid-cols-3 gap-2 text-center">
                 <div class="bg-stone-50 border border-stone-200 rounded-xl p-2">
@@ -615,9 +615,9 @@
                   <p class="text-[10px] text-stone-500">Total Pcs</p>
                   <p id="recapItemCount" class="text-sm font-extrabold text-stone-900">0</p>
                 </div>
-                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
-                  <p class="text-[10px] text-emerald-700">Omzet App</p>
-                  <p id="recapOmzet" class="text-xs font-extrabold text-emerald-900 truncate">Rp0</p>
+                <div class="bg-[#f4f2f8] border border-[#e4e0ea] rounded-xl p-2">
+                  <p class="text-[10px] text-[#a71a2b]">Omzet App</p>
+                  <p id="recapOmzet" class="text-xs font-extrabold text-[#292346] truncate">Rp0</p>
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
@@ -631,7 +631,7 @@
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <button id="exportOrdersCsvBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 transition">
+                <button id="exportOrdersCsvBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-[#292346] text-white text-xs font-bold py-2.5 transition">
                   <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh CSV (Excel)
                 </button>
                 <button id="clearOrdersBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-700 text-xs font-semibold py-2.5 transition">
@@ -644,7 +644,7 @@
             <div class="border-t border-stone-200 pt-3 space-y-2">
               <div class="flex items-center justify-between">
                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-800 flex items-center gap-1.5">
-                  <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-700"></i> Transaksi Hari Ini
+                  <i data-lucide="clock" class="w-3.5 h-3.5 text-[#a71a2b]"></i> Transaksi Hari Ini
                 </h3>
                 <span id="todayOrderBadge" class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">0 transaksi</span>
               </div>
@@ -671,7 +671,7 @@
 
       <!-- Layar Kunci PIN khusus Edit Cepat -->
       <div id="qePinScreen" class="p-6 text-center space-y-4">
-        <div class="mx-auto w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+        <div class="mx-auto w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-[#a71a2b]">
           <i data-lucide="lock" class="w-6 h-6"></i>
         </div>
         <div>
@@ -679,8 +679,8 @@
           <p id="qePinProductInfo" class="text-[11px] text-stone-500 mt-1">Untuk mengubah stok, foto, atau promo produk ini.</p>
         </div>
         <div class="max-w-[220px] mx-auto space-y-2.5">
-          <input id="qePinInput" type="password" inputmode="numeric" placeholder="PIN Admin" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-          <button id="qePinSubmitBtn" type="button" class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 transition shadow-sm">
+          <input id="qePinInput" type="password" inputmode="numeric" placeholder="PIN Admin" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
+          <button id="qePinSubmitBtn" type="button" class="w-full rounded-xl bg-emerald-700 hover:bg-[#292346] text-white text-xs font-bold py-2.5 transition shadow-sm">
             Verifikasi &amp; Buka Edit
           </button>
           <p id="qePinError" class="hidden text-[11px] text-rose-600 font-semibold"></p>
@@ -695,7 +695,7 @@
             <i data-lucide="image" class="w-5 h-5"></i>
           </div>
           <div class="min-w-0 flex-1">
-            <p id="qeSkuLabel" class="text-[10px] font-bold text-emerald-700 uppercase"></p>
+            <p id="qeSkuLabel" class="text-[10px] font-bold text-[#a71a2b] uppercase"></p>
             <p id="qeNameLabel" class="text-xs font-extrabold text-stone-900 truncate"></p>
             <p id="qeVariantLabel" class="text-[11px] text-stone-500"></p>
           </div>
@@ -706,8 +706,8 @@
           <label class="block text-xs font-bold text-stone-800">1. Jumlah Stok Varian</label>
           <div class="flex items-center justify-between gap-2">
             <button id="qeStockMinus" type="button" class="w-10 h-10 rounded-xl border border-stone-300 bg-stone-50 hover:bg-stone-100 font-extrabold text-base">-</button>
-            <input id="qeStockInput" type="number" min="0" class="w-24 text-center text-lg font-extrabold text-emerald-900 rounded-xl border border-stone-300 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-            <button id="qeStockPlus" type="button" class="w-10 h-10 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-base">+</button>
+            <input id="qeStockInput" type="number" min="0" class="w-24 text-center text-lg font-extrabold text-[#292346] rounded-xl border border-stone-300 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
+            <button id="qeStockPlus" type="button" class="w-10 h-10 rounded-xl bg-emerald-700 hover:bg-[#292346] text-white font-extrabold text-base">+</button>
           </div>
         </div>
 
@@ -721,7 +721,7 @@
             <i data-lucide="camera" class="w-4 h-4"></i> Unggah / Ganti Foto (Google Drive)
             <input id="qePhotoFileInput" type="file" accept="image/*" class="hidden" />
           </label>
-          <p id="qeUploadStatus" class="hidden text-[11px] text-emerald-700 font-semibold"></p>
+          <p id="qeUploadStatus" class="hidden text-[11px] text-[#a71a2b] font-semibold"></p>
         </div>
 
         <!-- 3. Pengaturan Harga Promo -->
@@ -742,18 +742,18 @@
           </div>
         </div>
 
-        <button id="qeSaveBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold py-3 transition shadow-sm">
+        <button id="qeSaveBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-[#292346] text-white text-sm font-bold py-3 transition shadow-sm">
           <i data-lucide="save" class="w-4 h-4"></i> Simpan Perubahan Varian Ini
         </button>
 
         <!-- 4. Kelola Warna & Ukuran Model Ini (Tambah / Hapus Blok Varian) -->
-        <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3 space-y-3">
+        <div class="bg-[#f6f4f9] border border-[#e4e0ea] rounded-2xl p-3 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <p class="text-xs font-extrabold text-emerald-950">4. Kelola Warna &amp; Ukuran</p>
-              <p class="text-[10px] text-emerald-800">Tambah atau hapus blok ukuran/warna untuk model ini</p>
+              <p class="text-xs font-extrabold text-[#292346]">4. Kelola Warna &amp; Ukuran</p>
+              <p class="text-[10px] text-[#292346]">Tambah atau hapus blok ukuran/warna untuk model ini</p>
             </div>
-            <span id="qeModelVariantCount" class="text-[10px] font-bold bg-white border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full shrink-0">0 varian</span>
+            <span id="qeModelVariantCount" class="text-[10px] font-bold bg-white border border-[#e4e0ea] text-[#292346] px-2 py-0.5 rounded-full shrink-0">0 varian</span>
           </div>
 
           <!-- Daftar Warna & Ukuran Saat Ini -->
@@ -769,37 +769,37 @@
           </div>
 
           <!-- Form Tambah Ukuran / Warna Baru -->
-          <div class="bg-white border border-emerald-200 rounded-xl p-2.5 space-y-2">
+          <div class="bg-white border border-[#e4e0ea] rounded-xl p-2.5 space-y-2">
             <p class="text-[11px] font-bold text-stone-800">+ Tambah Blok Varian Baru</p>
             <div class="grid grid-cols-2 gap-1.5">
               <div>
                 <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Warna Baru / Pilih</label>
-                <input id="qeNewColorInput" type="text" placeholder="Contoh: Sage / Maroon" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="qeNewColorInput" type="text" placeholder="Contoh: Sage / Maroon" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
               <div>
                 <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Ukuran Baru / Pilih</label>
-                <input id="qeNewSizeInput" type="text" placeholder="Contoh: XXL / 32" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="qeNewSizeInput" type="text" placeholder="Contoh: XXL / 32" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
             </div>
             <div class="grid grid-cols-3 gap-1.5">
               <div>
                 <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Stok Awal</label>
-                <input id="qeNewStockInput" type="number" min="0" value="0" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="qeNewStockInput" type="number" min="0" value="0" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
               <div>
                 <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Harga (Rp)</label>
-                <input id="qeNewPriceInput" type="number" min="0" placeholder="Otomatis" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="qeNewPriceInput" type="number" min="0" placeholder="Otomatis" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
               <div>
                 <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Kode Warna</label>
-                <input id="qeNewHexInput" type="text" placeholder="#opsional" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="qeNewHexInput" type="text" placeholder="#opsional" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
             </div>
             <div>
               <label class="block text-[10px] font-semibold text-stone-600 mb-0.5">Detail Ukuran (opsional)</label>
-              <input id="qeNewDetailUkuranInput" type="text" placeholder="Contoh: LD 112 cm, PB 75 cm" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              <input id="qeNewDetailUkuranInput" type="text" placeholder="Contoh: LD 112 cm, PB 75 cm" class="w-full rounded-lg border border-stone-300 px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
             </div>
-            <button id="qeAddVariantBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold py-2 transition">
+            <button id="qeAddVariantBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#292346] hover:bg-[#292346] text-white text-xs font-bold py-2 transition">
               <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Tambahkan ke Katalog &amp; Sheets
             </button>
           </div>
@@ -832,7 +832,7 @@
 
       <!-- Layar Kunci PIN Kasir -->
       <div id="cashierPinScreen" class="p-6 text-center space-y-4">
-        <div class="mx-auto w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-[#a71a2b]">
           <i data-lucide="lock" class="w-7 h-7"></i>
         </div>
         <div>
@@ -840,8 +840,8 @@
           <p class="text-xs text-stone-500 mt-1 max-w-xs mx-auto">Agar pembeli tidak salah memencet tombol kasir dan memotong stok.</p>
         </div>
         <div class="max-w-[220px] mx-auto space-y-2.5">
-          <input id="cashierPinInput" type="password" inputmode="numeric" placeholder="PIN Admin" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-          <button id="cashierPinSubmitBtn" type="button" class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 transition shadow-sm">
+          <input id="cashierPinInput" type="password" inputmode="numeric" placeholder="PIN Admin" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
+          <button id="cashierPinSubmitBtn" type="button" class="w-full rounded-xl bg-emerald-700 hover:bg-[#292346] text-white text-xs font-bold py-2.5 transition shadow-sm">
             Buka Mesin Kasir
           </button>
           <p id="cashierPinError" class="hidden text-[11px] text-rose-600 font-semibold"></p>
@@ -863,7 +863,7 @@
             <div class="flex gap-1.5 pt-0.5">
               <div class="relative flex-1">
                 <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="cashierSearchInput" type="text" readonly onfocus="this.removeAttribute('readonly');" placeholder="Ketik 2 digit kode (mis: 63) atau nama/SKU..." class="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white" />
+                <input id="cashierSearchInput" type="text" readonly onfocus="this.removeAttribute('readonly');" placeholder="Ketik 2 digit kode (mis: 63) atau nama/SKU..." class="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#a71a2b] focus:bg-white" />
               </div>
               <button id="cashierScanBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-extrabold transition shrink-0 shadow-sm" title="Scan Barcode/QR pakai Kamera HP">
                 <i data-lucide="scan-barcode" class="w-4 h-4"></i>
@@ -889,9 +889,9 @@
 
         <!-- Kanan: Nota Pembelian & Hitung Kembalian -->
         <div class="w-full lg:w-[340px] flex flex-col bg-white shrink-0 max-h-[45vh] lg:max-h-none">
-          <div class="px-3.5 py-2.5 border-b border-stone-200 flex items-center justify-between bg-emerald-50/60 shrink-0">
-            <span class="text-xs font-extrabold text-emerald-950 flex items-center gap-1.5">
-              <i data-lucide="receipt" class="w-3.5 h-3.5 text-emerald-700"></i> Nota Transaksi
+          <div class="px-3.5 py-2.5 border-b border-stone-200 flex items-center justify-between bg-[#f6f4f9] shrink-0">
+            <span class="text-xs font-extrabold text-[#292346] flex items-center gap-1.5">
+              <i data-lucide="receipt" class="w-3.5 h-3.5 text-[#a71a2b]"></i> Nota Transaksi
             </span>
             <button id="cashierClearCartBtn" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">Kosongkan</button>
           </div>
@@ -901,13 +901,13 @@
           <div class="p-3.5 border-t border-stone-200 bg-stone-50 space-y-2.5 shrink-0">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-stone-600">Total Bayar (<span id="cashierTotalQty">0</span> pcs)</span>
-              <span id="cashierGrandTotal" class="text-xl font-extrabold text-emerald-900">Rp0</span>
+              <span id="cashierGrandTotal" class="text-xl font-extrabold text-[#292346]">Rp0</span>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label for="cashierPayInput" class="block text-[10px] font-semibold text-stone-600 mb-0.5">Uang Diterima (Rp)</label>
-                <input id="cashierPayInput" type="number" min="0" placeholder="Tunai..." class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                <input id="cashierPayInput" type="number" min="0" placeholder="Tunai..." class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
               <div class="bg-white border border-stone-200 rounded-lg px-2.5 py-1 flex flex-col justify-center">
                 <span class="text-[10px] text-stone-500 font-semibold leading-none">Kembalian</span>
@@ -924,7 +924,7 @@
               </select>
             </div>
 
-            <button id="cashierSubmitBtn" type="button" disabled class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:bg-stone-300 text-white text-sm font-bold py-3 transition shadow-sm">
+            <button id="cashierSubmitBtn" type="button" disabled class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-[#292346] disabled:bg-stone-300 text-white text-sm font-bold py-3 transition shadow-sm">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i>
               <span id="cashierSubmitLabel">Selesaikan &amp; Potong Stok</span>
             </button>
@@ -970,7 +970,7 @@
 
       <!-- Tampilan Jika Belum Login -->
       <div id="adminLoginFormView" class="p-6 text-center space-y-4">
-        <div class="mx-auto w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-[#f4f2f8] border border-[#e4e0ea] flex items-center justify-center text-[#292346]">
           <i data-lucide="key-round" class="w-7 h-7"></i>
         </div>
         <div>
@@ -978,8 +978,8 @@
           <p class="text-xs text-stone-500 mt-1">Masukkan PIN satu kali untuk membuka semua akses (Kasir, Kelola, Edit Stok, &amp; Pengaturan) selama aplikasi belum ditutup.</p>
         </div>
         <div class="space-y-2.5">
-          <input id="adminMenuPinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN Admin" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-          <button id="adminMenuPinSubmitBtn" type="button" class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 transition shadow-sm">
+          <input id="adminMenuPinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN Admin" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
+          <button id="adminMenuPinSubmitBtn" type="button" class="w-full rounded-xl bg-emerald-700 hover:bg-[#292346] text-white text-xs font-bold py-2.5 transition shadow-sm">
             Masuk &amp; Aktifkan Sesi Admin
           </button>
           <p id="adminMenuPinError" class="hidden text-[11px] text-rose-600 font-semibold"></p>
@@ -988,11 +988,11 @@
 
       <!-- Tampilan Jika Sudah Login -->
       <div id="adminLoggedInView" class="hidden p-6 text-center space-y-4">
-        <div class="mx-auto w-14 h-14 rounded-2xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-emerald-700">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-emerald-100 border border-[#d6cfe3] flex items-center justify-center text-[#a71a2b]">
           <i data-lucide="shield-check" class="w-7 h-7"></i>
         </div>
         <div>
-          <h3 class="text-sm font-extrabold text-emerald-900">Mode Admin Aktif</h3>
+          <h3 class="text-sm font-extrabold text-[#292346]">Mode Admin Aktif</h3>
           <p class="text-xs text-stone-500 mt-1">Anda sudah masuk. Semua fitur Kasir, Edit Barang, dan Pengaturan dapat digunakan tanpa memasukkan PIN lagi.</p>
         </div>
         <button id="adminMenuLogoutBtn" type="button" class="w-full rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2.5 transition shadow-sm">
@@ -1009,7 +1009,7 @@
       const STORAGE_KEY = 'ramadhan_sku_catalog_v10';
 
       const DEFAULT_SETTINGS = {
-        storeName: 'Toko Baju Berkah',
+        storeName: 'LINDABranded',
         waNumber: '6281234567890',
         deliveryFee: 0,
         freeDeliveryMin: 0,
@@ -1498,7 +1498,15 @@
       }
 
       function renderHeaderAndStats() {
-        document.getElementById('storeNameDisplay').textContent = state.settings.storeName || DEFAULT_SETTINGS.storeName;
+        const sName = state.settings.storeName || DEFAULT_SETTINGS.storeName;
+        const sNameEl = document.getElementById('storeNameDisplay');
+        if (sNameEl) {
+          if (sName.trim().toLowerCase() === 'lindabranded' || sName.trim().toLowerCase() === 'toko baju berkah' || sName.trim().toLowerCase() === 'toko pakaian lindabranded') {
+            sNameEl.innerHTML = '<span class="text-[#292346]">LINDA</span><span class="text-[#a71a2b]">Branded</span>';
+          } else {
+            sNameEl.textContent = sName;
+          }
+        }
         document.getElementById('promoBannerText').textContent = state.settings.promoText || DEFAULT_SETTINGS.promoText;
         const hrsEl = document.getElementById('storeHoursDisplay');
         if (hrsEl) hrsEl.textContent = state.settings.storeHours || DEFAULT_SETTINGS.storeHours;
@@ -1598,7 +1606,7 @@
           const promoCount = isPromoTab ? groupModels().filter(m => m.variants.some(v => isPromoActive(v))).length : 0;
           const poCount = isPoTab ? groupModels().filter(m => m.variants.some(v => isPreOrder(v))).length : 0;
           const cls = active
-            ? (isPromoTab ? 'bg-rose-600 text-white border-rose-600' : isPoTab ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-emerald-900 text-white border-emerald-900')
+            ? (isPromoTab ? 'bg-rose-600 text-white border-rose-600' : isPoTab ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-[#292346] text-white border-[#292346]')
             : (isPromoTab ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' : isPoTab ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100');
           const label = isPromoTab ? `🔥 Promo (${promoCount})` : isPoTab ? `🕒 Pre-Order (${poCount})` : cat;
           return `<button type="button" data-cat="${cat}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${cls}">${label}</button>`;
@@ -1653,12 +1661,12 @@
           : (exactVariant && exactVariant.berat_gram ? `Berat ±${exactVariant.berat_gram}g` : 'Pilih ukuran di bawah untuk cek detail');
 
         return `
-          <article data-model-card="${m.id_model}" class="bg-[#fcfaf7] rounded-2xl border border-[#e7e0d4] shadow-[0_2px_10px_rgba(41,37,36,0.04)] overflow-hidden flex flex-col hover:border-[#b89762] hover:shadow-[0_6px_20px_rgba(63,94,77,0.10)] transition ${out ? 'opacity-75' : ''}">
+          <article data-model-card="${m.id_model}" class="bg-[#fcfaf7] rounded-2xl border border-[#e7e0d4] shadow-[0_2px_10px_rgba(41,37,36,0.04)] overflow-hidden flex flex-col hover:border-[#a71a2b]/50 hover:shadow-[0_6px_20px_rgba(63,94,77,0.10)] transition ${out ? 'opacity-75' : ''}">
             <div data-open-model="${m.id_model}" title="Klik untuk perbesar foto" class="relative h-52 bg-white flex items-center justify-center overflow-hidden border-b border-[#ebe4d8] cursor-pointer">
               ${hasPromo
                 ? `<span class="absolute top-2.5 left-2.5 z-10 rounded-full bg-rose-600 text-white px-2.5 py-0.5 text-[10px] font-extrabold shadow-sm">PROMO -${promoPctMax}%</span>`
-                : (m.badge ? `<span class="absolute top-2.5 left-2.5 z-10 rounded-full bg-white/95 border border-stone-200 px-2 py-0.5 text-[10px] font-bold text-emerald-900 shadow-sm">${m.badge}</span>` : '')}
-              <span class="absolute top-2.5 right-2.5 z-10 rounded-full ${hasPo ? 'bg-indigo-700' : out ? 'bg-rose-600' : 'bg-emerald-900/90'} text-white px-2 py-0.5 text-[10px] font-semibold">
+                : (m.badge ? `<span class="absolute top-2.5 left-2.5 z-10 rounded-full bg-white/95 border border-stone-200 px-2 py-0.5 text-[10px] font-bold text-[#292346] shadow-sm">${m.badge}</span>` : '')}
+              <span class="absolute top-2.5 right-2.5 z-10 rounded-full ${hasPo ? 'bg-indigo-700' : out ? 'bg-rose-600' : 'bg-[#292346]/90'} text-white px-2 py-0.5 text-[10px] font-semibold">
                 ${hasPo ? 'Pre-Order' : out ? 'Habis' : `${totalStock} pcs total`}
               </span>
               <button type="button" data-card-quick-edit="${exactVariant ? exactVariant.sku : ''}" class="absolute bottom-2.5 left-2.5 z-20 inline-flex items-center gap-1 rounded-full bg-stone-900/80 hover:bg-stone-900 backdrop-blur-sm text-white px-2.5 py-1 text-[10px] font-bold shadow-md border border-white/20 transition" title="Edit stok, foto, atau promo varian ini">
@@ -1668,13 +1676,13 @@
             </div>
             <div class="p-3 flex-1 flex flex-col gap-2">
               <div>
-                <p class="text-[10px] font-bold uppercase tracking-wide text-emerald-700">${m.category}${m.variants[0] && m.variants[0].gender ? ` • ${m.variants[0].gender}` : ''}</p>
+                <p class="text-[10px] font-bold uppercase tracking-wide text-[#a71a2b]">${m.category}${m.variants[0] && m.variants[0].gender ? ` • ${m.variants[0].gender}` : ''}</p>
                 <h3 class="text-sm font-bold text-stone-900 leading-snug mt-0.5">${m.name}</h3>
                 ${m.bahan ? `<p class="text-[11px] font-medium text-stone-600 mt-0.5">Bahan: ${m.bahan}</p>` : ''}
               </div>
 
-              <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-lg px-2 py-1.5 text-[11px] text-emerald-950 flex items-start gap-1.5">
-                <i data-lucide="ruler" class="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5"></i>
+              <div class="bg-[#f6f4f9] border border-[#e4e0ea]/80 rounded-lg px-2 py-1.5 text-[11px] text-[#292346] flex items-start gap-1.5">
+                <i data-lucide="ruler" class="w-3.5 h-3.5 text-[#a71a2b] shrink-0 mt-0.5"></i>
                 <span class="leading-tight"><strong>Info Ukuran${exactVariant ? ' (' + cleanSizeText(exactVariant.ukuran) + ')' : ''}:</strong> ${detailSizeText}</span>
               </div>
 
@@ -1686,7 +1694,7 @@
                     const active = c === sel.color;
                     const colorTotal = m.variants.filter(v => v.warna === c).reduce((s, v) => s + Math.max(0, Number(v.stock) || 0), 0);
                     const colorHasPo = m.variants.some(v => v.warna === c && isPreOrder(v));
-                    return `<button type="button" data-card-color="${c}" data-model="${m.id_model}" class="whitespace-nowrap inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-semibold tracking-tight transition leading-tight ${active ? 'bg-emerald-50/90 text-emerald-950 border-[#3f5e4d] ring-1 ring-[#3f5e4d]/70 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400 hover:bg-stone-50'} ${!colorHasPo && colorTotal === 0 ? 'opacity-45 line-through' : ''}">
+                    return `<button type="button" data-card-color="${c}" data-model="${m.id_model}" class="whitespace-nowrap inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-semibold tracking-tight transition leading-tight ${active ? 'bg-[#f4f2f8] text-[#292346] border-[#292346] ring-1 ring-[#292346]/60 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400 hover:bg-stone-50'} ${!colorHasPo && colorTotal === 0 ? 'opacity-45 line-through' : ''}">
                       <span class="w-2.5 h-2.5 rounded-full border border-black/15 shadow-inner shrink-0" style="background:${getColorSwatch(c, getVariantCustomHex(m, c))}"></span>${c}
                     </button>`;
                   }).join('')}
@@ -1702,8 +1710,8 @@
                     const sPo = v ? isPreOrder(v) : false;
                     const avail = v ? Math.max(0, Number(v.stock) || 0) : 0;
                     const active = s === sel.size;
-                    return `<button type="button" data-card-size="${s}" data-model="${m.id_model}" class="min-w-[44px] text-center whitespace-nowrap px-2 py-1 rounded-md border text-[10px] font-bold tracking-tight transition leading-tight ${active ? 'bg-[#3f5e4d] text-white border-[#3f5e4d] shadow-sm' : 'bg-white text-stone-800 border-stone-200 hover:border-stone-400 hover:bg-stone-50'} ${!sPo && avail <= 0 ? 'opacity-45 line-through' : ''}">
-                      ${s} <span class="text-[9px] font-semibold ${active ? 'text-emerald-100' : 'text-stone-400'}">(${sPo ? 'PO' : avail})</span>
+                    return `<button type="button" data-card-size="${s}" data-model="${m.id_model}" class="min-w-[44px] text-center whitespace-nowrap px-2 py-1 rounded-md border text-[10px] font-bold tracking-tight transition leading-tight ${active ? 'bg-[#292346] text-white border-[#292346] shadow-sm' : 'bg-white text-stone-800 border-stone-200 hover:border-stone-400 hover:bg-stone-50'} ${!sPo && avail <= 0 ? 'opacity-45 line-through' : ''}">
+                      ${s} <span class="text-[9px] font-semibold ${active ? 'text-slate-200' : 'text-stone-400'}">(${sPo ? 'PO' : avail})</span>
                     </button>`;
                   }).join('')}
                 </div>
@@ -1712,11 +1720,11 @@
               <div class="mt-auto pt-2 border-t border-stone-100 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <div class="min-w-0">
-                    <p class="text-[10px] leading-none ${exactVariant ? (vPo ? 'text-indigo-700 font-semibold' : vStock > 0 ? 'text-emerald-700 font-semibold' : 'text-rose-600 font-semibold') : 'text-rose-600 font-semibold'}">
+                    <p class="text-[10px] leading-none ${exactVariant ? (vPo ? 'text-indigo-700 font-semibold' : vStock > 0 ? 'text-[#a71a2b] font-semibold' : 'text-rose-600 font-semibold') : 'text-rose-600 font-semibold'}">
                       ${exactVariant ? (vPo ? `Pre-Order${exactVariant.estimasi_po ? ' • ' + exactVariant.estimasi_po : ''}` : (vStock > 0 ? `Sisa stok: ${vStock} pcs` : 'Stok habis')) : 'Varian tidak ada'}
                     </p>
                     <div class="flex items-baseline gap-1.5 mt-0.5">
-                      <p class="text-sm font-extrabold ${vPromo ? 'text-rose-600' : 'text-emerald-900'} leading-tight truncate">${exactVariant ? formatRupiah(unitPrice) : '-'}</p>
+                      <p class="text-sm font-extrabold ${vPromo ? 'text-rose-600' : 'text-[#292346]'} leading-tight truncate">${exactVariant ? formatRupiah(unitPrice) : '-'}</p>
                       ${vPromo ? `<span class="text-[10px] text-stone-400 line-through">${formatRupiah(exactVariant.price)}</span>` : ''}
                     </div>
                   </div>
@@ -1726,7 +1734,7 @@
                     <button type="button" data-card-plus="${m.id_model}" class="w-7 h-7 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 font-bold text-xs">+</button>
                   </div>
                 </div>
-                <button type="button" data-card-add="${m.id_model}" ${!canAdd ? 'disabled' : ''} class="w-full inline-flex items-center justify-center gap-1.5 rounded-xl ${!canAdd ? 'bg-stone-200 text-stone-500 cursor-not-allowed' : vPo ? 'bg-indigo-700 hover:bg-indigo-800 text-white' : 'bg-emerald-700 hover:bg-emerald-800 text-white'} text-xs font-bold py-2 px-3 transition shadow-sm">
+                <button type="button" data-card-add="${m.id_model}" ${!canAdd ? 'disabled' : ''} class="w-full inline-flex items-center justify-center gap-1.5 rounded-xl ${!canAdd ? 'bg-stone-200 text-stone-500 cursor-not-allowed' : vPo ? 'bg-indigo-700 hover:bg-indigo-800 text-white' : 'bg-emerald-700 hover:bg-[#292346] text-white'} text-xs font-bold py-2 px-3 transition shadow-sm">
                   <i data-lucide="${vPo ? 'clock' : 'shopping-bag'}" class="w-3.5 h-3.5"></i>
                   ${!canAdd ? 'Varian Habis / Tidak Tersedia' : vPo ? `Pre-Order • ${formatRupiah(unitPrice * sel.qty)}` : `Tambah ke Keranjang • ${formatRupiah(unitPrice * sel.qty)}`}
                 </button>
@@ -1734,9 +1742,9 @@
                 <div class="mt-2 pt-2 border-t border-dashed border-stone-300 bg-stone-100/90 -mx-3 -mb-2 px-3 py-2.5 rounded-b-2xl space-y-2">
                   <div class="flex items-center justify-between gap-1 text-[10px]">
                     <span class="font-extrabold text-stone-700 uppercase tracking-wide flex items-center gap-1">
-                      <i data-lucide="edit-3" class="w-3 h-3 text-emerald-700"></i> Edit Cepat: ${exactVariant.sku}
+                      <i data-lucide="edit-3" class="w-3 h-3 text-[#a71a2b]"></i> Edit Cepat: ${exactVariant.sku}
                     </span>
-                    <button type="button" data-qedit-full="${exactVariant.sku}" class="font-bold text-emerald-800 hover:underline">Detail</button>
+                    <button type="button" data-qedit-full="${exactVariant.sku}" class="font-bold text-[#292346] hover:underline">Detail</button>
                   </div>
                   <div class="grid grid-cols-2 gap-1.5">
                     <div class="flex items-center justify-between bg-white border border-stone-200 rounded-lg px-1.5 py-1">
@@ -1744,7 +1752,7 @@
                       <div class="flex items-center gap-1">
                         <button type="button" data-qedit-dec="${exactVariant.sku}" class="w-5 h-5 rounded bg-stone-200 hover:bg-stone-300 font-bold text-xs leading-none">-</button>
                         <span class="min-w-[20px] text-center text-[11px] font-extrabold text-stone-900">${vStock}</span>
-                        <button type="button" data-qedit-inc="${exactVariant.sku}" class="w-5 h-5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs leading-none">+</button>
+                        <button type="button" data-qedit-inc="${exactVariant.sku}" class="w-5 h-5 rounded bg-[#a71a2b] hover:bg-[#8f1524] text-white font-bold text-xs leading-none">+</button>
                       </div>
                     </div>
                     <button type="button" data-qedit-promo="${exactVariant.sku}" class="inline-flex items-center justify-center gap-1 rounded-lg border text-[10px] font-bold px-2 py-1 transition ${vPromo ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-stone-700 border-stone-200 hover:border-rose-300'}">
@@ -2055,7 +2063,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
             </div>
             <div class="flex items-start justify-between gap-2 bg-stone-50 rounded-2xl p-3 border border-stone-200">
               <div class="min-w-0">
-                <p class="text-[10px] font-bold uppercase text-emerald-700">${model.category} • Warna: <span class="underline">${pickedColor}</span></p>
+                <p class="text-[10px] font-bold uppercase text-[#a71a2b]">${model.category} • Warna: <span class="underline">${pickedColor}</span></p>
                 <h3 class="text-sm font-bold text-stone-900 leading-snug">${model.name}</h3>
                 ${model.bahan ? `<p class="text-[11px] text-stone-600 mt-0.5">Bahan: <strong>${model.bahan}</strong></p>` : ''}
               </div>
@@ -2066,15 +2074,15 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
                         <span class="text-[10px] text-stone-400 line-through block">${formatRupiah(exactVariant.price)}</span>
                         <p class="text-base font-extrabold text-rose-600 leading-tight">${formatRupiah(unitPrice)}</p>
                       </div>`
-                    : `<p class="text-base font-extrabold text-emerald-900">${formatRupiah(unitPrice)}</p>`
+                    : `<p class="text-base font-extrabold text-[#292346]">${formatRupiah(unitPrice)}</p>`
                 ) : '<p class="text-xs text-rose-600 font-semibold">Tidak ada</p>'}
               </div>
             </div>
           </div>
 
           ${exactVariant && exactVariant.detail_ukuran ? `
-            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-950 flex items-start gap-2">
-              <i data-lucide="ruler" class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5"></i>
+            <div class="bg-[#f6f4f9] border border-[#e4e0ea] rounded-xl p-2.5 text-[11px] text-[#292346] flex items-start gap-2">
+              <i data-lucide="ruler" class="w-4 h-4 text-[#a71a2b] shrink-0 mt-0.5"></i>
               <div><strong>Detail Ukuran (${cleanSizeText(exactVariant.ukuran)}):</strong> ${exactVariant.detail_ukuran}${exactVariant.berat_gram ? ` • Berat ±${exactVariant.berat_gram}g` : ''}</div>
             </div>` : ''}
 
@@ -2084,7 +2092,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
               ${colors.map(c => {
                 const active = c === pickedColor;
                 const colorTotal = model.variants.filter(v => v.warna === c).reduce((s, v) => s + Math.max(0, v.stock), 0);
-                return `<button type="button" data-pick-color="${c}" class="whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold tracking-tight transition leading-tight ${active ? 'bg-emerald-50/90 text-emerald-950 border-[#3f5e4d] ring-1 ring-[#3f5e4d]/70 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400 hover:bg-stone-50'} ${colorTotal === 0 ? 'opacity-45 line-through' : ''}">
+                return `<button type="button" data-pick-color="${c}" class="whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold tracking-tight transition leading-tight ${active ? 'bg-[#f4f2f8] text-[#292346] border-[#292346] ring-1 ring-[#292346]/60 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400 hover:bg-stone-50'} ${colorTotal === 0 ? 'opacity-45 line-through' : ''}">
                   <span class="w-3 h-3 rounded-full border border-black/15 shadow-inner shrink-0" style="background:${getColorSwatch(c, getVariantCustomHex(model, c))}"></span>${c}
                 </button>`;
               }).join('')}
@@ -2099,8 +2107,8 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
                 const vPo = v ? isPreOrder(v) : false;
                 const avail = v ? v.stock : 0;
                 const active = s === pickedSize;
-                return `<button type="button" data-pick-size="${s}" class="min-w-[54px] text-center whitespace-nowrap px-2.5 py-1.5 rounded-lg border text-[11px] font-bold tracking-tight transition leading-tight ${active ? 'bg-[#3f5e4d] text-white border-[#3f5e4d] shadow-sm' : 'bg-white text-stone-800 border-stone-200 hover:border-stone-400 hover:bg-stone-50'} ${!vPo && avail <= 0 ? 'opacity-45 line-through' : ''}">
-                  ${s} <span class="text-[10px] font-semibold ${active ? 'text-emerald-100' : 'text-stone-400'}">(${vPo ? 'PO' : avail})</span>
+                return `<button type="button" data-pick-size="${s}" class="min-w-[54px] text-center whitespace-nowrap px-2.5 py-1.5 rounded-lg border text-[11px] font-bold tracking-tight transition leading-tight ${active ? 'bg-[#292346] text-white border-[#292346] shadow-sm' : 'bg-white text-stone-800 border-stone-200 hover:border-stone-400 hover:bg-stone-50'} ${!vPo && avail <= 0 ? 'opacity-45 line-through' : ''}">
+                  ${s} <span class="text-[10px] font-semibold ${active ? 'text-slate-200' : 'text-stone-400'}">(${vPo ? 'PO' : avail})</span>
                 </button>`;
               }).join('')}
             </div>
@@ -2109,7 +2117,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
           <div class="flex items-center justify-between bg-stone-50 rounded-xl p-3 border border-stone-200">
             <div>
               <span class="text-xs font-bold text-stone-700 block">Jumlah Beli</span>
-              <span class="text-[11px] ${isPo ? 'text-indigo-700' : stock > 0 ? 'text-emerald-700' : 'text-rose-600'} font-semibold">
+              <span class="text-[11px] ${isPo ? 'text-indigo-700' : stock > 0 ? 'text-[#a71a2b]' : 'text-rose-600'} font-semibold">
                 ${exactVariant ? (isPo ? `Barang Pre-Order${exactVariant.estimasi_po ? ' • Est. ' + exactVariant.estimasi_po : ''}` : (stock > 0 ? `Sisa stok varian ini: ${stock} pcs` : 'Stok varian ini habis')) : 'Pilih warna & ukuran lain'}
               </span>
             </div>
@@ -2125,7 +2133,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
               Beli minimal <strong>${exactVariant.min_grosir} pcs</strong> otomatis dapat harga grosir <strong>${formatRupiah(exactVariant.harga_grosir)}/pcs</strong>.
             </p>` : ''}
 
-          <button type="button" id="addToCartConfirmBtn" ${!exactVariant || (!isPo && stock <= 0) ? 'disabled' : ''} class="w-full rounded-xl ${!exactVariant || (!isPo && stock <= 0) ? 'bg-stone-300 text-stone-500 cursor-not-allowed' : isPo ? 'bg-indigo-700 hover:bg-indigo-800 text-white' : 'bg-emerald-700 hover:bg-emerald-800 text-white'} font-bold text-sm py-3 px-4 transition shadow-sm flex items-center justify-center gap-2">
+          <button type="button" id="addToCartConfirmBtn" ${!exactVariant || (!isPo && stock <= 0) ? 'disabled' : ''} class="w-full rounded-xl ${!exactVariant || (!isPo && stock <= 0) ? 'bg-stone-300 text-stone-500 cursor-not-allowed' : isPo ? 'bg-indigo-700 hover:bg-indigo-800 text-white' : 'bg-emerald-700 hover:bg-[#292346] text-white'} font-bold text-sm py-3 px-4 transition shadow-sm flex items-center justify-center gap-2">
             <i data-lucide="${isPo ? 'clock' : 'shopping-bag'}" class="w-4 h-4"></i>
             ${!exactVariant || (!isPo && stock <= 0) ? 'Varian Habis / Tidak Tersedia' : isPo ? `Pesan Pre-Order • ${formatRupiah(unitPrice * pickedQty)}` : `Tambah ke Keranjang • ${formatRupiah(unitPrice * pickedQty)}`}
           </button>
@@ -2222,7 +2230,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         const form = document.getElementById('checkoutFormSection');
         const footer = document.getElementById('cartFooterActions');
         if (state.cart.length === 0) {
-          container.innerHTML = `<div class="text-center py-8 space-y-3"><p class="text-stone-500 text-xs">Keranjang masih kosong. Pilih baju dulu ya!</p><button type="button" id="emptyCartShopBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 transition">Lihat Katalog Barang</button></div>`;
+          container.innerHTML = `<div class="text-center py-8 space-y-3"><p class="text-stone-500 text-xs">Keranjang masih kosong. Pilih baju dulu ya!</p><button type="button" id="emptyCartShopBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 hover:bg-[#292346] text-white text-xs font-bold px-4 py-2 transition">Lihat Katalog Barang</button></div>`;
           document.getElementById('emptyCartShopBtn')?.addEventListener('click', () => closeModalWithHistory('cartModal'));
           form.classList.add('hidden'); footer.classList.add('hidden'); return;
         }
@@ -2232,10 +2240,10 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         container.innerHTML = state.cart.map(c => `
           <div class="flex items-start justify-between gap-2 bg-stone-50 border border-stone-200 rounded-xl p-3">
             <div class="min-w-0">
-              <p class="text-[10px] font-bold text-emerald-700">${c.sku}</p>
+              <p class="text-[10px] font-bold text-[#a71a2b]">${c.sku}</p>
               <p class="text-xs font-bold text-stone-900 leading-snug">${c.name}</p>
               <p class="text-[11px] text-stone-500">${cleanSizeText(c.ukuran)} • ${c.warna}</p>
-              <p class="text-xs font-extrabold text-emerald-900 mt-1">${formatRupiah(c.price * c.qty)}</p>
+              <p class="text-xs font-extrabold text-[#292346] mt-1">${formatRupiah(c.price * c.qty)}</p>
             </div>
             <div class="flex flex-col items-end gap-1.5 shrink-0">
               <div class="flex items-center gap-1.5">
@@ -2298,7 +2306,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
           const isCod = btn.getAttribute('data-delivery') === 'cod';
           btn.classList.toggle('hidden', isCod && !allowDelivery);
           const sel = btn.getAttribute('data-delivery') === deliveryMethod;
-          btn.classList.toggle('border-emerald-700', sel); btn.classList.toggle('bg-emerald-50', sel); btn.classList.toggle('text-emerald-950', sel);
+          btn.classList.toggle('border-[#292346]', sel); btn.classList.toggle('bg-[#f4f2f8]', sel); btn.classList.toggle('text-[#292346]', sel);
           btn.classList.toggle('border-stone-200', !sel); btn.classList.toggle('bg-white', !sel); btn.classList.toggle('text-stone-700', !sel);
         });
         if (!allowDelivery) document.getElementById('deliveryTermsBox').classList.add('hidden');
@@ -2367,7 +2375,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
             <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-[11px] space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${isOffline ? 'bg-stone-800 text-amber-300' : 'bg-emerald-100 text-emerald-900'}">${isOffline ? 'OFFLINE' : 'WA/ONLINE'}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${isOffline ? 'bg-stone-800 text-amber-300' : 'bg-emerald-100 text-[#292346]'}">${isOffline ? 'OFFLINE' : 'WA/ONLINE'}</span>
                   <span class="font-extrabold text-stone-900 truncate">${o.orderId || '-'}</span>
                 </div>
                 <span class="text-[10px] text-stone-500 font-semibold shrink-0">${o.time || ''}</span>
@@ -2375,7 +2383,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
               <p class="text-stone-600 leading-snug">${itemsSummary || '-'}</p>
               <div class="flex items-center justify-between pt-1 border-t border-stone-200/70">
                 <span class="text-[10px] text-stone-500">${o.buyerName || 'Pembeli'} • ${o.deliveryMethod || '-'}</span>
-                <span class="font-extrabold text-emerald-900">${formatRupiah(o.grandTotal)}</span>
+                <span class="font-extrabold text-[#292346]">${formatRupiah(o.grandTotal)}</span>
               </div>
             </div>
           `;
@@ -2422,8 +2430,8 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         document.getElementById('adminTabRekap').classList.toggle('hidden', tab !== 'rekap');
         document.querySelectorAll('.admin-tab-btn').forEach(btn => {
           const isAct = btn.getAttribute('data-admin-tab') === tab;
-          btn.classList.toggle('border-emerald-700', isAct);
-          btn.classList.toggle('text-emerald-900', isAct);
+          btn.classList.toggle('border-[#292346]', isAct);
+          btn.classList.toggle('text-[#292346]', isAct);
           btn.classList.toggle('bg-white', isAct);
           btn.classList.toggle('border-transparent', !isAct);
           btn.classList.toggle('text-stone-500', !isAct);
@@ -2462,14 +2470,14 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
             <div class="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-xl p-2 text-[11px]">
               ${img ? `<img src="${img}" alt="" class="w-10 h-10 rounded-lg object-cover border border-stone-200 shrink-0" />` : `<div class="w-10 h-10 rounded-lg bg-stone-200 flex items-center justify-center text-stone-400 shrink-0"><i data-lucide="image" class="w-4 h-4"></i></div>`}
               <div class="min-w-0 flex-1">
-                <p class="font-bold text-stone-900 truncate">${v.name} <span class="text-emerald-700 font-semibold">(${cleanSizeText(v.ukuran)}, ${v.warna})</span></p>
+                <p class="font-bold text-stone-900 truncate">${v.name} <span class="text-[#a71a2b] font-semibold">(${cleanSizeText(v.ukuran)}, ${v.warna})</span></p>
                 <p class="text-[10px] text-stone-500 truncate">${v.sku} • ${formatRupiah(v.price)}${pr ? ` <span class="text-rose-600 font-bold">PROMO</span>` : ''}${po ? ` <span class="text-indigo-700 font-bold">PO</span>` : ''}</p>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button type="button" data-adm-dec="${v.sku}" class="w-6 h-6 rounded-md border border-stone-300 bg-white hover:bg-stone-100 font-bold">-</button>
-                <span class="min-w-[26px] text-center font-extrabold ${Number(v.stock) > 0 ? 'text-emerald-800' : 'text-rose-600'}">${v.stock}</span>
+                <span class="min-w-[26px] text-center font-extrabold ${Number(v.stock) > 0 ? 'text-[#292346]' : 'text-rose-600'}">${v.stock}</span>
                 <button type="button" data-adm-inc="${v.sku}" class="w-6 h-6 rounded-md border border-stone-300 bg-white hover:bg-stone-100 font-bold">+</button>
-                <button type="button" data-adm-edit="${v.sku}" class="ml-1 px-2 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold">Edit</button>
+                <button type="button" data-adm-edit="${v.sku}" class="ml-1 px-2 py-1 rounded-md bg-emerald-700 hover:bg-[#292346] text-white text-[10px] font-bold">Edit</button>
               </div>
             </div>
           `;
@@ -2674,7 +2682,7 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
           QUICK_KEYWORDS.map(kw => {
             const active = currentQ === kw;
             const label = kw.length <= 2 ? kw.toUpperCase() : kw.charAt(0).toUpperCase() + kw.slice(1);
-            return `<button type="button" data-kw="${kw}" class="shrink-0 px-2.5 py-1 rounded-full border font-semibold transition ${active ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-900'}">${label}</button>`;
+            return `<button type="button" data-kw="${kw}" class="shrink-0 px-2.5 py-1 rounded-full border font-semibold transition ${active ? 'bg-emerald-700 text-white border-[#292346] shadow-sm' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-[#a71a2b]/60 hover:bg-[#f4f2f8] hover:text-[#292346]'}">${label}</button>`;
           }).join('');
         wrap.querySelectorAll('[data-kw]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -3443,7 +3451,7 @@ let qeSku = '';
             </div>
             <div class="min-w-0 flex-1">
               <p class="text-xs font-extrabold text-stone-900 truncate">${model.name}</p>
-              <p class="text-[11px] text-emerald-700 font-semibold">Warna terpilih: ${cpPickedColor}</p>
+              <p class="text-[11px] text-[#a71a2b] font-semibold">Warna terpilih: ${cpPickedColor}</p>
               <p class="text-[10px] text-stone-500 mt-0.5">Klik ukuran di bawah untuk langsung +1 ke Nota</p>
             </div>
           </div>
@@ -3455,7 +3463,7 @@ let qeSku = '';
                 const active = c === cpPickedColor;
                 const colorStock = model.variants.filter(v => v.warna === c).reduce((s, v) => s + Math.max(0, Number(v.stock) || 0), 0);
                 const colorPo = model.variants.some(v => v.warna === c && isPreOrder(v));
-                return `<button type="button" data-cp-color="${c}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition ${active ? 'bg-emerald-50 text-emerald-950 border-emerald-700 ring-1 ring-emerald-700/60 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'} ${!colorPo && colorStock <= 0 ? 'opacity-40 line-through' : ''}">
+                return `<button type="button" data-cp-color="${c}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition ${active ? 'bg-[#f4f2f8] text-[#292346] border-[#292346] ring-1 ring-emerald-700/60 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'} ${!colorPo && colorStock <= 0 ? 'opacity-40 line-through' : ''}">
                   <span class="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0" style="background:${getColorSwatch(c, getVariantCustomHex(model, c))}"></span>${c}
                 </button>`;
               }).join('')}
@@ -3471,10 +3479,10 @@ let qeSku = '';
                 const out = !po && stock <= 0;
                 const inCart = cashierCart.find(c => c.sku === v.sku);
                 const price = getEffectivePrice(v, inCart ? inCart.qty + 1 : 1);
-                return `<button type="button" data-cp-add="${v.sku}" ${out ? 'disabled' : ''} class="relative rounded-xl border p-2.5 text-left transition active:scale-[0.97] ${inCart ? 'bg-emerald-50 border-emerald-600 ring-1 ring-emerald-600/40' : 'bg-white border-stone-200 hover:border-emerald-600'} ${out ? 'opacity-40 cursor-not-allowed' : ''}">
+                return `<button type="button" data-cp-add="${v.sku}" ${out ? 'disabled' : ''} class="relative rounded-xl border p-2.5 text-left transition active:scale-[0.97] ${inCart ? 'bg-[#f4f2f8] border-emerald-600 ring-1 ring-emerald-600/40' : 'bg-white border-stone-200 hover:border-emerald-600'} ${out ? 'opacity-40 cursor-not-allowed' : ''}">
                   ${inCart ? `<span class="absolute top-1.5 right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-emerald-700 text-white text-[10px] font-extrabold flex items-center justify-center">${inCart.qty}</span>` : ''}
                   <p class="text-sm font-extrabold text-stone-900">${cleanSizeText(v.ukuran)}</p>
-                  <p class="text-[10px] font-semibold ${po ? 'text-indigo-700' : out ? 'text-rose-600' : 'text-emerald-700'}">${po ? 'Pre-Order' : out ? 'Habis' : `Sisa: ${stock}`}</p>
+                  <p class="text-[10px] font-semibold ${po ? 'text-indigo-700' : out ? 'text-rose-600' : 'text-[#a71a2b]'}">${po ? 'Pre-Order' : out ? 'Habis' : `Sisa: ${stock}`}</p>
                   <p class="text-xs font-extrabold text-stone-800 mt-1">${formatRupiah(price)}</p>
                 </button>`;
               }).join('')}
@@ -3552,11 +3560,11 @@ let qeSku = '';
                 ${img ? `<img src="${img}" alt="${m.name}" class="w-full h-full object-contain p-1 mix-blend-multiply" loading="lazy" />` : `<i data-lucide="shirt" class="w-7 h-7 text-stone-300"></i>`}
               </div>
               <div class="min-w-0 w-full">
-                <p class="text-[9px] font-bold text-emerald-700 truncate">${m.category} • ${colorCount} warna</p>
+                <p class="text-[9px] font-bold text-[#a71a2b] truncate">${m.category} • ${colorCount} warna</p>
                 <p class="text-[11px] font-bold text-stone-900 leading-tight line-clamp-2">${m.name}</p>
               </div>
               <div class="mt-auto w-full flex items-center justify-between pt-1 border-t border-stone-100">
-                <span class="text-xs font-extrabold text-emerald-900">${formatRupiah(minPrice)}</span>
+                <span class="text-xs font-extrabold text-[#292346]">${formatRupiah(minPrice)}</span>
                 <span class="text-[9px] font-bold text-stone-500">Stok: ${totalStock}</span>
               </div>
             </button>
@@ -3617,7 +3625,7 @@ let qeSku = '';
             <div class="min-w-0 flex-1">
               <p class="font-bold text-stone-900 truncate">${c.name}</p>
               <p class="text-[10px] text-stone-500 truncate">${c.sku} • ${c.ukuran}, ${c.warna}</p>
-              <p class="font-extrabold text-emerald-900">${formatRupiah(c.price * c.qty)}</p>
+              <p class="font-extrabold text-[#292346]">${formatRupiah(c.price * c.qty)}</p>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-cash-dec="${c.sku}" class="w-6 h-6 rounded bg-white border border-stone-300 font-bold">-</button>
@@ -3651,7 +3659,7 @@ let qeSku = '';
         const diff = pay - grandTotal;
         if (diff >= 0) {
           lbl.textContent = formatRupiah(diff);
-          lbl.className = 'text-xs font-extrabold text-emerald-700 mt-0.5';
+          lbl.className = 'text-xs font-extrabold text-[#a71a2b] mt-0.5';
         } else {
           lbl.textContent = `Kurang ${formatRupiah(Math.abs(diff))}`;
           lbl.className = 'text-xs font-extrabold text-rose-600 mt-0.5';
@@ -3804,10 +3812,10 @@ let qeSku = '';
         const lbl = document.getElementById('adminMenuBtnLabel');
         if (!btn || !lbl) return;
         if (adminPin) {
-          btn.className = 'inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 px-3 py-2 text-xs font-extrabold text-emerald-950 transition border border-emerald-300 shadow-sm';
+          btn.className = 'inline-flex items-center gap-1.5 rounded-lg bg-[#f4f2f8]0 hover:bg-emerald-400 px-3 py-2 text-xs font-extrabold text-[#292346] transition border border-[#d6cfe3] shadow-sm';
           lbl.textContent = 'Admin ✓';
         } else {
-          btn.className = 'inline-flex items-center gap-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 px-3 py-2 text-xs font-bold text-emerald-300 transition border border-emerald-400/30 shadow-sm';
+          btn.className = 'inline-flex items-center gap-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 px-3 py-2 text-xs font-bold text-[#f4a8b1] transition border border-emerald-400/30 shadow-sm';
           lbl.textContent = 'Admin';
         }
       }
