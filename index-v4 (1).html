@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi Toko</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ATAS (TOMBOL ADMIN ADA DI SINI) ===== */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.08rem;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    .admin-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-admin {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .btn-admin:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-lock {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-lock:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .badge-admin {
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* ===== NAVIGASI ===== */
+    nav {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* ===== MENU KHUSUS ADMIN: TERSEMBUNYI SAAT MODE UMUM ===== */
+    .admin-only {
+      display: none !important;
+    }
+
+    body.is-admin .admin-only {
+      display: inline-flex !important;
+    }
+
+    body.is-admin .admin-only-block {
+      display: block !important;
+    }
+
+    .admin-only-block {
+      display: none;
+    }
+
+    /* ===== KONTEN UTAMA ===== */
+    main {
+      padding: 24px 20px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .menu-page {
+      display: none;
+      background: var(--card);
+      padding: 24px;
+      border-radius: var(--radius);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .menu-page.active {
+      display: block;
+    }
+
+    .menu-page h2 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .menu-page p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #f8fafc;
+    }
+
+    .item-card h3 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .item-card .price {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .info-box {
+      margin-top: 18px;
+      padding: 13px 16px;
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+      line-height: 1.5;
+    }
+
+    /* ===== MODAL LOGIN ADMIN (1 KALI SAJA) ===== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 360px;
+      padding: 26px 22px;
+      border-radius: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.16);
+      text-align: center;
+    }
+
+    .modal-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-card p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.84rem;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================ -->
+  <!-- 1. HEADER ATAS: TAMPILAN BERSIH SEPERTI UMUM -->
+  <!-- ============================================ -->
+  <header>
+    <div class="brand">
+      <span class="brand-icon">T</span>
+      <span>Aplikasi Toko</span>
+    </div>
+
+    <!-- Hanya 1 tombol Admin di kanan atas -->
+    <div class="admin-area">
+      <button type="button" id="btn-open-admin" class="btn btn-admin" onclick="bukaModalAdmin()">
+        Admin
+      </button>
+
+      <!-- Muncul otomatis setelah password admin benar -->
+      <span id="badge-admin-aktif" class="badge-admin" style="display: none;">
+        <span class="pulse-dot"></span>
+        Mode Admin Aktif
+      </span>
+      <button type="button" id="btn-logout-admin" class="btn btn-lock" style="display: none;" onclick="logoutAdmin()">
+        Keluar Admin
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================ -->
+  <!-- 2. NAVIGASI                                  -->
+  <!-- - Mode Umum: hanya Beranda/Katalog           -->
+  <!-- - Mode Admin: otomatis muncul Kasir,         -->
+  <!--   Pemilik/Edit, dan Pengaturan               -->
+  <!-- ============================================ -->
+  <nav id="main-nav">
+    <button type="button" class="nav-btn active" onclick="bukaMenu('umum', this)">Beranda / Katalog</button>
+
+    <!-- Tersembunyi bagi pengguna biasa, langsung muncul & bebas klik begitu Admin aktif -->
+    <button type="button" class="nav-btn admin-only" onclick="bukaMenu('kasir', this)">Kasir</button>
+    <button type="button" class="nav-btn admin-only" onclick="bukaMenu('pemilik', this)">Pemilik / Edit</button>
+    <button type="button" class="nav-btn admin-only" onclick="bukaMenu('pengaturan', this)">Pengaturan</button>
+  </nav>
+
+  <!-- ============================================ -->
+  <!-- 3. HALAMAN UTAMA                             -->
+  <!-- ============================================ -->
+  <main>
+    <!-- HALAMAN UMUM (langsung terbuka untuk semua pengguna) -->
+    <div id="page-umum" class="menu-page active">
+      <h2>Beranda / Katalog</h2>
+      <p>Pengguna umum langsung masuk dan melihat aplikasi secara normal di sini tanpa diminta password.</p>
+
+      <div class="grid-cards">
+        <div class="item-card">
+          <h3>Produk A</h3>
+          <div class="price">Rp 15.000</div>
+          <!-- Tombol Edit hanya muncul saat Mode Admin aktif -->
+          <button type="button" class="btn btn-secondary admin-only" style="margin-top:10px; font-size:0.8rem;" onclick="alert('Bebas Edit tanpa password lagi!')">
+            Edit Produk
+          </button>
+        </div>
+        <div class="item-card">
+          <h3>Produk B</h3>
+          <div class="price">Rp 25.000</div>
+          <button type="button" class="btn btn-secondary admin-only" style="margin-top:10px; font-size:0.8rem;" onclick="alert('Bebas Edit tanpa password lagi!')">
+            Edit Produk
+          </button>
+        </div>
+      </div>
+
+      <div class="info-box admin-only-block">
+        <strong>Admin sudah aktif:</strong> Sekarang menu <em>Kasir</em>, <em>Pemilik / Edit</em>, <em>Pengaturan</em>, dan tombol <em>Edit Produk</em> sudah terbuka sepenuhnya tanpa perlu memasukkan password lagi selama aplikasi belum ditutup.
+      </div>
+    </div>
+
+    <!-- HALAMAN KASIR -->
+    <div id="page-kasir" class="menu-page">
+      <h2>Menu Kasir</h2>
+      <p>Bebas digunakan tanpa meminta password ulang.</p>
+      <div class="grid-cards">
+        <div class="item-card">
+          <h3>Transaksi Hari Ini</h3>
+          <div class="price">0</div>
+        </div>
+        <div class="item-card">
+          <h3>Total Omzet</h3>
+          <div class="price">Rp 0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALAMAN PEMILIK / EDIT -->
+    <div id="page-pemilik" class="menu-page">
+      <h2>Menu Pemilik &amp; Edit</h2>
+      <p>Bebas mengedit data, harga, stok, dan melihat laporan pemilik dalam satu sesi.</p>
+    </div>
+
+    <!-- HALAMAN PENGATURAN -->
+    <div id="page-pengaturan" class="menu-page">
+      <h2>Pengaturan</h2>
+      <p>Bebas mengatur seluruh konfigurasi aplikasi tanpa diminta password lagi.</p>
+    </div>
+  </main>
+
+  <!-- ============================================ -->
+  <!-- 4. POPUP PASSWORD (HANYA MUNCUL 1X DI AWAL   -->
+  <!--    SAAT TOMBOL ADMIN DIKLIK PERTAMA KALI)    -->
+  <!-- ============================================ -->
+  <div id="admin-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Akses Admin</h3>
+      <p>Masukkan password 1 kali untuk membuka penuh fitur Kasir, Edit, dan Pengaturan.</p>
+
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label for="admin-pin-input">Password / PIN Admin</label>
+          <input
+            type="password"
+            id="admin-pin-input"
+            placeholder="Masukkan PIN (default: 1234)"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Masuk</button>
+        <button type="button" class="btn btn-secondary" style="width:100%; margin-top:8px;" onclick="tutupModalAdmin()">Batal</button>
+        <div id="admin-login-error" class="error-msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- 5. LOGIKA SESI ADMIN 1 PINTU                 -->
+  <!-- ============================================ -->
+  <script>
+    const ADMIN_PIN = '1234'; // Ganti password/PIN di sini
+    const SESSION_KEY = 'isAdminSessionActive';
+
+    function isAdmin() {
+      return sessionStorage.getItem(SESSION_KEY) === 'true';
+    }
+
+    function updateAdminUI() {
+      const aktif = isAdmin();
+      document.body.classList.toggle('is-admin', aktif);
+
+      document.getElementById('btn-open-admin').style.display = aktif ? 'none' : 'inline-flex';
+      document.getElementById('badge-admin-aktif').style.display = aktif ? 'inline-flex' : 'none';
+      document.getElementById('btn-logout-admin').style.display = aktif ? 'inline-flex' : 'none';
+    }
+
+    function bukaModalAdmin() {
+      document.getElementById('admin-modal').classList.add('show');
+      document.getElementById('admin-login-error').textContent = '';
+      const input = document.getElementById('admin-pin-input');
+      input.value = '';
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function tutupModalAdmin() {
+      document.getElementById('admin-modal').classList.remove('show');
+    }
+
+    document.getElementById('admin-login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const inputPin = document.getElementById('admin-pin-input').value.trim();
+      const errorEl = document.getElementById('admin-login-error');
+
+      if (inputPin === ADMIN_PIN) {
+        sessionStorage.setItem(SESSION_KEY, 'true');
+        updateAdminUI();
+        tutupModalAdmin();
+      } else {
+        errorEl.textContent = 'Password / PIN salah!';
+        document.getElementById('admin-pin-input').select();
+      }
+    });
+
+    function bukaMenu(namaMenu, tombol) {
+      document.querySelectorAll('.menu-page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+      const target = document.getElementById('page-' + namaMenu);
+      if (target) target.classList.add('active');
+      if (tombol) tombol.classList.add('active');
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem(SESSION_KEY);
+      updateAdminUI();
+      // Kembalikan ke Beranda / Katalog umum
+      const tombolUmum = document.querySelector('.nav-btn');
+      bukaMenu('umum', tombolUmum);
+    }
+
+    // Saat halaman dibuka, jalankan sesuai status sesi
+    updateAdminUI();
+  </script>
+</body>
+</html>
