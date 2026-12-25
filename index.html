@@ -81,14 +81,14 @@
         </div>
       </div>
 
-      <!-- Kategori Barang untuk Pembeli (2 Baris Geser Rapi di HP) -->
-      <div class="mt-3 space-y-1">
+      <!-- Kategori Barang untuk Pembeli (1 Baris Gulir ke Kanan, Proporsional & Ergonomis) -->
+      <div class="mt-2.5 space-y-1.5">
         <div class="flex items-center justify-between text-[10px] text-stone-400 font-medium px-0.5 sm:hidden">
-          <span>Pilih Kategori:</span>
-          <span class="inline-flex items-center gap-0.5 text-[#a71a2b] font-semibold">Geser &rarr;</span>
+          <span>Kategori:</span>
+          <span class="inline-flex items-center gap-0.5 text-[#a71a2b] font-semibold">Geser kanan &rarr;</span>
         </div>
-        <div class="overflow-x-auto no-scrollbar pb-1">
-          <div id="categoryTabs" class="grid grid-rows-2 grid-flow-col auto-cols-max gap-1.5 w-max"></div>
+        <div class="overflow-x-auto no-scrollbar -mx-1 px-1 pb-0.5">
+          <div id="categoryTabs" class="flex flex-nowrap items-center gap-2 w-max min-w-full"></div>
         </div>
       </div>
     </div>
@@ -1602,7 +1602,7 @@
             ? (isPromoTab ? 'bg-rose-600 text-white border-rose-600' : isPoTab ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-[#292346] text-white border-[#292346]')
             : (isPromoTab ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' : isPoTab ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100');
           const label = isPromoTab ? `🔥 Promo (${promoCount})` : isPoTab ? `🕒 Pre-Order (${poCount})` : cat;
-          return `<button type="button" data-cat="${cat}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${cls}">${label}</button>`;
+          return `<button type="button" data-cat="${cat}" class="shrink-0 whitespace-nowrap inline-flex items-center justify-center px-3.5 py-2 rounded-full text-xs font-semibold border transition active:scale-[0.98] leading-none ${cls}">${label}</button>`;
         }).join('');
         el.querySelectorAll('[data-cat]').forEach(btn => btn.addEventListener('click', () => {
           activeCategory = btn.getAttribute('data-cat'); visibleCount = PAGE_SIZE; renderCategories(); renderProducts();
