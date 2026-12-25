@@ -53,6 +53,10 @@
           <span class="hidden sm:inline">Keranjang</span>
           <span id="headerCartBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-950 text-white text-[11px] font-bold">0</span>
         </button>
+        <button id="openAdminMenuBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 px-3 py-2 text-xs font-bold text-emerald-300 transition border border-emerald-400/30 shadow-sm">
+          <i data-lucide="shield" class="w-4 h-4"></i>
+          <span id="adminMenuBtnLabel" class="hidden sm:inline">Admin</span>
+        </button>
       </div>
     </div>
 
@@ -951,6 +955,53 @@
     </div>
   </div>
 
+  <!-- Modal Login Admin Awal -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+          <h2 class="text-sm font-bold">Akses Login Admin</h2>
+        </div>
+        <button id="closeAdminLoginBtn" type="button" class="p-1.5 rounded-lg hover:bg-stone-800 text-stone-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Tampilan Jika Belum Login -->
+      <div id="adminLoginFormView" class="p-6 text-center space-y-4">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800">
+          <i data-lucide="key-round" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-extrabold text-stone-900">Masuk sebagai Admin</h3>
+          <p class="text-xs text-stone-500 mt-1">Masukkan PIN satu kali untuk membuka semua akses (Kasir, Kelola, Edit Stok, &amp; Pengaturan) selama aplikasi belum ditutup.</p>
+        </div>
+        <div class="space-y-2.5">
+          <input id="adminMenuPinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN Admin" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <button id="adminMenuPinSubmitBtn" type="button" class="w-full rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 transition shadow-sm">
+            Masuk &amp; Aktifkan Sesi Admin
+          </button>
+          <p id="adminMenuPinError" class="hidden text-[11px] text-rose-600 font-semibold"></p>
+        </div>
+      </div>
+
+      <!-- Tampilan Jika Sudah Login -->
+      <div id="adminLoggedInView" class="hidden p-6 text-center space-y-4">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-emerald-700">
+          <i data-lucide="shield-check" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-extrabold text-emerald-900">Mode Admin Aktif</h3>
+          <p class="text-xs text-stone-500 mt-1">Anda sudah masuk. Semua fitur Kasir, Edit Barang, dan Pengaturan dapat digunakan tanpa memasukkan PIN lagi.</p>
+        </div>
+        <button id="adminMenuLogoutBtn" type="button" class="w-full rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2.5 transition shadow-sm">
+          Keluar / Kunci Sesi Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] toast-enter bg-stone-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap max-w-[92vw] truncate"></div>
 
   <script>
@@ -1136,7 +1187,7 @@
           return;
         }
         // 2. Jika tidak, tutup hanya 1 modal teratas yang sedang terbuka
-        const modalIds = ['variantModal', 'cartModal', 'manageModal', 'quickEditModal', 'cashierModal'];
+        const modalIds = ['variantModal', 'cartModal', 'manageModal', 'quickEditModal', 'cashierModal', 'adminLoginModal'];
         for (const id of modalIds) {
           const el = document.getElementById(id);
           if (el && !el.classList.contains('hidden')) {
@@ -2359,7 +2410,8 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         showToast(`Berhasil mengunduh ${filtered.length} transaksi ke CSV`);
       }
 
-      let adminPin = '';
+      const ADMIN_SESSION_KEY = 'toko_admin_pin_session';
+      let adminPin = sessionStorage.getItem(ADMIN_SESSION_KEY) || '';
       let activeAdminTab = 'produk';
       let editingSku = '';
 
@@ -3745,6 +3797,95 @@ let qeSku = '';
           btn.disabled = cashierCart.length === 0;
         }
       });
+
+      // === FUNGSI & EVENT LISTENER MENU ADMIN UTAMA ===
+      function updateAdminMenuButtonUI() {
+        const btn = document.getElementById('openAdminMenuBtn');
+        const lbl = document.getElementById('adminMenuBtnLabel');
+        if (!btn || !lbl) return;
+        if (adminPin) {
+          btn.className = 'inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 px-3 py-2 text-xs font-extrabold text-emerald-950 transition border border-emerald-300 shadow-sm';
+          lbl.textContent = 'Admin ✓';
+        } else {
+          btn.className = 'inline-flex items-center gap-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 px-3 py-2 text-xs font-bold text-emerald-300 transition border border-emerald-400/30 shadow-sm';
+          lbl.textContent = 'Admin';
+        }
+      }
+
+      function syncAdminSessionState() {
+        if (adminPin) sessionStorage.setItem(ADMIN_SESSION_KEY, adminPin);
+        else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        updateAdminMenuButtonUI();
+        document.getElementById('adminLiveBar')?.classList.toggle('hidden', !adminPin);
+      }
+
+      document.getElementById('openAdminMenuBtn').addEventListener('click', () => {
+        document.getElementById('adminMenuPinError').classList.add('hidden');
+        const unlocked = Boolean(adminPin);
+        document.getElementById('adminLoginFormView').classList.toggle('hidden', unlocked);
+        document.getElementById('adminLoggedInView').classList.toggle('hidden', !unlocked);
+        if (!unlocked) document.getElementById('adminMenuPinInput').value = '';
+        openModalWithHistory('adminLoginModal');
+        lucide.createIcons();
+      });
+
+      document.getElementById('closeAdminLoginBtn').addEventListener('click', () => closeModalWithHistory('adminLoginModal'));
+      document.getElementById('adminLoginModal').addEventListener('click', e => {
+        if (e.target.id === 'adminLoginModal') closeModalWithHistory('adminLoginModal');
+      });
+
+      document.getElementById('adminMenuPinSubmitBtn').addEventListener('click', async () => {
+        const pinVal = document.getElementById('adminMenuPinInput').value.trim();
+        const errEl = document.getElementById('adminMenuPinError');
+        if (!pinVal) {
+          errEl.textContent = 'Masukkan PIN terlebih dahulu.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        const oldPin = adminPin;
+        adminPin = pinVal;
+        try {
+          const res = await callAdminApi({ action: 'admin_verify' });
+          if (res.status === 'ok') {
+            syncAdminSessionState();
+            renderManageModal();
+            renderProducts();
+            closeModalWithHistory('adminLoginModal');
+            showToast('Login Admin berhasil! Semua fitur kini terbuka.');
+          } else {
+            adminPin = oldPin;
+            errEl.textContent = res.message || 'PIN salah.';
+            errEl.classList.remove('hidden');
+          }
+        } catch (err) {
+          adminPin = oldPin;
+          errEl.textContent = 'Gagal memverifikasi PIN ke server.';
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      // Dukungan tekan Enter saat mengetik PIN
+      document.getElementById('adminMenuPinInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') document.getElementById('adminMenuPinSubmitBtn').click();
+      });
+
+      document.getElementById('adminMenuLogoutBtn').addEventListener('click', () => {
+        adminPin = '';
+        syncAdminSessionState();
+        document.getElementById('adminProductFormWrap').classList.add('hidden');
+        renderManageModal();
+        renderProducts();
+        closeModalWithHistory('adminLoginModal');
+        showToast('Sesi Admin telah dikunci.');
+      });
+
+      // Pastikan tombol logout yang sudah ada juga ikut menghapus sesi Admin
+      document.getElementById('adminLogoutBtn')?.addEventListener('click', syncAdminSessionState);
+      document.getElementById('adminLiveLogoutBtn')?.addEventListener('click', syncAdminSessionState);
+
+      // Sinkronkan tampilan tombol Admin saat halaman pertama kali dibuka
+      syncAdminSessionState();
 
       renderHeaderAndStats();
       renderCategories();
