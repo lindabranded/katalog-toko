@@ -39,8 +39,8 @@
           <p id="promoBannerText" class="text-[11px] text-[#3e5c7a] truncate mt-0.5">Toko Pakaian Pilihan Keluarga, Harga Bersahabat</p>
         </div>
       </div>
-      <div class="flex items-center justify-between gap-2 text-[11px] text-[#3e5c7a] pt-0.5">
-        <span class="truncate">Stok real-time per warna &amp; ukuran • Keep maks. 1×24 jam</span>
+      <div id="headerInfoBar" class="flex items-center justify-between gap-2 text-[11px] text-[#3e5c7a] pt-0.5">
+        <span id="headerInfoTextDisplay" class="truncate">Stok real-time • Keep maks. 1×24 jam</span>
         <span id="syncStatusBadge" class="hidden sm:inline-flex items-center gap-1 text-[#a71a2b] font-semibold shrink-0">
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Stok Akurat per SKU
         </span>
@@ -501,6 +501,15 @@
                   </label>
                 </div>
                 <p id="settingLogoUploadStatus" class="hidden text-[10px] text-[#00529C] font-semibold"></p>
+              </div>
+              <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="settingHeaderInfoText" class="text-xs font-bold text-stone-700">Teks Info Baris Atas (Keep / Real-Time)</label>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#00529C] bg-white border border-[#cfe0f0] rounded-lg px-2 py-0.5 cursor-pointer shrink-0">
+                    <input id="settingTampilHeaderInfo" type="checkbox" class="rounded border-stone-300 text-[#00529C]" /> Tampilkan
+                  </label>
+                </div>
+                <input id="settingHeaderInfoText" type="text" placeholder="Stok real-time • Keep maks. 1×24 jam" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#a71a2b]" />
               </div>
             </div>
 
@@ -1076,6 +1085,8 @@
         freeDeliveryMin: 0,
         deliveryTerms: 'Teknis pengiriman, kurir/jadwal antar, serta kepastian biaya ongkir akan dikonfirmasi bersama admin lewat WhatsApp.',
         promoText: 'Toko Pakaian Pilihan Keluarga, Harga Bersahabat',
+        headerInfoText: 'Stok real-time • Keep maks. 1×24 jam',
+        tampilHeaderInfo: true,
         keepHours: 24,
         storeHours: 'Buka setiap hari 08.00 – 21.00 WIB',
         mapsUrl: '',
@@ -1587,6 +1598,16 @@
           }
         }
         document.getElementById('promoBannerText').textContent = state.settings.promoText || DEFAULT_SETTINGS.promoText;
+        const headerInfoTextEl = document.getElementById('headerInfoTextDisplay');
+        const headerInfoBarEl = document.getElementById('headerInfoBar');
+        const showHeaderInfo = state.settings.tampilHeaderInfo !== false && String(state.settings.tampilHeaderInfo).toUpperCase() !== 'TIDAK';
+        if (headerInfoTextEl) {
+          headerInfoTextEl.textContent = state.settings.headerInfoText || DEFAULT_SETTINGS.headerInfoText;
+          headerInfoTextEl.classList.toggle('hidden', !showHeaderInfo);
+        }
+        if (headerInfoBarEl) {
+          headerInfoBarEl.classList.toggle('hidden', !showHeaderInfo);
+        }
         const hrsEl = document.getElementById('storeHoursDisplay');
         if (hrsEl) hrsEl.textContent = state.settings.storeHours || DEFAULT_SETTINGS.storeHours;
         const retEl = document.getElementById('returnPolicyDisplay');
@@ -2678,6 +2699,8 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
         document.getElementById('settingFreeDeliveryMin').value = Number(state.settings.freeDeliveryMin) || 0;
         document.getElementById('settingDeliveryTerms').value = state.settings.deliveryTerms || DEFAULT_SETTINGS.deliveryTerms;
         document.getElementById('settingPromoText').value = state.settings.promoText || '';
+        document.getElementById('settingHeaderInfoText').value = state.settings.headerInfoText || DEFAULT_SETTINGS.headerInfoText;
+        document.getElementById('settingTampilHeaderInfo').checked = state.settings.tampilHeaderInfo !== false && String(state.settings.tampilHeaderInfo).toUpperCase() !== 'TIDAK';
         document.getElementById('settingFiturDiskonHari').checked = state.settings.fitur_diskon_hari !== false;
         document.getElementById('settingDiskonHariAktif').value = state.settings.diskon_hari_aktif || 'Senin,Kamis';
         document.getElementById('settingDiskonKelipatanMin').value = Number(state.settings.diskon_kelipatan_min) || 100000;
@@ -2990,6 +3013,8 @@ Harga normal: ${formatRupiah(v.price)}`, nextHargaPromo > 0 && nextHargaPromo < 
           freeDeliveryMin: Math.max(0, Number(document.getElementById('settingFreeDeliveryMin').value) || 0),
           deliveryTerms: document.getElementById('settingDeliveryTerms').value.trim() || DEFAULT_SETTINGS.deliveryTerms,
           promoText: document.getElementById('settingPromoText').value.trim() || DEFAULT_SETTINGS.promoText,
+          headerInfoText: document.getElementById('settingHeaderInfoText').value.trim() || DEFAULT_SETTINGS.headerInfoText,
+          tampilHeaderInfo: document.getElementById('settingTampilHeaderInfo').checked ? 'YA' : 'TIDAK',
           fitur_antar: document.getElementById('settingFiturAntar').checked ? 'YA' : 'TIDAK',
           fitur_promo: document.getElementById('settingFiturPromo').checked ? 'YA' : 'TIDAK',
           fitur_grosir: document.getElementById('settingFiturGrosir').checked ? 'YA' : 'TIDAK',
