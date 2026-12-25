@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light only" />
-  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v44 — Kasir, Kelola, Keranjang, Admin)</title>
+  <title>Katalog Toko Baju — Stok Real-Time per Warna &amp; Ukuran (v45 — Live Database Google Sheets + Login Admin 1 Pintu)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -107,6 +107,7 @@
         <span class="hidden sm:inline text-stone-300 text-[11px]">• Bebas akses Kasir, Kelola, dan Edit Langsung tanpa PIN ulang selama aplikasi terbuka</span>
       </div>
       <div class="flex items-center gap-2">
+        <button id="adminSyncNowBtn" type="button" class="text-[11px] font-bold bg-amber-600 hover:bg-amber-500 text-white px-2.5 py-1 rounded-lg transition">↻ Sync DB</button>
         <button id="adminQuickAddBtn" type="button" class="text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded-lg transition">+ Produk Baru</button>
         <button id="adminQuickSettingsBtn" type="button" class="text-[11px] font-semibold bg-stone-700 hover:bg-stone-600 text-white px-2.5 py-1 rounded-lg transition">Pengaturan</button>
         <button id="adminLiveLogoutBtn" type="button" class="text-[11px] font-semibold bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded-lg transition">Keluar Admin</button>
@@ -572,14 +573,17 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI PENYIMPANAN (LOCALSTORAGE UNTUK DATA, SESSIONSTORAGE UNTUK LOGIN)
+    // KONFIGURASI DATABASE GOOGLE APPS SCRIPT (LIVE) & PENYIMPANAN LOKAL (CACHE)
     // =========================================================================
-    const STORAGE_KEY_PRODUCTS = 'toko_v44_products';
-    const STORAGE_KEY_SETTINGS = 'toko_v44_settings';
-    const STORAGE_KEY_CART = 'toko_v44_cart';
-    const STORAGE_KEY_ADMIN_PIN = 'toko_v44_admin_pin';
+    const GAS_DEPLOYMENT_ID = 'AKfycbwz9eUceZAHazt54XJl0WuWcrBwBc9pVVfGmyyoaMQ-BBOEl04vFL1za7Xb5sygcNoe';
+    const GAS_API_URL = `https://script.google.com/macros/s/${GAS_DEPLOYMENT_ID}/exec`;
+
+    const STORAGE_KEY_PRODUCTS = 'toko_v45_products';
+    const STORAGE_KEY_SETTINGS = 'toko_v45_settings';
+    const STORAGE_KEY_CART = 'toko_v45_cart';
+    const STORAGE_KEY_ADMIN_PIN = 'toko_v45_admin_pin';
     // sessionStorage otomatis TERHAPUS saat user menutup tab / keluar aplikasi!
-    const SESSION_KEY_ADMIN_UNLOCKED = 'toko_v44_admin_session_active';
+    const SESSION_KEY_ADMIN_UNLOCKED = 'toko_v45_admin_session_active';
 
     const DEFAULT_SETTINGS = {
       storeName: 'Toko Baju Berkah',
@@ -730,6 +734,99 @@
         mapsBtn.classList.remove('hidden');
       } else {
         mapsBtn.classList.add('hidden');
+      }
+    }
+
+    function setSyncBadge(state, text) {
+      const badge = $('syncStatusBadge');
+      if (!badge) return;
+      badge.classList.remove('hidden');
+      if (state === 'loading') {
+        badge.className = 'inline-flex items-center gap-1 text-amber-200 font-semibold shrink-0 text-[11px]';
+        badge.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> ${text || 'Menyinkronkan...'}`;
+      } else if (state === 'ok') {
+        badge.className = 'inline-flex items-center gap-1 text-emerald-300 font-semibold shrink-0 text-[11px]';
+        badge.innerHTML = `<i data-lucide="cloud-check" class="w-3.5 h-3.5"></i> ${text || 'Terhubung ke Database'}`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1 text-rose-200 font-semibold shrink-0 text-[11px]';
+        badge.innerHTML = `<i data-lucide="wifi-off" class="w-3.5 h-3.5"></i> ${text || 'Mode Offline (Cache)'}`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Ambil data produk & pengaturan langsung dari Google Apps Script
+    async function fetchFromDatabase(showNotif = false) {
+      setSyncBadge('loading', 'Memuat database...');
+      try {
+        const res = await fetch(`${GAS_API_URL}?action=getAll&t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        // Mendukung beberapa format JSON umum dari Apps Script
+        const incomingProducts = Array.isArray(data) ? data : (data.products || data.items || data.data || null);
+        if (Array.isArray(incomingProducts) && incomingProducts.length > 0) {
+          products = incomingProducts.map((p, idx) => ({
+            id: String(p.id || p.kode || ('p' + idx)),
+            code: String(p.code || p.kode || p.sku || String(idx + 1).padStart(2, '0')),
+            name: String(p.name || p.nama || p.produk || 'Produk Tanpa Nama'),
+            category: String(p.category || p.kategori || 'Umum'),
+            price: Number(p.price || p.harga || 0),
+            weight: Number(p.weight || p.berat || 250),
+            material: String(p.material || p.bahan || ''),
+            desc: String(p.desc || p.deskripsi || p.keterangan || ''),
+            variants: Array.isArray(p.variants) && p.variants.length > 0
+              ? p.variants.map((v) => ({
+                  color: String(v.color || v.warna || 'Standar'),
+                  size: String(v.size || v.ukuran || 'All Size'),
+                  stock: Number(v.stock ?? v.stok ?? 0)
+                }))
+              : [{
+                  color: String(p.color || p.warna || 'Standar'),
+                  size: String(p.size || p.ukuran || 'All Size'),
+                  stock: Number(p.stock ?? p.stok ?? 0)
+                }]
+          }));
+          saveProducts();
+        }
+
+        if (data && data.settings && typeof data.settings === 'object') {
+          settings = { ...settings, ...data.settings };
+          saveSettings();
+          applyStoreSettings();
+        }
+
+        renderCategories();
+        renderProducts();
+        if ($('manageModal') && !$('manageModal').classList.contains('hidden')) {
+          renderManageProducts();
+          fillSettingsForm();
+        }
+        setSyncBadge('ok', 'Database Live');
+        if (showNotif) showToast('Data berhasil disinkronkan dari Google Sheets!');
+      } catch (err) {
+        console.warn('Gagal mengambil data dari GAS:', err);
+        setSyncBadge('error', 'Mode Cache Lokal');
+        if (showNotif) showToast('Gagal terhubung ke server, memakai cache lokal.');
+      }
+    }
+
+    // Kirim perubahan ke Google Apps Script (POST JSON text/plain agar bebas CORS preflight)
+    async function syncToDatabase(action, payload) {
+      setSyncBadge('loading', 'Menyimpan ke server...');
+      try {
+        await fetch(GAS_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, ...payload })
+        });
+        setSyncBadge('ok', 'Tersimpan ke DB');
+      } catch (err) {
+        console.warn('Gagal sinkron POST ke GAS:', err);
+        setSyncBadge('error', 'Gagal Sync (Lokal)');
       }
     }
 
@@ -1119,6 +1216,7 @@
         b.onclick = () => {
           products = products.filter((x) => x.id !== b.dataset.mpDel);
           saveProducts(); renderCategories(); renderProducts(); renderManageProducts();
+          syncToDatabase('deleteProduct', { id: b.dataset.mpDel });
           showToast('Produk dihapus.');
         };
       });
@@ -1175,6 +1273,8 @@
       updateCartBadge();
       applyAdminUI();
       if (window.lucide) lucide.createIcons();
+      // Langsung tarik database live dari Google Apps Script
+      fetchFromDatabase(false);
 
       // Tombol Header (Urutan kiri -> kanan: Kasir, Kelola, Keranjang, Admin)
       $('openCashierBtn').onclick = openCashierModal;
@@ -1184,6 +1284,7 @@
       $('floatingCartBtn').onclick = () => { renderCart(); $('cartModal').classList.remove('hidden'); };
 
       // Bar Admin Live
+      $('adminSyncNowBtn').onclick = () => fetchFromDatabase(true);
       $('adminQuickAddBtn').onclick = () => { openManageModal('products'); openAddProductForm(); };
       $('adminQuickSettingsBtn').onclick = () => openManageModal('settings');
       $('adminLiveLogoutBtn').onclick = logoutAdmin;
@@ -1271,6 +1372,7 @@
           }
         });
         saveProducts();
+        syncToDatabase('saveProducts', { products });
         cashierCart = [];
         $('cashierPaidInput').value = '';
         renderCashierCart();
@@ -1309,6 +1411,7 @@
         if (idx >= 0) products[idx] = payload;
         else products.unshift(payload);
         saveProducts();
+        syncToDatabase('saveProducts', { products });
         $('productFormWrap').classList.add('hidden');
         renderCategories(); renderProducts(); renderManageProducts();
         showToast('Produk berhasil disimpan.');
@@ -1324,6 +1427,7 @@
         settings.mapsUrl = $('setMapsUrl').value.trim();
         saveSettings();
         applyStoreSettings();
+        syncToDatabase('saveSettings', { settings });
         showToast('Pengaturan toko disimpan.');
       };
 
