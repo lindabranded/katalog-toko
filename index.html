@@ -368,9 +368,9 @@
 
       <div id="adminPanelContent" class="hidden flex-1 flex flex-col min-h-0">
         <div class="flex border-b border-stone-200 bg-stone-50 px-3 pt-2 gap-1 shrink-0 overflow-x-auto no-scrollbar">
+          <button type="button" data-admin-tab="pengaturan" class="admin-tab-btn px-3.5 py-2 text-xs font-bold rounded-t-xl border-b-2 transition whitespace-nowrap">⚙️ Pengaturan</button>
           <button type="button" data-admin-tab="produk" class="admin-tab-btn px-3.5 py-2 text-xs font-bold rounded-t-xl border-b-2 transition whitespace-nowrap">📦 Produk &amp; Stok</button>
           <button type="button" data-admin-tab="rekap" class="admin-tab-btn px-3.5 py-2 text-xs font-bold rounded-t-xl border-b-2 transition whitespace-nowrap">📊 Rekap &amp; Export</button>
-          <button type="button" data-admin-tab="pengaturan" class="admin-tab-btn px-3.5 py-2 text-xs font-bold rounded-t-xl border-b-2 transition whitespace-nowrap">⚙️ Toko &amp; Sheets</button>
         </div>
 
         <div class="p-4 overflow-y-auto flex-1 space-y-4">
@@ -469,6 +469,22 @@
                 <input id="settingWaNumber" type="text" placeholder="No. WA (62...)" class="rounded-xl border border-stone-300 px-3 py-2 text-xs" />
               </div>
               <input id="settingPromoText" type="text" placeholder="Tagline / Teks Promo" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
+              <div class="pt-1 space-y-1.5">
+                <label class="block text-[11px] font-semibold text-stone-700">Logo Toko (opsional — jika kosong, otomatis huruf pertama nama toko)</label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="h-10 w-10 rounded-xl bg-white border border-stone-300 flex items-center justify-center overflow-hidden shrink-0">
+                    <img id="settingLogoPreview" src="" alt="Preview Logo" class="hidden w-full h-full object-contain" />
+                    <span id="settingLogoFallback" class="inline-flex items-center justify-center w-full h-full bg-gradient-to-br from-[#003a70] to-[#0066C0] text-white font-extrabold text-sm">L</span>
+                  </div>
+                  <input id="settingLogoUrl" type="text" placeholder="Tempel link Google Drive / URL gambar logo..." class="flex-1 min-w-[160px] rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+                  <label class="inline-flex items-center justify-center rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-900 font-bold text-[11px] px-3 py-2 cursor-pointer shrink-0 transition">
+                    <span>Upload File</span>
+                    <input id="settingLogoFile" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="settingLogoClearBtn" type="button" class="rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stone-600 text-[11px] font-bold px-2.5 py-2 shrink-0">Reset</button>
+                </div>
+                <p id="settingLogoStatus" class="hidden text-[10px] text-[#00529C] font-semibold"></p>
+              </div>
             </div>
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
               <h4 class="text-xs font-extrabold text-slate-800 uppercase">Koneksi Google Sheets (Web App /exec)</h4>
@@ -604,6 +620,7 @@
         headerInfoText: 'Siap digunakan • Stok akurat & checkout cepat via WA',
         storeHours: 'Buka setiap hari 08.00 – 21.00 WIB',
         returnPolicy: 'Hubungi admin via WhatsApp untuk informasi ketersediaan & pengiriman.',
+        logoUrl: '', // Opsional: URL / link Google Drive logo toko
         apiUrl: '' // Tempel URL Apps Script Web App (/exec) milik toko Anda di sini
       };
 
@@ -670,6 +687,7 @@
         label_ukuran: defaultPreset.labels.ukuran,
         label_warna: defaultPreset.labels.warna,
         label_bahan: defaultPreset.labels.bahan,
+        logoUrl: APP_CONFIG.logoUrl || '',
         apiUrl: APP_CONFIG.apiUrl
       };
 
@@ -679,7 +697,7 @@
       let cashierSearchQuery = '';
       let deliveryMethod = 'pickup';
       let adminPin = sessionStorage.getItem(APP_CONFIG.adminSessionKey) || '';
-      let activeAdminTab = 'produk';
+      let activeAdminTab = 'pengaturan';
       let cashierCart = [];
       let activeCashierModelId = null;
       let activeCashierColor = '';
@@ -848,8 +866,24 @@
         document.getElementById('headerInfoTextDisplay').textContent = s.headerInfoText;
         document.getElementById('storeHoursDisplay').textContent = s.storeHours;
         document.getElementById('returnPolicyDisplay').textContent = s.returnPolicy;
-        const initials = String(s.storeName || 'TK').split(/\s+/).map(w => w[0] || '').join('').toUpperCase().slice(0, 2);
-        document.getElementById('storeLogoFallback').textContent = initials || 'TK';
+        const firstLetter = String(s.storeName || 'T').trim().charAt(0).toUpperCase() || 'T';
+        const logoImgEl = document.getElementById('storeLogoDisplay');
+        const logoFallbackEl = document.getElementById('storeLogoFallback');
+        logoFallbackEl.textContent = firstLetter;
+        const formattedLogo = formatGambarDrive(s.logoUrl || '');
+        if (formattedLogo) {
+          logoImgEl.src = formattedLogo;
+          logoImgEl.classList.remove('hidden');
+          logoFallbackEl.classList.add('hidden');
+          logoImgEl.onerror = () => {
+            logoImgEl.classList.add('hidden');
+            logoFallbackEl.classList.remove('hidden');
+          };
+        } else {
+          logoImgEl.src = '';
+          logoImgEl.classList.add('hidden');
+          logoFallbackEl.classList.remove('hidden');
+        }
         document.getElementById('businessTypeBadgeLabel').textContent = (PRESETS[s.businessType] || PRESETS.kustom).label;
         document.getElementById('syncStatusBadge').innerHTML = getApiUrl()
           ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Terhubung Sheets'
@@ -1202,7 +1236,9 @@
         document.getElementById('settingStoreName').value = state.settings.storeName;
         document.getElementById('settingWaNumber').value = state.settings.waNumber;
         document.getElementById('settingPromoText').value = state.settings.promoText;
+        document.getElementById('settingLogoUrl').value = state.settings.logoUrl || '';
         document.getElementById('settingApiUrl').value = state.settings.apiUrl || '';
+        updateSettingLogoPreview();
         renderAdminProducts(); renderOrdersRecap(); setAdminTab(activeAdminTab); lucide.createIcons();
       }
 
@@ -1240,10 +1276,76 @@
         showToast('Produk tersimpan!');
       });
 
+      function updateSettingLogoPreview() {
+        const previewImg = document.getElementById('settingLogoPreview');
+        const previewFallback = document.getElementById('settingLogoFallback');
+        const nameVal = document.getElementById('settingStoreName').value.trim() || state.settings.storeName || 'T';
+        previewFallback.textContent = nameVal.charAt(0).toUpperCase() || 'T';
+        const rawUrl = document.getElementById('settingLogoUrl').value.trim();
+        const formatted = formatGambarDrive(rawUrl);
+        if (formatted) {
+          previewImg.src = formatted;
+          previewImg.classList.remove('hidden');
+          previewFallback.classList.add('hidden');
+          previewImg.onerror = () => {
+            previewImg.classList.add('hidden');
+            previewFallback.classList.remove('hidden');
+          };
+        } else {
+          previewImg.src = '';
+          previewImg.classList.add('hidden');
+          previewFallback.classList.remove('hidden');
+        }
+      }
+      document.getElementById('settingStoreName').addEventListener('input', updateSettingLogoPreview);
+      document.getElementById('settingLogoUrl').addEventListener('input', updateSettingLogoPreview);
+      document.getElementById('settingLogoClearBtn').addEventListener('click', () => {
+        document.getElementById('settingLogoUrl').value = '';
+        document.getElementById('settingLogoStatus').classList.add('hidden');
+        updateSettingLogoPreview();
+      });
+      document.getElementById('settingLogoFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const stEl = document.getElementById('settingLogoStatus');
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const dataUrl = String(reader.result || '');
+          const base64 = dataUrl.split(',')[1] || '';
+          if (getApiUrl() && adminPin) {
+            stEl.textContent = 'Mengunggah logo ke Google Drive...';
+            stEl.classList.remove('hidden');
+            try {
+              const resp = await apiPost({
+                action: 'admin_upload_photo',
+                pin: adminPin,
+                base64,
+                mimeType: file.type || 'image/png',
+                fileName: file.name || `logo_${Date.now()}.png`
+              });
+              if (resp && resp.status === 'ok' && resp.url) {
+                document.getElementById('settingLogoUrl').value = resp.url;
+                stEl.textContent = 'Logo berhasil diunggah ke Google Drive!';
+                updateSettingLogoPreview();
+                showToast('Logo toko berhasil diunggah!');
+                return;
+              }
+            } catch (err) {}
+          }
+          // Mode Lokal / fallback: simpan langsung sebagai Data URL
+          document.getElementById('settingLogoUrl').value = dataUrl;
+          stEl.textContent = 'Logo dimuat dari perangkat (klik Simpan Pengaturan).';
+          stEl.classList.remove('hidden');
+          updateSettingLogoPreview();
+        };
+        reader.readAsDataURL(file);
+      });
+
       document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
         state.settings.storeName = document.getElementById('settingStoreName').value.trim() || APP_CONFIG.storeName;
         state.settings.waNumber = document.getElementById('settingWaNumber').value.trim().replace(/[^0-9]/g, '') || APP_CONFIG.waNumber;
         state.settings.promoText = document.getElementById('settingPromoText').value.trim();
+        state.settings.logoUrl = document.getElementById('settingLogoUrl').value.trim();
         state.settings.apiUrl = document.getElementById('settingApiUrl').value.trim();
         saveState(); renderHeader();
         if (getApiUrl() && adminPin) {
@@ -1254,7 +1356,8 @@
               settings: {
                 storeName: state.settings.storeName,
                 waNumber: state.settings.waNumber,
-                promoText: state.settings.promoText
+                promoText: state.settings.promoText,
+                logoUrl: state.settings.logoUrl
               }
             });
             showToast(resp?.message || 'Pengaturan tersimpan ke Sheets!');
