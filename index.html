@@ -1429,36 +1429,79 @@
           if (newPin.length < 4) { showToast('PIN Admin baru minimal 4 digit!'); return; }
           if (newPin !== confirmPin) { showToast('Konfirmasi PIN Admin tidak cocok!'); return; }
         }
-        state.settings.storeName = document.getElementById('settingStoreName').value.trim() || APP_CONFIG.storeName;
-        state.settings.waNumber = document.getElementById('settingWaNumber').value.trim().replace(/[^0-9]/g, '') || APP_CONFIG.waNumber;
-        state.settings.promoText = document.getElementById('settingPromoText').value.trim();
-        state.settings.logoUrl = document.getElementById('settingLogoUrl').value.trim();
-        state.settings.apiUrl = document.getElementById('settingApiUrl').value.trim();
-        if (newPin) {
-          state.settings.adminPinLocal = newPin;
-          adminPin = newPin;
-          sessionStorage.setItem(APP_CONFIG.adminSessionKey, newPin);
-          document.getElementById('settingNewPin').value = '';
-          document.getElementById('settingNewPinConfirm').value = '';
-        }
-        saveState(); renderHeader();
-        if (getApiUrl() && prevPin) {
+        const nextStoreName = document.getElementById('settingStoreName').value.trim() || APP_CONFIG.storeName;
+        const nextWaNumber = document.getElementById('settingWaNumber').value.trim().replace(/[^0-9]/g, '') || APP_CONFIG.waNumber;
+        const nextPromoText = document.getElementById('settingPromoText').value.trim();
+        const nextLogoUrl = document.getElementById('settingLogoUrl').value.trim();
+        const nextApiUrl = document.getElementById('settingApiUrl').value.trim();
+
+        const hasApi = Boolean(nextApiUrl || getApiUrl());
+        if (hasApi && prevPin) {
+          const targetUrl = nextApiUrl || getApiUrl();
           try {
+            // 1. Jika ganti PIN, wajib sukses di server dulu (atomik) agar PIN aplikasi & Sheets tidak pernah berbeda
+            if (newPin) {
+              showToast('Memverifikasi & mengganti PIN di Google Sheets...');
+              const pinRes = await fetch(targetUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'admin_change_pin', pin: prevPin, newPin })
+              });
+              const pinResp = await pinRes.json();
+              if (!pinResp || pinResp.status !== 'ok') {
+                showToast('Gagal ganti PIN: ' + (pinResp?.message || 'PIN lama tidak cocok di server'));
+                return;
+              }
+              adminPin = newPin;
+              sessionStorage.setItem(APP_CONFIG.adminSessionKey, newPin);
+              state.settings.adminPinLocal = newPin;
+              document.getElementById('settingNewPin').value = '';
+              document.getElementById('settingNewPinConfirm').value = '';
+            }
+
+            // 2. Simpan pengaturan toko dengan PIN yang sudah aktif di server
             const payloadSettings = {
-              storeName: state.settings.storeName,
-              waNumber: state.settings.waNumber,
-              promoText: state.settings.promoText,
-              logoUrl: state.settings.logoUrl
+              storeName: nextStoreName,
+              waNumber: nextWaNumber,
+              promoText: nextPromoText,
+              logoUrl: nextLogoUrl
             };
-            if (newPin) payloadSettings.adminPin = newPin;
-            const resp = await apiPost({
-              action: 'admin_save_settings',
-              pin: prevPin,
-              settings: payloadSettings
+            const setRes = await fetch(targetUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'admin_save_settings', pin: adminPin, settings: payloadSettings })
             });
-            showToast(newPin ? 'Pengaturan & PIN Admin baru tersimpan!' : (resp?.message || 'Pengaturan tersimpan ke Sheets!'));
-          } catch (e) { showToast(newPin ? 'PIN baru tersimpan lokal (gagal sync ke Sheets)' : 'Tersimpan lokal (gagal sync ke Sheets)'); }
-        } else showToast(newPin ? 'Pengaturan & PIN Admin baru tersimpan!' : 'Pengaturan tersimpan!');
+            const setResp = await setRes.json();
+            if (!setResp || setResp.status !== 'ok') {
+              showToast('Gagal simpan ke Sheets: ' + (setResp?.message || 'Akses ditolak'));
+              return;
+            }
+            state.settings.storeName = nextStoreName;
+            state.settings.waNumber = nextWaNumber;
+            state.settings.promoText = nextPromoText;
+            state.settings.logoUrl = nextLogoUrl;
+            state.settings.apiUrl = nextApiUrl;
+            saveState(); renderHeader();
+            showToast(newPin ? 'Pengaturan & PIN Admin baru tersinkron ke Google Sheets!' : (setResp?.message || 'Pengaturan tersimpan ke Sheets!'));
+          } catch (e) {
+            showToast('Gagal terhubung ke Google Sheets. Perubahan PIN dibatalkan agar stok tetap aman.');
+          }
+        } else {
+          state.settings.storeName = nextStoreName;
+          state.settings.waNumber = nextWaNumber;
+          state.settings.promoText = nextPromoText;
+          state.settings.logoUrl = nextLogoUrl;
+          state.settings.apiUrl = nextApiUrl;
+          if (newPin) {
+            state.settings.adminPinLocal = newPin;
+            adminPin = newPin;
+            sessionStorage.setItem(APP_CONFIG.adminSessionKey, newPin);
+            document.getElementById('settingNewPin').value = '';
+            document.getElementById('settingNewPinConfirm').value = '';
+          }
+          saveState(); renderHeader();
+          showToast(newPin ? 'Pengaturan & PIN Admin baru tersimpan (Mode Lokal)!' : 'Pengaturan tersimpan!');
+        }
       });
 
       document.getElementById('exportOrdersCsvBtn').addEventListener('click', () => {
@@ -1471,32 +1514,29 @@
         if (confirm('Hapus semua riwayat transaksi lokal?')) { state.orders = []; saveState(); renderOrdersRecap(); showToast('Riwayat dikosongkan'); }
       });
 
-      // Verifikasi PIN Admin: prioritas PIN yang diatur di Setup Toko (adminPinLocal), lalu server Sheets / default lokal
+      // Verifikasi PIN Admin: jika terhubung Sheets, WAJIB cocok dengan server (sheet Pengaturan / ADMIN_PIN)
       async function checkPin(val, ok, err) {
-        const customPin = (state.settings && state.settings.adminPinLocal) ? String(state.settings.adminPinLocal).trim() : '';
-        if (customPin) {
-          if (val === customPin) {
-            adminPin = val;
-            sessionStorage.setItem(APP_CONFIG.adminSessionKey, val);
-            ok();
-            return;
-          }
-          // Jika berbeda dengan customPin, tetap tolak agar PIN lama tidak bisa dipakai setelah diubah
-          err('PIN salah. Gunakan PIN baru yang dibuat di Setup Toko.');
-          return;
-        }
         if (getApiUrl()) {
           try {
             const resp = await apiPost({ action: 'admin_verify', pin: val });
-            if (resp && resp.status === 'ok') { adminPin = val; sessionStorage.setItem(APP_CONFIG.adminSessionKey, val); ok(); return; }
-            err(resp?.message || 'PIN salah');
+            if (resp && resp.status === 'ok') {
+              adminPin = val;
+              state.settings.adminPinLocal = val;
+              sessionStorage.setItem(APP_CONFIG.adminSessionKey, val);
+              saveState();
+              ok();
+              return;
+            }
+            err(resp?.message || 'PIN Admin salah (tidak cocok dengan Google Sheets)');
             return;
           } catch (e) {
             err('Gagal terhubung ke server Apps Script. Pastikan koneksi internet aktif.');
             return;
           }
         }
-        if (val === APP_CONFIG.defaultAdminPin) { adminPin = val; sessionStorage.setItem(APP_CONFIG.adminSessionKey, val); ok(); }
+        const customPin = (state.settings && state.settings.adminPinLocal) ? String(state.settings.adminPinLocal).trim() : '';
+        const expectedPin = customPin || APP_CONFIG.defaultAdminPin;
+        if (val === expectedPin) { adminPin = val; sessionStorage.setItem(APP_CONFIG.adminSessionKey, val); ok(); }
         else err('PIN salah (Mode Lokal)');
       }
       document.getElementById('adminPinSubmitBtn').addEventListener('click', () => checkPin(document.getElementById('adminPinInput').value.trim(), () => { renderManageModal(); showToast('Mode Admin Aktif'); }, m => { const e = document.getElementById('adminPinError'); e.textContent = m; e.classList.remove('hidden'); }));
