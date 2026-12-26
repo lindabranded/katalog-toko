@@ -1450,8 +1450,8 @@
         else err('PIN salah (Mode Lokal)');
       }
       document.getElementById('adminPinSubmitBtn').addEventListener('click', () => checkPin(document.getElementById('adminPinInput').value.trim(), () => { renderManageModal(); showToast('Mode Admin Aktif'); }, m => { const e = document.getElementById('adminPinError'); e.textContent = m; e.classList.remove('hidden'); }));
-      document.getElementById('openAdminMenuBtn').addEventListener('click', () => { pendingAdminTarget = null; const u = Boolean(adminPin); document.getElementById('adminLoginFormView').classList.toggle('hidden', u); document.getElementById('adminLoggedInView').classList.toggle('hidden', !u); document.getElementById('adminLoginModal').classList.remove('hidden'); });
-      document.getElementById('closeAdminLoginBtn').addEventListener('click', () => { pendingAdminTarget = null; document.getElementById('adminLoginModal').classList.add('hidden'); });
+      document.getElementById('openAdminMenuBtn').addEventListener('click', () => { pendingAdminTarget = null; const u = Boolean(adminPin); document.getElementById('adminLoginFormView').classList.toggle('hidden', u); document.getElementById('adminLoggedInView').classList.toggle('hidden', !u); document.getElementById('adminLoginModal').classList.remove('hidden'); ensureCatalogVisible(); });
+      document.getElementById('closeAdminLoginBtn').addEventListener('click', () => { pendingAdminTarget = null; document.getElementById('adminLoginModal').classList.add('hidden'); ensureCatalogVisible(); });
       document.getElementById('adminMenuPinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('adminMenuPinSubmitBtn').click(); } });
       document.getElementById('adminMenuPinSubmitBtn').addEventListener('click', () => checkPin(document.getElementById('adminMenuPinInput').value.trim(), () => {
         renderManageModal();
@@ -1465,7 +1465,7 @@
           document.getElementById('manageModal').classList.remove('hidden');
         }
       }, m => { const e = document.getElementById('adminMenuPinError'); e.textContent = m; e.classList.remove('hidden'); }));
-      function doLogout() { adminPin = ''; pendingAdminTarget = null; sessionStorage.removeItem(APP_CONFIG.adminSessionKey); document.getElementById('cashierModal').classList.add('hidden'); document.getElementById('manageModal').classList.add('hidden'); document.getElementById('adminLoginModal').classList.add('hidden'); renderManageModal(); showToast('Sesi Admin dikunci'); }
+      function doLogout() { adminPin = ''; pendingAdminTarget = null; sessionStorage.removeItem(APP_CONFIG.adminSessionKey); document.getElementById('cashierModal').classList.add('hidden'); document.getElementById('manageModal').classList.add('hidden'); document.getElementById('adminLoginModal').classList.add('hidden'); renderManageModal(); ensureCatalogVisible(); showToast('Sesi Admin dikunci'); }
       ['adminLogoutBtn','adminLiveLogoutBtn','adminMenuLogoutBtn'].forEach(id => document.getElementById(id).addEventListener('click', doLogout));
 
       // === KASIR CEPAT (PENCARIAN/SCAN SKU + ENTER + POTONG STOK KE SHEETS) ===
@@ -1806,6 +1806,7 @@
         document.getElementById('adminLoginFormView').classList.remove('hidden');
         document.getElementById('adminLoggedInView').classList.add('hidden');
         document.getElementById('adminLoginModal').classList.remove('hidden');
+        ensureCatalogVisible();
         setTimeout(() => { if (pinInput) pinInput.focus(); }, 100);
       }
       document.getElementById('openCashierBtn').addEventListener('click', () => {
@@ -1842,6 +1843,15 @@
         cashierCart = []; saveState(); renderCashier(); renderProducts(); renderHeader();
         showToast('Transaksi selesai & stok terpotong!');
       });
+
+      // Pastikan katalog produk utama selalu tampil independen dari menu Kasir/Kelola/Admin
+      function ensureCatalogVisible() {
+        const grid = document.getElementById('productGrid');
+        if (grid && grid.children.length === 0 && state.variants.length > 0) {
+          renderCategories();
+          renderProducts();
+        }
+      }
 
       // Reset search & category filter on initial load so all products appear immediately
       function resetCatalogView() {
