@@ -502,7 +502,39 @@
             </div>
             <button id="cashierSearchClearBtn" type="button" class="hidden px-2.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-100">Reset</button>
           </div>
-          <div class="flex-1 p-3 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5 content-start" id="cashierProductGrid"></div>
+          <div id="cashierProductGrid" class="flex-1 p-3 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5 content-start"></div>
+          <div id="cashierVariantPicker" class="hidden flex-1 p-3.5 overflow-y-auto flex flex-col gap-3 bg-white">
+            <div class="flex items-center gap-2 border-b border-stone-200 pb-2.5">
+              <button id="cashierBackToModelsBtn" type="button" class="inline-flex items-center gap-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold px-2.5 py-1.5">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali
+              </button>
+              <div class="min-w-0 flex-1">
+                <p id="cashierPickerCategory" class="text-[10px] font-bold uppercase text-[#a71a2b] truncate"></p>
+                <h3 id="cashierPickerName" class="text-xs font-extrabold text-stone-900 truncate"></h3>
+              </div>
+            </div>
+            <div class="flex gap-3 items-center bg-stone-50 border border-stone-200 rounded-xl p-2.5">
+              <div id="cashierPickerImgWrap" class="w-20 h-20 rounded-lg bg-white border border-stone-200 flex items-center justify-center overflow-hidden shrink-0"></div>
+              <div class="min-w-0 flex-1 space-y-1">
+                <p id="cashierPickerSku" class="text-[10px] font-bold text-stone-500"></p>
+                <p id="cashierPickerPrice" class="text-base font-extrabold text-[#00529C]"></p>
+                <p id="cashierPickerStock" class="text-[11px] font-semibold text-stone-600"></p>
+              </div>
+            </div>
+            <div id="cashierPickerColorsWrap" class="space-y-1.5">
+              <p class="text-[11px] font-bold text-stone-700">1. Pilih Warna / Rasa:</p>
+              <div id="cashierPickerColors" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="cashierPickerSizesWrap" class="space-y-1.5">
+              <p class="text-[11px] font-bold text-stone-700">2. Pilih Ukuran:</p>
+              <div id="cashierPickerSizes" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="mt-auto pt-2">
+              <button id="cashierPickerAddBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] disabled:bg-stone-300 text-white text-xs font-bold py-3 shadow-sm">
+                + Masukkan ke Nota
+              </button>
+            </div>
+          </div>
         </div>
         <div class="w-full lg:w-[300px] border-t lg:border-t-0 lg:border-l border-stone-200 bg-white flex flex-col shrink-0">
           <div class="p-3 border-b border-stone-200 flex items-center justify-between">
@@ -641,6 +673,9 @@
       let adminPin = sessionStorage.getItem(APP_CONFIG.adminSessionKey) || '';
       let activeAdminTab = 'produk';
       let cashierCart = [];
+      let activeCashierModelId = null;
+      let activeCashierColor = '';
+      let activeCashierSize = '';
       let selectedPresetId = state.settings.businessType || 'fashion';
       const cardSelections = {};
       let toastTimer = null;
@@ -1268,17 +1303,133 @@
         showToast(`${v.name} (${v.sku}) masuk nota`);
         return true;
       }
+      function getCashierExactVariant(model) {
+        if (!model || !model.variants.length) return null;
+        return model.variants.find(v => (v.warna || '') === activeCashierColor && (v.ukuran || '') === activeCashierSize)
+          || model.variants.find(v => (v.warna || '') === activeCashierColor)
+          || model.variants[0];
+      }
+      function renderCashierVariantPicker() {
+        const models = groupModels();
+        const model = models.find(m => m.id_model === activeCashierModelId);
+        const grid = document.getElementById('cashierProductGrid');
+        const picker = document.getElementById('cashierVariantPicker');
+        if (!model) {
+          activeCashierModelId = null;
+          picker.classList.add('hidden');
+          grid.classList.remove('hidden');
+          return;
+        }
+        grid.classList.add('hidden');
+        picker.classList.remove('hidden');
+        const exact = getCashierExactVariant(model);
+        const colors = [...new Set(model.variants.map(v => v.warna).filter(Boolean))];
+        const sizes = [...new Set(model.variants.map(v => v.ukuran).filter(Boolean))];
+
+        document.getElementById('cashierPickerCategory').textContent = model.category || 'Umum';
+        document.getElementById('cashierPickerName').textContent = model.name;
+        const imgUrl = (exact && exact.foto_url) || model.foto_url || '';
+        document.getElementById('cashierPickerImgWrap').innerHTML = imgUrl
+          ? `<img src="${formatGambarDrive(imgUrl)}" alt="${model.name}" class="w-full h-full object-contain p-1" onerror="this.onerror=null;this.style.display='none';" />`
+          : `<i data-lucide="package" class="w-8 h-8 text-stone-300"></i>`;
+        document.getElementById('cashierPickerSku').textContent = exact ? `SKU: ${exact.sku}` : '';
+        document.getElementById('cashierPickerPrice').textContent = exact ? formatRupiah(exact.price) : 'Rp0';
+        document.getElementById('cashierPickerStock').textContent = exact ? `Sisa stok: ${exact.stock}` : '';
+
+        const cWrap = document.getElementById('cashierPickerColorsWrap');
+        const cEl = document.getElementById('cashierPickerColors');
+        cWrap.classList.toggle('hidden', colors.length === 0);
+        cEl.innerHTML = colors.map(c => {
+          const hasStock = model.variants.some(v => (v.warna || '') === c && (Number(v.stock) || 0) > 0);
+          return `<button type="button" data-cpcolor="${c}" class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${activeCashierColor === c ? 'bg-[#eaf2fa] border-[#00529C] text-[#00529C]' : 'bg-white border-stone-200 text-stone-700'} ${!hasStock ? 'opacity-45 line-through' : ''}">${c}</button>`;
+        }).join('');
+        cEl.querySelectorAll('[data-cpcolor]').forEach(btn => btn.addEventListener('click', () => {
+          activeCashierColor = btn.getAttribute('data-cpcolor');
+          renderCashierVariantPicker();
+        }));
+
+        const sWrap = document.getElementById('cashierPickerSizesWrap');
+        const sEl = document.getElementById('cashierPickerSizes');
+        sWrap.classList.toggle('hidden', sizes.length === 0);
+        sEl.innerHTML = sizes.map(sz => {
+          const matchVar = model.variants.find(v => (!activeCashierColor || (v.warna || '') === activeCashierColor) && (v.ukuran || '') === sz);
+          const stk = matchVar ? (Number(matchVar.stock) || 0) : 0;
+          return `<button type="button" data-cpsize="${sz}" class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${activeCashierSize === sz ? 'bg-[#00529C] border-[#00529C] text-white' : 'bg-white border-stone-200 text-stone-700'} ${stk <= 0 ? 'opacity-45' : ''}">${sz} <span class="text-[10px] font-normal">(${stk})</span></button>`;
+        }).join('');
+        sEl.querySelectorAll('[data-cpsize]').forEach(btn => btn.addEventListener('click', () => {
+          activeCashierSize = btn.getAttribute('data-cpsize');
+          renderCashierVariantPicker();
+        }));
+
+        const addBtn = document.getElementById('cashierPickerAddBtn');
+        const outOfStock = !exact || (Number(exact.stock) || 0) <= 0;
+        addBtn.disabled = outOfStock;
+        addBtn.textContent = outOfStock ? 'Stok Varian Ini Habis' : `+ Masukkan ke Nota (${exact.sku})`;
+        addBtn.onclick = () => {
+          if (exact && addSkuToCashierCart(exact.sku)) {
+            activeCashierModelId = null;
+            renderCashier();
+          }
+        };
+        lucide.createIcons();
+      }
+      function openCashierModelPicker(modelId) {
+        const model = groupModels().find(m => m.id_model === modelId);
+        if (!model || !model.variants.length) return;
+        activeCashierModelId = modelId;
+        const firstInStock = model.variants.find(v => (Number(v.stock) || 0) > 0) || model.variants[0];
+        activeCashierColor = firstInStock.warna || '';
+        activeCashierSize = firstInStock.ukuran || '';
+        renderCashierVariantPicker();
+      }
       function renderCashier() {
-        const q = cashierSearchQuery.trim().toLowerCase();
-        const filtered = state.variants.filter(v => !q || `${v.sku} ${v.name} ${v.category} ${v.ukuran} ${v.warna}`.toLowerCase().includes(q));
         const g = document.getElementById('cashierProductGrid');
-        if (!filtered.length) {
-          g.innerHTML = '<div class="col-span-full text-center text-xs text-stone-400 py-8">Barang / kode SKU tidak ditemukan.</div>';
+        const picker = document.getElementById('cashierVariantPicker');
+        if (activeCashierModelId) {
+          renderCashierVariantPicker();
+          renderCashierCart();
+          return;
+        }
+        picker.classList.add('hidden');
+        g.classList.remove('hidden');
+
+        const q = cashierSearchQuery.trim().toLowerCase();
+        const models = groupModels().filter(m => {
+          if (!q) return true;
+          const hay = [m.name, m.category, m.id_model, ...m.variants.map(v => `${v.sku} ${v.warna} ${v.ukuran}`)].join(' ').toLowerCase();
+          return q.split(/\s+/).every(tok => hay.includes(tok));
+        });
+
+        if (!models.length) {
+          g.innerHTML = '<div class="col-span-full text-center text-xs text-stone-400 py-8">Jenis barang / kode SKU tidak ditemukan.</div>';
         } else {
-          g.innerHTML = filtered.map(v => `<button type="button" data-cadd="${v.sku}" ${v.stock <= 0 ? 'disabled' : ''} class="bg-white border border-stone-200 disabled:opacity-50 rounded-xl p-2.5 text-left shadow-sm hover:border-[#00529C]"><p class="text-[10px] font-bold text-[#a71a2b]">${v.sku} &bull; Sisa ${v.stock}</p><p class="text-xs font-bold text-stone-900 truncate">${v.name}</p><p class="text-[10px] text-stone-500">${[v.ukuran, v.warna].filter(Boolean).join(', ')}</p><p class="text-xs font-extrabold text-[#00529C] mt-1">${formatRupiah(v.price)}</p></button>`).join('');
-          g.querySelectorAll('[data-cadd]').forEach(b => b.addEventListener('click', () => addSkuToCashierCart(b.getAttribute('data-cadd'))));
+          g.innerHTML = models.map(m => {
+            const totalStock = m.variants.reduce((a, v) => a + Math.max(0, Number(v.stock) || 0), 0);
+            const firstSku = m.variants[0] ? m.variants[0].sku : '';
+            const prefix = firstSku.slice(0, 2).toUpperCase();
+            const minPrice = Math.min(...m.variants.map(v => Number(v.price) || 0));
+            const maxPrice = Math.max(...m.variants.map(v => Number(v.price) || 0));
+            const priceLabel = minPrice === maxPrice ? formatRupiah(minPrice) : `${formatRupiah(minPrice)} - ${formatRupiah(maxPrice)}`;
+            const colorsCount = new Set(m.variants.map(v => v.warna).filter(Boolean)).size;
+            const sizesCount = new Set(m.variants.map(v => v.ukuran).filter(Boolean)).size;
+            return `<button type="button" data-cmodel="${m.id_model}" class="bg-white border border-stone-200 rounded-xl overflow-hidden text-left shadow-sm hover:border-[#00529C] transition flex flex-col">
+              <div class="relative h-28 bg-stone-50 flex items-center justify-center border-b border-stone-100 w-full">
+                ${prefix ? `<span class="absolute top-1.5 left-1.5 rounded bg-stone-900/80 text-white px-1.5 py-0.5 text-[9px] font-extrabold tracking-wide">${prefix}</span>` : ''}
+                <span class="absolute top-1.5 right-1.5 rounded-full ${totalStock <= 3 ? 'bg-amber-500' : 'bg-[#00529C]'} text-white px-2 py-0.5 text-[9px] font-bold">Stok ${totalStock}</span>
+                ${m.foto_url ? `<img src="${formatGambarDrive(m.foto_url)}" alt="${m.name}" class="w-full h-full object-contain p-1.5" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-8 h-8 text-stone-300"></i>`}
+              </div>
+              <div class="p-2 w-full">
+                <p class="text-[10px] font-bold uppercase text-[#a71a2b] truncate">${m.category || 'Umum'}</p>
+                <p class="text-xs font-bold text-stone-900 leading-snug line-clamp-2">${m.name}</p>
+                <p class="text-[10px] text-stone-500 mt-0.5">${colorsCount || 1} warna &bull; ${sizesCount || 1} ukuran</p>
+                <p class="text-xs font-extrabold text-[#00529C] mt-1">${priceLabel}</p>
+              </div>
+            </button>`;
+          }).join('');
+          g.querySelectorAll('[data-cmodel]').forEach(b => b.addEventListener('click', () => openCashierModelPicker(b.getAttribute('data-cmodel'))));
         }
         renderCashierCart();
+        lucide.createIcons();
       }
       function renderCashierCart() {
         const tot = cashierCart.reduce((s, c) => s + c.price * c.qty, 0);
@@ -1288,7 +1439,12 @@
         document.getElementById('cashierSubmitBtn').disabled = cashierCart.length === 0;
         document.getElementById('cashierCartList').innerHTML = cashierCart.map(c => `<div class="flex justify-between items-center text-xs bg-stone-50 border rounded-lg p-2"><span class="truncate pr-2">${c.qty}× ${c.name}</span><span class="font-bold shrink-0">${formatRupiah(c.price * c.qty)}</span></div>`).join('');
       }
+      document.getElementById('cashierBackToModelsBtn').addEventListener('click', () => {
+        activeCashierModelId = null;
+        renderCashier();
+      });
       document.getElementById('cashierSearchInput').addEventListener('input', e => {
+        activeCashierModelId = null;
         cashierSearchQuery = e.target.value;
         document.getElementById('cashierSearchClearBtn').classList.toggle('hidden', !cashierSearchQuery);
         renderCashier();
@@ -1323,6 +1479,7 @@
         renderCashier();
       });
       document.getElementById('openCashierBtn').addEventListener('click', () => {
+        activeCashierModelId = null;
         cashierSearchQuery = '';
         document.getElementById('cashierSearchInput').value = '';
         document.getElementById('cashierSearchClearBtn').classList.add('hidden');
