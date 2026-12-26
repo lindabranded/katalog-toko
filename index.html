@@ -357,7 +357,7 @@
         <div class="mx-auto w-14 h-14 rounded-2xl bg-[#eaf2fa] flex items-center justify-center text-[#00529C]"><i data-lucide="lock" class="w-7 h-7"></i></div>
         <div>
           <h3 class="text-sm font-extrabold text-stone-900">Masukkan PIN Admin</h3>
-          <p class="text-xs text-stone-500 mt-1">PIN diverifikasi langsung ke <code>ADMIN_PIN</code> di Apps Script (default lokal: <strong>123456</strong>)</p>
+          <p class="text-xs text-stone-500 mt-1">Saat terhubung Sheets, PIN diverifikasi penuh ke server (<code>ADMIN_PIN</code> di Apps Script).</p>
         </div>
         <div class="max-w-[220px] mx-auto space-y-2.5">
           <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
@@ -394,10 +394,13 @@
                 <h4 id="adminFormTitle" class="text-xs font-extrabold text-[#00529C] uppercase">Tambah Produk</h4>
                 <button id="adminCancelFormBtn" type="button" class="text-[11px] font-semibold text-stone-500">Tutup</button>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                <input id="afSku" type="text" placeholder="SKU *" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs" />
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="flex gap-1">
+                  <input id="afSku" type="text" placeholder="SKU *" class="flex-1 min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs uppercase" />
+                  <button id="afAutoSkuBtn" type="button" title="Buat kode SKU otomatis" class="rounded-lg bg-[#00529C] hover:bg-[#003f78] text-white text-[10px] font-bold px-2 shrink-0">Auto</button>
+                </div>
                 <input id="afIdModel" type="text" placeholder="ID Model (grup)" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs" />
-                <input id="afCategory" type="text" placeholder="Kategori" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs col-span-2 sm:col-span-1" />
+                <input id="afCategory" type="text" placeholder="Kategori" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs" />
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input id="afName" type="text" placeholder="Nama Produk *" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs" />
@@ -490,7 +493,17 @@
         <button id="closeCashierModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-stone-800 text-stone-300"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
-        <div class="flex-1 p-3 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-stone-50" id="cashierProductGrid"></div>
+        <div class="flex-1 flex flex-col min-h-0 bg-stone-50">
+          <!-- Kotak Input/Cari SKU & Barcode Scanner -->
+          <div class="p-3 pb-2 bg-white border-b border-stone-200 flex gap-2 shrink-0">
+            <div class="relative flex-1">
+              <i data-lucide="scan-barcode" class="w-4 h-4 text-[#00529C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="cashierSearchInput" type="text" placeholder="Scan barcode / ketik SKU lalu Enter, atau cari nama barang..." class="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C] focus:bg-white" />
+            </div>
+            <button id="cashierSearchClearBtn" type="button" class="hidden px-2.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-100">Reset</button>
+          </div>
+          <div class="flex-1 p-3 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5 content-start" id="cashierProductGrid"></div>
+        </div>
         <div class="w-full lg:w-[300px] border-t lg:border-t-0 lg:border-l border-stone-200 bg-white flex flex-col shrink-0">
           <div class="p-3 border-b border-stone-200 flex items-center justify-between">
             <span class="text-xs font-extrabold text-[#00529C]">Nota Transaksi</span>
@@ -520,7 +533,7 @@
       </div>
       <div id="adminLoginFormView" class="p-6 text-center space-y-4">
         <h3 class="text-sm font-extrabold text-stone-900">Masuk sebagai Admin</h3>
-        <input id="adminMenuPinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN (default: 123456)" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
+        <input id="adminMenuPinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
         <button id="adminMenuPinSubmitBtn" type="button" class="w-full rounded-xl bg-[#00529C] text-white text-xs font-bold py-2.5">Masuk</button>
         <p id="adminMenuPinError" class="hidden text-[11px] text-rose-600 font-semibold"></p>
       </div>
@@ -543,7 +556,7 @@
       const APP_CONFIG = {
         storageKey: 'lindabranded_catalog_v2',
         adminSessionKey: 'lindabranded_admin_session',
-        defaultAdminPin: '123456',
+        defaultAdminPin: '123456', // Hanya aktif jika apiUrl KOSONG (Mode Lokal)
         defaultBusinessType: 'fashion',
         storeName: 'LINDABranded',
         waNumber: '6281234567890',
@@ -623,6 +636,7 @@
       let state = loadState();
       let activeCategory = 'Semua';
       let searchQuery = '';
+      let cashierSearchQuery = '';
       let deliveryMethod = 'pickup';
       let adminPin = sessionStorage.getItem(APP_CONFIG.adminSessionKey) || '';
       let activeAdminTab = 'produk';
@@ -675,6 +689,9 @@
             if (!document.getElementById('manageModal').classList.contains('hidden')) {
               renderManageModal();
             }
+            if (!document.getElementById('cashierModal').classList.contains('hidden')) {
+              renderCashier();
+            }
             if (!silent) showToast(`Tersinkron! (${state.variants.length} SKU dimuat)`);
           } else {
             throw new Error(data?.message || 'Respons tidak valid');
@@ -715,6 +732,32 @@
           return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800`;
         }
         return text;
+      }
+      function slugCode(text, maxLen) {
+        const clean = String(text || '').toUpperCase().replace(/[^A-Z0-9\s]/g, '').trim();
+        if (!clean) return '';
+        const words = clean.split(/\s+/).filter(Boolean);
+        if (words.length >= 2) {
+          return words.map(w => w[0]).join('').slice(0, maxLen || 3);
+        }
+        return clean.slice(0, maxLen || 3);
+      }
+      function generateAutoSku() {
+        const cat = slugCode(document.getElementById('afCategory').value, 3) || 'PRD';
+        const nm = slugCode(document.getElementById('afName').value, 3) || 'ITM';
+        const wr = slugCode(document.getElementById('afWarna').value, 3);
+        const uk = String(document.getElementById('afUkuran').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+        const parts = [cat, nm];
+        if (wr) parts.push(wr);
+        if (uk) parts.push(uk);
+        let base = parts.join('-');
+        let sku = base;
+        let n = 1;
+        while (state.variants.some(v => String(v.sku || '').toUpperCase() === sku)) {
+          sku = `${base}-${String(n).padStart(2, '0')}`;
+          n++;
+        }
+        return sku;
       }
       function showToast(msg) {
         const t = document.getElementById('toast');
@@ -990,7 +1033,7 @@
         if (getApiUrl()) syncFromSheets(true);
       });
 
-      // === PENCARIAN ===
+      // === PENCARIAN KATALOG ===
       document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery); renderProducts(); });
       document.getElementById('clearSearchBtn').addEventListener('click', () => { searchQuery = ''; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderProducts(); });
       document.getElementById('resetFilterBtn').addEventListener('click', () => { searchQuery = ''; activeCategory = 'Semua'; document.getElementById('searchInput').value = ''; renderCategories(); renderProducts(); });
@@ -1051,10 +1094,12 @@
           document.getElementById('adminFormTitle').textContent = 'Tambah Produk Baru';
           ['afSku','afIdModel','afCategory','afName','afBahan','afUkuran','afWarna','afPrice','afStock','afBerat','afDetailUkuran','afFotoUrl'].forEach(id => document.getElementById(id).value = '');
           document.getElementById('afSku').disabled = false;
+          document.getElementById('afAutoSkuBtn').classList.remove('hidden');
         } else {
           const v = state.variants.find(x => x.sku === sku); if (!v) return;
           document.getElementById('adminFormTitle').textContent = `Edit: ${sku}`;
           document.getElementById('afSku').value = v.sku; document.getElementById('afSku').disabled = true;
+          document.getElementById('afAutoSkuBtn').classList.add('hidden');
           document.getElementById('afIdModel').value = v.id_model || ''; document.getElementById('afCategory').value = v.category || '';
           document.getElementById('afName').value = v.name || ''; document.getElementById('afBahan').value = v.bahan || '';
           document.getElementById('afUkuran').value = v.ukuran || ''; document.getElementById('afWarna').value = v.warna || '';
@@ -1064,6 +1109,12 @@
         }
         document.getElementById('adminProductFormWrap').classList.remove('hidden');
       }
+
+      document.getElementById('afAutoSkuBtn').addEventListener('click', () => {
+        const autoSku = generateAutoSku();
+        document.getElementById('afSku').value = autoSku;
+        showToast(`SKU dibuat: ${autoSku}`);
+      });
 
       // Upload Foto ke Google Drive lewat Apps Script
       document.getElementById('afPhotoFile').addEventListener('change', (e) => {
@@ -1122,7 +1173,8 @@
       document.getElementById('adminQuickAddBtn').addEventListener('click', () => { activeAdminTab = 'produk'; renderManageModal(); document.getElementById('manageModal').classList.remove('hidden'); openAdminForm(''); });
 
       document.getElementById('afSaveProductBtn').addEventListener('click', async () => {
-        const sku = document.getElementById('afSku').value.trim(), name = document.getElementById('afName').value.trim();
+        const sku = document.getElementById('afSku').value.trim().toUpperCase().replace(/\s+/g, '-');
+        const name = document.getElementById('afName').value.trim();
         if (!sku || !name) { showToast('SKU dan Nama wajib diisi'); return; }
         const prod = {
           sku, id_model: document.getElementById('afIdModel').value.trim() || sku.toLowerCase(),
@@ -1177,6 +1229,7 @@
         if (confirm('Hapus semua riwayat transaksi lokal?')) { state.orders = []; saveState(); renderOrdersRecap(); showToast('Riwayat dikosongkan'); }
       });
 
+      // Keamanan PIN: jika apiUrl aktif, WAJIB verifikasi ke server (tidak ada fallback lokal)
       async function checkPin(val, ok, err) {
         if (getApiUrl()) {
           try {
@@ -1185,11 +1238,12 @@
             err(resp?.message || 'PIN salah');
             return;
           } catch (e) {
-            // fallback ke lokal jika offline
+            err('Gagal terhubung ke server Apps Script. Pastikan koneksi internet aktif.');
+            return;
           }
         }
         if (val === APP_CONFIG.defaultAdminPin) { adminPin = val; sessionStorage.setItem(APP_CONFIG.adminSessionKey, val); ok(); }
-        else err('PIN salah');
+        else err('PIN salah (Mode Lokal)');
       }
       document.getElementById('adminPinSubmitBtn').addEventListener('click', () => checkPin(document.getElementById('adminPinInput').value.trim(), () => { renderManageModal(); showToast('Mode Admin Aktif'); }, m => { const e = document.getElementById('adminPinError'); e.textContent = m; e.classList.remove('hidden'); }));
       document.getElementById('openAdminMenuBtn').addEventListener('click', () => { const u = Boolean(adminPin); document.getElementById('adminLoginFormView').classList.toggle('hidden', u); document.getElementById('adminLoggedInView').classList.toggle('hidden', !u); document.getElementById('adminLoginModal').classList.remove('hidden'); });
@@ -1198,17 +1252,32 @@
       function doLogout() { adminPin = ''; sessionStorage.removeItem(APP_CONFIG.adminSessionKey); renderManageModal(); document.getElementById('adminLoginModal').classList.add('hidden'); showToast('Sesi Admin dikunci'); }
       ['adminLogoutBtn','adminLiveLogoutBtn','adminMenuLogoutBtn'].forEach(id => document.getElementById(id).addEventListener('click', doLogout));
 
-      // === KASIR CEPAT (OTOMATIS POTONG STOK KE SHEETS) ===
+      // === KASIR CEPAT (PENCARIAN/SCAN SKU + ENTER + POTONG STOK KE SHEETS) ===
+      function addSkuToCashierCart(sku) {
+        const v = state.variants.find(x => String(x.sku || '').toUpperCase() === String(sku || '').toUpperCase());
+        if (!v) return false;
+        if ((Number(v.stock) || 0) <= 0) { showToast(`Stok ${v.sku} habis!`); return false; }
+        const ex = cashierCart.find(c => c.sku === v.sku);
+        if (ex) {
+          if (ex.qty < v.stock) ex.qty++;
+          else { showToast(`Mentok sisa stok (${v.stock})`); return false; }
+        } else {
+          cashierCart.push({ sku: v.sku, name: v.name, price: v.price, qty: 1 });
+        }
+        renderCashierCart();
+        showToast(`${v.name} (${v.sku}) masuk nota`);
+        return true;
+      }
       function renderCashier() {
+        const q = cashierSearchQuery.trim().toLowerCase();
+        const filtered = state.variants.filter(v => !q || `${v.sku} ${v.name} ${v.category} ${v.ukuran} ${v.warna}`.toLowerCase().includes(q));
         const g = document.getElementById('cashierProductGrid');
-        g.innerHTML = state.variants.map(v => `<button type="button" data-cadd="${v.sku}" ${v.stock <= 0 ? 'disabled' : ''} class="bg-white border border-stone-200 disabled:opacity-50 rounded-xl p-2.5 text-left shadow-sm hover:border-[#00529C]"><p class="text-[10px] font-bold text-[#a71a2b]">${v.sku} &bull; Sisa ${v.stock}</p><p class="text-xs font-bold text-stone-900 truncate">${v.name}</p><p class="text-[10px] text-stone-500">${[v.ukuran, v.warna].filter(Boolean).join(', ')}</p><p class="text-xs font-extrabold text-[#00529C] mt-1">${formatRupiah(v.price)}</p></button>`).join('');
-        g.querySelectorAll('[data-cadd]').forEach(b => b.addEventListener('click', () => {
-          const v = state.variants.find(x => x.sku === b.getAttribute('data-cadd')); if (!v || v.stock <= 0) return;
-          const ex = cashierCart.find(c => c.sku === v.sku);
-          if (ex) { if (ex.qty < v.stock) ex.qty++; else { showToast('Mentok sisa stok'); return; } }
-          else cashierCart.push({ sku: v.sku, name: v.name, price: v.price, qty: 1 });
-          renderCashierCart();
-        }));
+        if (!filtered.length) {
+          g.innerHTML = '<div class="col-span-full text-center text-xs text-stone-400 py-8">Barang / kode SKU tidak ditemukan.</div>';
+        } else {
+          g.innerHTML = filtered.map(v => `<button type="button" data-cadd="${v.sku}" ${v.stock <= 0 ? 'disabled' : ''} class="bg-white border border-stone-200 disabled:opacity-50 rounded-xl p-2.5 text-left shadow-sm hover:border-[#00529C]"><p class="text-[10px] font-bold text-[#a71a2b]">${v.sku} &bull; Sisa ${v.stock}</p><p class="text-xs font-bold text-stone-900 truncate">${v.name}</p><p class="text-[10px] text-stone-500">${[v.ukuran, v.warna].filter(Boolean).join(', ')}</p><p class="text-xs font-extrabold text-[#00529C] mt-1">${formatRupiah(v.price)}</p></button>`).join('');
+          g.querySelectorAll('[data-cadd]').forEach(b => b.addEventListener('click', () => addSkuToCashierCart(b.getAttribute('data-cadd'))));
+        }
         renderCashierCart();
       }
       function renderCashierCart() {
@@ -1217,9 +1286,50 @@
         document.getElementById('cashierTotalQty').textContent = String(qty);
         document.getElementById('cashierGrandTotal').textContent = formatRupiah(tot);
         document.getElementById('cashierSubmitBtn').disabled = cashierCart.length === 0;
-        document.getElementById('cashierCartList').innerHTML = cashierCart.map(c => `<div class="flex justify-between text-xs bg-stone-50 border rounded-lg p-2"><span>${c.qty}× ${c.name}</span><span class="font-bold">${formatRupiah(c.price * c.qty)}</span></div>`).join('');
+        document.getElementById('cashierCartList').innerHTML = cashierCart.map(c => `<div class="flex justify-between items-center text-xs bg-stone-50 border rounded-lg p-2"><span class="truncate pr-2">${c.qty}× ${c.name}</span><span class="font-bold shrink-0">${formatRupiah(c.price * c.qty)}</span></div>`).join('');
       }
-      document.getElementById('openCashierBtn').addEventListener('click', () => { renderCashier(); document.getElementById('cashierModal').classList.remove('hidden'); });
+      document.getElementById('cashierSearchInput').addEventListener('input', e => {
+        cashierSearchQuery = e.target.value;
+        document.getElementById('cashierSearchClearBtn').classList.toggle('hidden', !cashierSearchQuery);
+        renderCashier();
+      });
+      document.getElementById('cashierSearchInput').addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const val = e.target.value.trim();
+        if (!val) return;
+        const added = addSkuToCashierCart(val);
+        if (added) {
+          cashierSearchQuery = '';
+          e.target.value = '';
+          document.getElementById('cashierSearchClearBtn').classList.add('hidden');
+          renderCashier();
+        } else {
+          const matches = state.variants.filter(v => `${v.sku} ${v.name}`.toLowerCase().includes(val.toLowerCase()));
+          if (matches.length === 1 && addSkuToCashierCart(matches[0].sku)) {
+            cashierSearchQuery = '';
+            e.target.value = '';
+            document.getElementById('cashierSearchClearBtn').classList.add('hidden');
+            renderCashier();
+          } else {
+            showToast(`SKU "${val}" tidak ditemukan atau stok habis`);
+          }
+        }
+      });
+      document.getElementById('cashierSearchClearBtn').addEventListener('click', () => {
+        cashierSearchQuery = '';
+        document.getElementById('cashierSearchInput').value = '';
+        document.getElementById('cashierSearchClearBtn').classList.add('hidden');
+        renderCashier();
+      });
+      document.getElementById('openCashierBtn').addEventListener('click', () => {
+        cashierSearchQuery = '';
+        document.getElementById('cashierSearchInput').value = '';
+        document.getElementById('cashierSearchClearBtn').classList.add('hidden');
+        renderCashier();
+        document.getElementById('cashierModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('cashierSearchInput').focus(), 120);
+      });
       document.getElementById('closeCashierModalBtn').addEventListener('click', () => document.getElementById('cashierModal').classList.add('hidden'));
       document.getElementById('cashierClearCartBtn').addEventListener('click', () => { cashierCart = []; renderCashierCart(); });
       document.getElementById('cashierSubmitBtn').addEventListener('click', async () => {
