@@ -369,11 +369,45 @@
       <div id="adminPanelContent" class="hidden flex-1 flex flex-col min-h-0">
         <div class="flex border-b border-stone-200 bg-stone-50 px-3 pt-2 gap-1 shrink-0 overflow-x-auto no-scrollbar">
           <button type="button" data-admin-tab="pengaturan" class="admin-tab-btn px-3.5 py-2 text-xs font-bold rounded-t-xl border-b-2 transition whitespace-nowrap">⚙️ Pengaturan</button>
+          <button type="button" data-admin-tab="keep" class="admin-tab-btn px-3.5 py-2 text-xs font-bold rounded-t-xl border-b-2 transition whitespace-nowrap">🔒 Keep &amp; Pesanan <span id="adminKeepBadge" class="hidden ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-extrabold">0</span></button>
           <button type="button" data-admin-tab="produk" class="admin-tab-btn px-3.5 py-2 text-xs font-bold rounded-t-xl border-b-2 transition whitespace-nowrap">📦 Produk &amp; Stok</button>
           <button type="button" data-admin-tab="rekap" class="admin-tab-btn px-3.5 py-2 text-xs font-bold rounded-t-xl border-b-2 transition whitespace-nowrap">📊 Rekap &amp; Export</button>
         </div>
 
         <div class="p-4 overflow-y-auto flex-1 space-y-4">
+          <div id="adminTabKeep" class="hidden space-y-3">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <p class="font-extrabold text-amber-900">Pantau Keep 1×24 Jam &amp; Pengambilan Barang</p>
+                <p class="text-[11px] text-amber-800">Barang berstatus <strong>KEEP</strong> otomatis terkunci 24 jam. Jika lewat 24 jam belum di-approve, stok otomatis kembali.</p>
+              </div>
+              <button id="checkExpiredKeepBtn" type="button" class="shrink-0 inline-flex items-center gap-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-3 py-2 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Cek Kedaluwarsa
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+                <p class="text-[10px] text-amber-800 font-semibold">Menunggu (KEEP)</p>
+                <p id="keepCountPending" class="text-sm font-extrabold text-amber-900">0</p>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                <p class="text-[10px] text-emerald-800 font-semibold">Terkunci / Lunas</p>
+                <p id="keepCountLocked" class="text-sm font-extrabold text-emerald-900">0</p>
+              </div>
+              <div class="bg-stone-100 border border-stone-200 rounded-xl p-2">
+                <p class="text-[10px] text-stone-600 font-semibold">Batal / Expired</p>
+                <p id="keepCountExpired" class="text-sm font-extrabold text-stone-800">0</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="keepFilterBar">
+              <button type="button" data-keep-filter="KEEP" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-[#00529C] text-white border-[#00529C]">Menunggu Konfirmasi</button>
+              <button type="button" data-keep-filter="LOCKED" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-white text-stone-700 border-stone-200">Terkunci / Siap Ambil</button>
+              <button type="button" data-keep-filter="EXPIRED" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-white text-stone-700 border-stone-200">Batal / Expired</button>
+              <button type="button" data-keep-filter="ALL" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-white text-stone-700 border-stone-200">Semua</button>
+            </div>
+            <div id="keepOrdersList" class="space-y-2.5 max-h-[48vh] overflow-y-auto pr-1"></div>
+          </div>
+
           <div id="adminTabProduk" class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="relative flex-1 min-w-[160px]">
@@ -1118,8 +1152,29 @@
           }
         }
 
-        state.orders.unshift({ orderId, date: new Date().toISOString().slice(0, 10), totalQty: itemsCopy.reduce((s, c) => s + c.qty, 0), grandTotal: itemsCopy.reduce((s, c) => s + (c.price * c.qty), 0), buyerName });
-        state.cart = []; saveState(); renderHeader(); document.getElementById('cartModal').classList.add('hidden');
+        // Kurangi stok sementara untuk status KEEP 24 jam
+        itemsCopy.forEach(item => {
+          const v = state.variants.find(x => x.sku === item.sku);
+          if (v) v.stock = Math.max(0, (Number(v.stock) || 0) - item.qty);
+        });
+        const nowMs = Date.now();
+        const expiresAt = new Date(nowMs + 24 * 60 * 60 * 1000).toISOString();
+        state.orders.unshift({
+          orderId,
+          date: new Date(nowMs).toISOString().slice(0, 10),
+          createdAt: new Date(nowMs).toISOString(),
+          expiresAt,
+          status: 'KEEP',
+          buyerName,
+          deliveryMethod,
+          buyerAddress,
+          buyerNote,
+          items: itemsCopy.map(c => ({ sku: c.sku, name: c.name, ukuran: c.ukuran || '', warna: c.warna || '', price: c.price, qty: c.qty })),
+          totalQty: itemsCopy.reduce((s, c) => s + c.qty, 0),
+          grandTotal: itemsCopy.reduce((s, c) => s + (c.price * c.qty), 0)
+        });
+        state.cart = []; saveState(); renderHeader(); renderProducts(); document.getElementById('cartModal').classList.add('hidden');
+        showToast(`Barang di-KEEP 24 jam (${orderId}). Lanjut konfirmasi ke WA!`);
         window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
         if (getApiUrl()) syncFromSheets(true);
       });
@@ -1132,7 +1187,7 @@
       // === ADMIN (Full 2-Arah) ===
       function setAdminTab(tab) {
         activeAdminTab = tab;
-        ['produk','rekap','pengaturan'].forEach(t => document.getElementById('adminTab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', tab !== t));
+        ['keep','produk','rekap','pengaturan'].forEach(t => document.getElementById('adminTab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', tab !== t));
         document.querySelectorAll('.admin-tab-btn').forEach(btn => {
           const act = btn.getAttribute('data-admin-tab') === tab;
           btn.classList.toggle('border-[#00529C]', act); btn.classList.toggle('text-[#00529C]', act); btn.classList.toggle('bg-white', act); btn.classList.toggle('border-transparent', !act);
@@ -1255,7 +1310,7 @@
         document.getElementById('settingNewPin').value = '';
         document.getElementById('settingNewPinConfirm').value = '';
         updateSettingLogoPreview();
-        renderAdminProducts(); renderOrdersRecap(); setAdminTab(activeAdminTab); lucide.createIcons();
+        renderKeepOrders(); renderAdminProducts(); renderOrdersRecap(); setAdminTab(activeAdminTab); lucide.createIcons();
       }
 
       document.getElementById('openManageBtn').addEventListener('click', (e) => {
@@ -1831,6 +1886,10 @@
         state.orders.unshift({
           orderId,
           date: new Date().toISOString().slice(0, 10),
+          createdAt: new Date().toISOString(),
+          status: 'LOCKED',
+          deliveryMethod: 'pickup',
+          items: itemsCopy.map(c => ({ sku: c.sku, name: c.name, ukuran: c.ukuran || '', warna: c.warna || '', price: c.price, qty: c.qty })),
           totalQty: itemsCopy.reduce((s, c) => s + c.qty, 0),
           grandTotal: itemsCopy.reduce((s, c) => s + (c.price * c.qty), 0),
           buyerName: 'Kasir Toko'
@@ -1860,10 +1919,191 @@
         renderProducts();
       }
 
+
+      // === SISTEM KEEP OTOMATIS 1x24 JAM & MONITORING ADMIN ===
+      let activeKeepFilter = 'KEEP';
+
+      function formatRemainingTime(expiresAtIso) {
+        if (!expiresAtIso) return '-';
+        const diffMs = new Date(expiresAtIso).getTime() - Date.now();
+        if (diffMs <= 0) return 'Kedaluwarsa';
+        const totalMin = Math.floor(diffMs / 60000);
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return `${h} jam ${m} mnt`;
+      }
+
+      function processExpiredKeepOrders(showFeedback = false) {
+        const now = Date.now();
+        let releasedCount = 0;
+        let changed = false;
+        state.orders.forEach(o => {
+          if (o.status === 'KEEP' && o.expiresAt && new Date(o.expiresAt).getTime() <= now) {
+            o.status = 'EXPIRED';
+            o.expiredReason = 'Lewat 24 jam tanpa konfirmasi';
+            if (Array.isArray(o.items)) {
+              o.items.forEach(item => {
+                const v = state.variants.find(x => x.sku === item.sku);
+                if (v) v.stock = (Number(v.stock) || 0) + (Number(item.qty) || 0);
+              });
+            }
+            releasedCount++;
+            changed = true;
+          }
+        });
+        if (changed) {
+          saveState();
+          renderProducts();
+          renderHeader();
+          if (!document.getElementById('manageModal').classList.contains('hidden')) {
+            renderKeepOrders();
+            renderAdminProducts();
+            renderOrdersRecap();
+          }
+          if (getApiUrl() && adminPin) {
+            apiPost({ action: 'admin_release_expired', pin: adminPin }).catch(() => {});
+          }
+          showToast(`${releasedCount} pesanan KEEP lewat 24 jam — stok dikembalikan otomatis!`);
+        } else if (showFeedback) {
+          showToast('Tidak ada pesanan KEEP yang kedaluwarsa saat ini.');
+        }
+      }
+
+      function updateKeepBadge() {
+        const pending = state.orders.filter(o => o.status === 'KEEP').length;
+        const badge = document.getElementById('adminKeepBadge');
+        if (badge) {
+          badge.textContent = String(pending);
+          badge.classList.toggle('hidden', pending === 0);
+        }
+      }
+
+      function renderKeepOrders() {
+        updateKeepBadge();
+        const pendingCount = state.orders.filter(o => o.status === 'KEEP').length;
+        const lockedCount = state.orders.filter(o => o.status === 'LOCKED' || !o.status).length;
+        const expiredCount = state.orders.filter(o => o.status === 'EXPIRED' || o.status === 'CANCELLED').length;
+        const pEl = document.getElementById('keepCountPending');
+        const lEl = document.getElementById('keepCountLocked');
+        const eEl = document.getElementById('keepCountExpired');
+        if (pEl) pEl.textContent = String(pendingCount);
+        if (lEl) lEl.textContent = String(lockedCount);
+        if (eEl) eEl.textContent = String(expiredCount);
+
+        document.querySelectorAll('.keep-filter-btn').forEach(btn => {
+          const act = btn.getAttribute('data-keep-filter') === activeKeepFilter;
+          btn.classList.toggle('bg-[#00529C]', act);
+          btn.classList.toggle('text-white', act);
+          btn.classList.toggle('border-[#00529C]', act);
+          btn.classList.toggle('bg-white', !act);
+          btn.classList.toggle('text-stone-700', !act);
+          btn.classList.toggle('border-stone-200', !act);
+        });
+
+        const listEl = document.getElementById('keepOrdersList');
+        if (!listEl) return;
+
+        const filtered = state.orders.filter(o => {
+          const st = o.status || 'LOCKED';
+          if (activeKeepFilter === 'ALL') return true;
+          if (activeKeepFilter === 'EXPIRED') return st === 'EXPIRED' || st === 'CANCELLED';
+          return st === activeKeepFilter;
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="bg-stone-50 border border-dashed border-stone-300 rounded-xl p-6 text-center text-xs text-stone-400">Belum ada pesanan pada kategori ini.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(o => {
+          const st = o.status || 'LOCKED';
+          const badgeHtml = st === 'KEEP'
+            ? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 text-[10px] font-bold">⏳ KEEP • Sisa ${formatRemainingTime(o.expiresAt)}</span>`
+            : st === 'LOCKED'
+              ? `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 text-[10px] font-bold">✅ TERKUNCI / LUNAS</span>`
+              : `<span class="inline-flex items-center gap-1 rounded-full bg-stone-200 text-stone-600 px-2 py-0.5 text-[10px] font-bold">↩ ${st === 'CANCELLED' ? 'DIBATALKAN' : 'EXPIRED (Stok Kembali)'}</span>`;
+
+          const itemsHtml = Array.isArray(o.items) && o.items.length
+            ? o.items.map(it => `<div class="flex justify-between text-[11px] text-stone-700 py-0.5 border-b border-stone-100 last:border-b-0"><span>• <strong>${it.qty}x</strong> ${it.name} ${[it.ukuran, it.warna].filter(Boolean).join('/')} <span class="text-stone-400">[${it.sku}]</span></span><span class="font-semibold shrink-0 ml-2">${formatRupiah((it.price || 0) * (it.qty || 0))}</span></div>`).join('')
+            : `<p class="text-[11px] text-stone-400 italic">${o.totalQty || 0} item</p>`;
+
+          const methodLabel = o.deliveryMethod === 'cod' ? 'Minta Diantar' : 'Ambil di Toko';
+          const actionsHtml = st === 'KEEP'
+            ? `<div class="flex flex-wrap gap-2 pt-2 border-t border-stone-200">
+                <button type="button" data-keep-approve="${o.orderId}" class="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2 px-3 transition">✓ Approve / Kunci Stok</button>
+                <button type="button" data-keep-cancel="${o.orderId}" class="inline-flex items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold py-2 px-3 transition">✕ Batal &amp; Kembalikan Stok</button>
+              </div>`
+            : '';
+
+          return `<div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm space-y-2">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-extrabold text-stone-900">${o.buyerName || 'Pembeli'} <span class="text-stone-400 font-semibold">(${o.orderId})</span></p>
+                <p class="text-[10px] text-stone-500">${o.date || ''} &bull; ${methodLabel}${o.buyerAddress ? ' &bull; ' + o.buyerAddress : ''}</p>
+              </div>
+              ${badgeHtml}
+            </div>
+            <div class="bg-stone-50 rounded-xl p-2.5">${itemsHtml}</div>
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-stone-500">Total (${o.totalQty || 0} item)${o.buyerNote ? ' &bull; Cat: ' + o.buyerNote : ''}</span>
+              <span class="text-[#00529C] font-extrabold">${formatRupiah(o.grandTotal || 0)}</span>
+            </div>
+            ${actionsHtml}
+          </div>`;
+        }).join('');
+
+        listEl.querySelectorAll('[data-keep-approve]').forEach(btn => btn.addEventListener('click', async () => {
+          const oid = btn.getAttribute('data-keep-approve');
+          const order = state.orders.find(x => x.orderId === oid);
+          if (!order) return;
+          order.status = 'LOCKED';
+          order.approvedAt = new Date().toISOString();
+          saveState();
+          renderKeepOrders();
+          renderOrdersRecap();
+          if (getApiUrl() && adminPin) {
+            apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId: oid, status: 'LOCKED' }).catch(() => {});
+          }
+          showToast(`Pesanan ${oid} (${order.buyerName}) disetujui & stok dikunci permanen!`);
+        }));
+
+        listEl.querySelectorAll('[data-keep-cancel]').forEach(btn => btn.addEventListener('click', async () => {
+          const oid = btn.getAttribute('data-keep-cancel');
+          const order = state.orders.find(x => x.orderId === oid);
+          if (!order || !confirm(`Batalkan pesanan ${oid} (${order.buyerName}) dan kembalikan stok ke katalog?`)) return;
+          order.status = 'CANCELLED';
+          if (Array.isArray(order.items)) {
+            order.items.forEach(item => {
+              const v = state.variants.find(x => x.sku === item.sku);
+              if (v) v.stock = (Number(v.stock) || 0) + (Number(item.qty) || 0);
+            });
+          }
+          saveState();
+          renderProducts();
+          renderHeader();
+          renderKeepOrders();
+          renderAdminProducts();
+          renderOrdersRecap();
+          if (getApiUrl() && adminPin) {
+            apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId: oid, status: 'CANCELLED' }).catch(() => {});
+          }
+          showToast(`Pesanan ${oid} dibatalkan & stok sudah kembali ke katalog.`);
+        }));
+      }
+
+      document.querySelectorAll('.keep-filter-btn').forEach(btn => btn.addEventListener('click', () => {
+        activeKeepFilter = btn.getAttribute('data-keep-filter');
+        renderKeepOrders();
+      }));
+      document.getElementById('checkExpiredKeepBtn').addEventListener('click', () => processExpiredKeepOrders(true));
+
       // Init
+      processExpiredKeepOrders(false);
+      updateKeepBadge();
       renderHeader();
       resetCatalogView();
       lucide.createIcons();
+      setInterval(() => processExpiredKeepOrders(false), 60000);
       window.addEventListener('pageshow', () => {
         if (document.getElementById('productGrid').children.length === 0 && state.variants.length > 0) {
           resetCatalogView();
