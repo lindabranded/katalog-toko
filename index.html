@@ -93,7 +93,7 @@
       <div class="flex gap-2">
         <div class="relative flex-1">
           <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="search" autocomplete="off" name="catalog_search_q" placeholder="Cari nama barang, kategori, varian, atau SKU..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C] focus:bg-white" />
+          <input id="searchInput" type="search" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" name="catalog_search_q" placeholder="Cari nama barang, kategori, varian, atau SKU..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C] focus:bg-white" />
         </div>
         <button id="clearSearchBtn" type="button" class="hidden px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-100">Reset</button>
       </div>
@@ -756,7 +756,7 @@
                 else if (val !== undefined && val !== '') state.settings[k] = val;
               });
             }
-            if (Array.isArray(data.variants)) {
+            if (Array.isArray(data.variants) && data.variants.length > 0) {
               state.variants = data.variants;
             }
             saveState();
@@ -1280,8 +1280,12 @@
         renderAdminProducts(); renderOrdersRecap(); setAdminTab(activeAdminTab); lucide.createIcons();
       }
 
-      document.getElementById('openManageBtn').addEventListener('click', () => {
-        if (!adminPin) return;
+      document.getElementById('openManageBtn').addEventListener('click', (e) => {
+        if (!adminPin) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         renderManageModal();
         document.getElementById('manageModal').classList.remove('hidden');
       });
@@ -1805,8 +1809,12 @@
         ensureCatalogVisible();
         setTimeout(() => { if (pinInput) pinInput.focus(); }, 100);
       }
-      document.getElementById('openCashierBtn').addEventListener('click', () => {
-        if (!adminPin) return;
+      document.getElementById('openCashierBtn').addEventListener('click', (e) => {
+        if (!adminPin) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         openCashierModal();
       });
       document.getElementById('closeCashierModalBtn').addEventListener('click', () => document.getElementById('cashierModal').classList.add('hidden'));
