@@ -1394,15 +1394,23 @@
         g.classList.remove('hidden');
 
         const q = cashierSearchQuery.trim().toLowerCase();
-        const isPrefix2 = /^[a-z]{2}$/.test(q);
-        const models = groupModels().filter(m => {
-          if (!q) return true;
-          if (isPrefix2) {
-            return m.variants.some(v => String(v.sku || '').toLowerCase().startsWith(q));
+        const allModels = groupModels();
+        let models = allModels;
+        if (q) {
+          // Prioritaskan pencocokan awalan SKU (1, 2, 3, 4 huruf, dst. sampai karakter terakhir)
+          const prefixMatches = allModels.filter(m =>
+            m.variants.some(v => String(v.sku || '').toLowerCase().startsWith(q))
+          );
+          if (prefixMatches.length > 0) {
+            models = prefixMatches;
+          } else {
+            // Fallback jika kasir mencari berdasarkan nama barang, kategori, warna, atau ukuran
+            models = allModels.filter(m => {
+              const hay = [m.name, m.category, m.id_model, ...m.variants.map(v => `${v.sku} ${v.warna} ${v.ukuran}`)].join(' ').toLowerCase();
+              return q.split(/\s+/).every(tok => hay.includes(tok));
+            });
           }
-          const hay = [m.name, m.category, m.id_model, ...m.variants.map(v => `${v.sku} ${v.warna} ${v.ukuran}`)].join(' ').toLowerCase();
-          return q.split(/\s+/).every(tok => hay.includes(tok));
-        });
+        }
 
         if (!models.length) {
           g.innerHTML = '<div class="col-span-full text-center text-xs text-stone-400 py-8">Jenis barang / kode SKU tidak ditemukan.</div>';
@@ -1410,7 +1418,9 @@
           g.innerHTML = models.map(m => {
             const totalStock = m.variants.reduce((a, v) => a + Math.max(0, Number(v.stock) || 0), 0);
             const firstSku = m.variants[0] ? m.variants[0].sku : '';
-            const prefix = firstSku.slice(0, 2).toUpperCase();
+            const prefix = /^[A-Z]{2}(AL|AP|DL|DP)/i.test(firstSku)
+              ? firstSku.slice(0, 4).toUpperCase()
+              : firstSku.slice(0, 2).toUpperCase();
             const minPrice = Math.min(...m.variants.map(v => Number(v.price) || 0));
             const maxPrice = Math.max(...m.variants.map(v => Number(v.price) || 0));
             const priceLabel = minPrice === maxPrice ? formatRupiah(minPrice) : `${formatRupiah(minPrice)} - ${formatRupiah(maxPrice)}`;
