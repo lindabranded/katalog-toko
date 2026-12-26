@@ -1394,8 +1394,12 @@
         g.classList.remove('hidden');
 
         const q = cashierSearchQuery.trim().toLowerCase();
+        const isPrefix2 = /^[a-z]{2}$/.test(q);
         const models = groupModels().filter(m => {
           if (!q) return true;
+          if (isPrefix2) {
+            return m.variants.some(v => String(v.sku || '').toLowerCase().startsWith(q));
+          }
           const hay = [m.name, m.category, m.id_model, ...m.variants.map(v => `${v.sku} ${v.warna} ${v.ukuran}`)].join(' ').toLowerCase();
           return q.split(/\s+/).every(tok => hay.includes(tok));
         });
