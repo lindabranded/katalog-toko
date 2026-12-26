@@ -264,7 +264,7 @@
               <input id="wizAdminPinConfirm" type="password" inputmode="numeric" placeholder="Ulangi PIN baru" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
             </div>
           </div>
-          <p class="text-[10px] text-amber-800">PIN ini dipakai untuk membuka menu <strong>Kasir</strong>, <strong>Kelola</strong>, dan <strong>Admin</strong>. Saat terhubung Google Sheets, PIN akan disimpan &amp; disinkronkan jika Apps Script mendukung <code>admin_save_settings</code>.</p>
+          <p class="text-[10px] text-amber-800">PIN ini langsung aktif untuk membuka menu <strong>Kasir</strong>, <strong>Kelola</strong>, dan <strong>Admin</strong> kapan saja, tanpa perlu mengubah kode HTML atau Apps Script.</p>
         </div>
         <div class="space-y-1">
           <label for="wizApiUrl" class="block text-[11px] font-semibold text-stone-700">URL Apps Script Web App (akhiran <code>/exec</code>)</label>
@@ -749,6 +749,7 @@
           if (data && data.status === 'ok') {
             if (data.settings && typeof data.settings === 'object') {
               Object.keys(data.settings).forEach(k => {
+                if (k === 'adminPinLocal') return;
                 const val = data.settings[k];
                 if (val === 'TRUE' || val === true) state.settings[k] = true;
                 else if (val === 'FALSE' || val === false) state.settings[k] = false;
@@ -1039,6 +1040,7 @@
         s.label_ukuran = document.getElementById('wizLabelUkuran').value.trim() || 'Ukuran';
         s.label_warna = document.getElementById('wizLabelWarna').value.trim() || 'Warna';
         s.label_bahan = document.getElementById('wizLabelBahan').value.trim() || 'Bahan';
+        const prevPin = adminPin || (s.adminPinLocal ? String(s.adminPinLocal) : APP_CONFIG.defaultAdminPin);
         const newPin = document.getElementById('wizAdminPin').value.trim();
         const confirmPin = document.getElementById('wizAdminPinConfirm').value.trim();
         if (newPin || confirmPin) {
@@ -1055,8 +1057,9 @@
         if (getApiUrl()) {
           if (newPin) {
             try {
-              await apiPost({ action: 'admin_save_settings', pin: newPin, settings: { adminPin: newPin } });
+              await apiPost({ action: 'admin_save_settings', pin: prevPin, settings: { adminPin: newPin } });
             } catch (e) {}
+            showToast('PIN Admin baru berhasil diaktifkan!');
           }
           await syncFromSheets(false);
         } else {
@@ -1417,8 +1420,20 @@
         if (confirm('Hapus semua riwayat transaksi lokal?')) { state.orders = []; saveState(); renderOrdersRecap(); showToast('Riwayat dikosongkan'); }
       });
 
-      // Keamanan PIN: jika apiUrl aktif, WAJIB verifikasi ke server (tidak ada fallback lokal)
+      // Verifikasi PIN Admin: prioritas PIN yang diatur di Setup Toko (adminPinLocal), lalu server Sheets / default lokal
       async function checkPin(val, ok, err) {
+        const customPin = (state.settings && state.settings.adminPinLocal) ? String(state.settings.adminPinLocal).trim() : '';
+        if (customPin) {
+          if (val === customPin) {
+            adminPin = val;
+            sessionStorage.setItem(APP_CONFIG.adminSessionKey, val);
+            ok();
+            return;
+          }
+          // Jika berbeda dengan customPin, tetap tolak agar PIN lama tidak bisa dipakai setelah diubah
+          err('PIN salah. Gunakan PIN baru yang dibuat di Setup Toko.');
+          return;
+        }
         if (getApiUrl()) {
           try {
             const resp = await apiPost({ action: 'admin_verify', pin: val });
@@ -1430,8 +1445,7 @@
             return;
           }
         }
-        const activeLocalPin = (state.settings && state.settings.adminPinLocal) ? String(state.settings.adminPinLocal) : APP_CONFIG.defaultAdminPin;
-        if (val === activeLocalPin) { adminPin = val; sessionStorage.setItem(APP_CONFIG.adminSessionKey, val); ok(); }
+        if (val === APP_CONFIG.defaultAdminPin) { adminPin = val; sessionStorage.setItem(APP_CONFIG.adminSessionKey, val); ok(); }
         else err('PIN salah (Mode Lokal)');
       }
       document.getElementById('adminPinSubmitBtn').addEventListener('click', () => checkPin(document.getElementById('adminPinInput').value.trim(), () => { renderManageModal(); showToast('Mode Admin Aktif'); }, m => { const e = document.getElementById('adminPinError'); e.textContent = m; e.classList.remove('hidden'); }));
