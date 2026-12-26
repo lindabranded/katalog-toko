@@ -697,6 +697,7 @@
       let cashierSearchQuery = '';
       let deliveryMethod = 'pickup';
       let adminPin = sessionStorage.getItem(APP_CONFIG.adminSessionKey) || '';
+      let pendingAdminTarget = null; // 'cashier' | 'manage' | null
       let activeAdminTab = 'pengaturan';
       let cashierCart = [];
       let activeCashierModelId = null;
@@ -1242,7 +1243,15 @@
         renderAdminProducts(); renderOrdersRecap(); setAdminTab(activeAdminTab); lucide.createIcons();
       }
 
-      document.getElementById('openManageBtn').addEventListener('click', () => { renderManageModal(); document.getElementById('manageModal').classList.remove('hidden'); });
+      document.getElementById('openManageBtn').addEventListener('click', () => {
+        if (!adminPin) {
+          showToast('Silakan login Admin dengan PIN untuk membuka menu Kelola');
+          promptAdminLoginFor('manage');
+          return;
+        }
+        renderManageModal();
+        document.getElementById('manageModal').classList.remove('hidden');
+      });
       document.getElementById('closeManageModalBtn').addEventListener('click', () => document.getElementById('manageModal').classList.add('hidden'));
       document.querySelectorAll('.admin-tab-btn').forEach(b => b.addEventListener('click', () => setAdminTab(b.getAttribute('data-admin-tab'))));
       document.getElementById('adminProductSearch').addEventListener('input', renderAdminProducts);
@@ -1392,10 +1401,22 @@
         else err('PIN salah (Mode Lokal)');
       }
       document.getElementById('adminPinSubmitBtn').addEventListener('click', () => checkPin(document.getElementById('adminPinInput').value.trim(), () => { renderManageModal(); showToast('Mode Admin Aktif'); }, m => { const e = document.getElementById('adminPinError'); e.textContent = m; e.classList.remove('hidden'); }));
-      document.getElementById('openAdminMenuBtn').addEventListener('click', () => { const u = Boolean(adminPin); document.getElementById('adminLoginFormView').classList.toggle('hidden', u); document.getElementById('adminLoggedInView').classList.toggle('hidden', !u); document.getElementById('adminLoginModal').classList.remove('hidden'); });
-      document.getElementById('closeAdminLoginBtn').addEventListener('click', () => document.getElementById('adminLoginModal').classList.add('hidden'));
-      document.getElementById('adminMenuPinSubmitBtn').addEventListener('click', () => checkPin(document.getElementById('adminMenuPinInput').value.trim(), () => { renderManageModal(); document.getElementById('adminLoginModal').classList.add('hidden'); showToast('Login Admin Berhasil'); }, m => { const e = document.getElementById('adminMenuPinError'); e.textContent = m; e.classList.remove('hidden'); }));
-      function doLogout() { adminPin = ''; sessionStorage.removeItem(APP_CONFIG.adminSessionKey); renderManageModal(); document.getElementById('adminLoginModal').classList.add('hidden'); showToast('Sesi Admin dikunci'); }
+      document.getElementById('openAdminMenuBtn').addEventListener('click', () => { pendingAdminTarget = null; const u = Boolean(adminPin); document.getElementById('adminLoginFormView').classList.toggle('hidden', u); document.getElementById('adminLoggedInView').classList.toggle('hidden', !u); document.getElementById('adminLoginModal').classList.remove('hidden'); });
+      document.getElementById('closeAdminLoginBtn').addEventListener('click', () => { pendingAdminTarget = null; document.getElementById('adminLoginModal').classList.add('hidden'); });
+      document.getElementById('adminMenuPinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('adminMenuPinSubmitBtn').click(); } });
+      document.getElementById('adminMenuPinSubmitBtn').addEventListener('click', () => checkPin(document.getElementById('adminMenuPinInput').value.trim(), () => {
+        renderManageModal();
+        document.getElementById('adminLoginModal').classList.add('hidden');
+        showToast('Login Admin Berhasil');
+        const nextTarget = pendingAdminTarget;
+        pendingAdminTarget = null;
+        if (nextTarget === 'cashier') {
+          openCashierModal();
+        } else if (nextTarget === 'manage') {
+          document.getElementById('manageModal').classList.remove('hidden');
+        }
+      }, m => { const e = document.getElementById('adminMenuPinError'); e.textContent = m; e.classList.remove('hidden'); }));
+      function doLogout() { adminPin = ''; pendingAdminTarget = null; sessionStorage.removeItem(APP_CONFIG.adminSessionKey); document.getElementById('cashierModal').classList.add('hidden'); document.getElementById('manageModal').classList.add('hidden'); document.getElementById('adminLoginModal').classList.add('hidden'); renderManageModal(); showToast('Sesi Admin dikunci'); }
       ['adminLogoutBtn','adminLiveLogoutBtn','adminMenuLogoutBtn'].forEach(id => document.getElementById(id).addEventListener('click', doLogout));
 
       // === KASIR CEPAT (PENCARIAN/SCAN SKU + ENTER + POTONG STOK KE SHEETS) ===
@@ -1718,7 +1739,7 @@
         document.getElementById('cashierSearchClearBtn').classList.add('hidden');
         renderCashier();
       });
-      document.getElementById('openCashierBtn').addEventListener('click', () => {
+      function openCashierModal() {
         activeCashierModelId = null;
         cashierSearchQuery = '';
         document.getElementById('cashierSearchInput').value = '';
@@ -1726,6 +1747,25 @@
         renderCashier();
         document.getElementById('cashierModal').classList.remove('hidden');
         setTimeout(() => document.getElementById('cashierSearchInput').focus(), 120);
+      }
+      function promptAdminLoginFor(target) {
+        pendingAdminTarget = target;
+        const pinInput = document.getElementById('adminMenuPinInput');
+        const pinErr = document.getElementById('adminMenuPinError');
+        if (pinInput) pinInput.value = '';
+        if (pinErr) { pinErr.textContent = ''; pinErr.classList.add('hidden'); }
+        document.getElementById('adminLoginFormView').classList.remove('hidden');
+        document.getElementById('adminLoggedInView').classList.add('hidden');
+        document.getElementById('adminLoginModal').classList.remove('hidden');
+        setTimeout(() => { if (pinInput) pinInput.focus(); }, 100);
+      }
+      document.getElementById('openCashierBtn').addEventListener('click', () => {
+        if (!adminPin) {
+          showToast('Silakan login Admin dengan PIN untuk membuka Kasir');
+          promptAdminLoginFor('cashier');
+          return;
+        }
+        openCashierModal();
       });
       document.getElementById('closeCashierModalBtn').addEventListener('click', () => document.getElementById('cashierModal').classList.add('hidden'));
       document.getElementById('cashierClearCartBtn').addEventListener('click', () => { cashierCart = []; renderCashierCart(); });
