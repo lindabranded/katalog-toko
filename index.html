@@ -1281,11 +1281,7 @@
       }
 
       document.getElementById('openManageBtn').addEventListener('click', () => {
-        if (!adminPin) {
-          showToast('Silakan login Admin dengan PIN untuk membuka menu Kelola');
-          promptAdminLoginFor('manage');
-          return;
-        }
+        if (!adminPin) return;
         renderManageModal();
         document.getElementById('manageModal').classList.remove('hidden');
       });
@@ -1810,11 +1806,7 @@
         setTimeout(() => { if (pinInput) pinInput.focus(); }, 100);
       }
       document.getElementById('openCashierBtn').addEventListener('click', () => {
-        if (!adminPin) {
-          showToast('Silakan login Admin dengan PIN untuk membuka Kasir');
-          promptAdminLoginFor('cashier');
-          return;
-        }
+        if (!adminPin) return;
         openCashierModal();
       });
       document.getElementById('closeCashierModalBtn').addEventListener('click', () => document.getElementById('cashierModal').classList.add('hidden'));
