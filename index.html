@@ -705,6 +705,17 @@
       }
 
       function formatRupiah(num) { return 'Rp' + (Number(num) || 0).toLocaleString('id-ID'); }
+      function formatGambarDrive(url) {
+        if (!url) return '';
+        const text = String(url).trim();
+        const match =
+          text.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
+          text.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (text.includes('drive.google.com') && match && match[1]) {
+          return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800`;
+        }
+        return text;
+      }
       function showToast(msg) {
         const t = document.getElementById('toast');
         t.textContent = msg;
@@ -796,7 +807,7 @@
           return `<article class="bg-white rounded-2xl border border-[#cfe0f0] shadow-sm overflow-hidden flex flex-col">
             <div class="relative h-44 bg-stone-50 flex items-center justify-center border-b border-stone-100">
               <span class="absolute top-2.5 right-2.5 rounded-full ${totalStock <= 3 ? 'bg-amber-500' : 'bg-[#00529C]'} text-white px-2.5 py-0.5 text-[10px] font-bold">Stok: ${totalStock}</span>
-              ${m.foto_url ? `<img src="${m.foto_url}" alt="${m.name}" class="w-full h-full object-contain p-2" />` : `<i data-lucide="package" class="w-12 h-12 text-stone-300"></i>`}
+              ${m.foto_url ? `<img src="${formatGambarDrive(m.foto_url)}" alt="${m.name}" class="w-full h-full object-contain p-2" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-12 h-12 text-stone-300"></i>`}
             </div>
             <div class="p-3.5 flex-1 flex flex-col gap-2">
               <div>
