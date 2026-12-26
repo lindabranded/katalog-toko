@@ -2023,8 +2023,25 @@
               ? `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 text-[10px] font-bold">✅ TERKUNCI / LUNAS</span>`
               : `<span class="inline-flex items-center gap-1 rounded-full bg-stone-200 text-stone-600 px-2 py-0.5 text-[10px] font-bold">↩ ${st === 'CANCELLED' ? 'DIBATALKAN' : 'EXPIRED (Stok Kembali)'}</span>`;
 
+          const isLocked = st === 'LOCKED';
+          const preparedAll = Boolean(o.preparedAll);
+          const totalItemsLen = Array.isArray(o.items) ? o.items.length : 0;
+          const preparedCount = Array.isArray(o.items) ? o.items.filter(it => Boolean(it.prepared)).length : 0;
           const itemsHtml = Array.isArray(o.items) && o.items.length
-            ? o.items.map(it => `<div class="flex justify-between text-[11px] text-stone-700 py-0.5 border-b border-stone-100 last:border-b-0"><span>• <strong>${it.qty}x</strong> ${it.name} ${[it.ukuran, it.warna].filter(Boolean).join('/')} <span class="text-stone-400">[${it.sku}]</span></span><span class="font-semibold shrink-0 ml-2">${formatRupiah((it.price || 0) * (it.qty || 0))}</span></div>`).join('')
+            ? o.items.map((it, idx) => {
+                const checked = Boolean(it.prepared) || preparedAll;
+                const checkHtml = isLocked
+                  ? `<input type="checkbox" data-prep-item="${o.orderId}||${idx}" ${checked ? 'checked' : ''} class="mt-0.5 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0" />`
+                  : '';
+                const textStyle = isLocked && checked ? 'line-through text-stone-400' : 'text-stone-700';
+                return `<label class="flex items-start justify-between gap-2 text-[11px] py-1 border-b border-stone-100 last:border-b-0 ${isLocked ? 'cursor-pointer' : ''}">
+                  <span class="flex items-start gap-2 min-w-0">
+                    ${checkHtml}
+                    <span class="${textStyle}"><strong>${it.qty}x</strong> ${it.name} ${[it.ukuran, it.warna].filter(Boolean).join('/')} <span class="text-stone-400">[${it.sku}]</span></span>
+                  </span>
+                  <span class="font-semibold shrink-0 ml-2 ${isLocked && checked ? 'text-stone-400' : 'text-stone-700'}">${formatRupiah((it.price || 0) * (it.qty || 0))}</span>
+                </label>`;
+              }).join('')
             : `<p class="text-[11px] text-stone-400 italic">${o.totalQty || 0} item</p>`;
 
           const methodLabel = o.deliveryMethod === 'cod' ? 'Minta Diantar' : 'Ambil di Toko';
@@ -2033,7 +2050,17 @@
                 <button type="button" data-keep-approve="${o.orderId}" class="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2 px-3 transition">✓ Approve / Kunci Stok</button>
                 <button type="button" data-keep-cancel="${o.orderId}" class="inline-flex items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold py-2 px-3 transition">✕ Batal &amp; Kembalikan Stok</button>
               </div>`
-            : '';
+            : isLocked
+              ? `<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200">
+                  <label class="inline-flex items-center gap-2 text-[11px] font-bold cursor-pointer ${preparedAll ? 'text-emerald-700' : 'text-stone-700'}">
+                    <input type="checkbox" data-prep-order="${o.orderId}" ${preparedAll ? 'checked' : ''} class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+                    <span>${preparedAll ? '✅ Semua barang sudah disiapkan' : `Tandai sudah disiapkan${totalItemsLen ? ` (${preparedCount}/${totalItemsLen})` : ''}`}</span>
+                  </label>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${preparedAll ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                    ${preparedAll ? 'Siap Diambil / Dikirim' : 'Belum Disiapkan'}
+                  </span>
+                </div>`
+              : '';
 
           return `<div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm space-y-2">
             <div class="flex flex-wrap items-start justify-between gap-2">
@@ -2065,6 +2092,37 @@
             apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId: oid, status: 'LOCKED' }).catch(() => {});
           }
           showToast(`Pesanan ${oid} (${order.buyerName}) disetujui & stok dikunci permanen!`);
+        }));
+
+        listEl.querySelectorAll('[data-prep-item]').forEach(chk => chk.addEventListener('change', () => {
+          const [oid, idxStr] = chk.getAttribute('data-prep-item').split('||');
+          const idx = parseInt(idxStr, 10);
+          const order = state.orders.find(x => x.orderId === oid);
+          if (!order || !Array.isArray(order.items) || !order.items[idx]) return;
+          order.items[idx].prepared = chk.checked;
+          order.preparedAll = order.items.every(it => Boolean(it.prepared));
+          saveState();
+          renderKeepOrders();
+          if (getApiUrl() && adminPin) {
+            apiPost({ action: 'admin_update_order_prep', pin: adminPin, orderId: oid, preparedAll: order.preparedAll, items: order.items }).catch(() => {});
+          }
+        }));
+
+        listEl.querySelectorAll('[data-prep-order]').forEach(chk => chk.addEventListener('change', () => {
+          const oid = chk.getAttribute('data-prep-order');
+          const order = state.orders.find(x => x.orderId === oid);
+          if (!order) return;
+          const isDone = chk.checked;
+          order.preparedAll = isDone;
+          if (Array.isArray(order.items)) {
+            order.items.forEach(it => { it.prepared = isDone; });
+          }
+          saveState();
+          renderKeepOrders();
+          if (getApiUrl() && adminPin) {
+            apiPost({ action: 'admin_update_order_prep', pin: adminPin, orderId: oid, preparedAll: isDone, items: order.items || [] }).catch(() => {});
+          }
+          showToast(isDone ? `Pesanan ${oid} ditandai sudah disiapkan!` : `Checklist penyiapan ${oid} dibuka kembali.`);
         }));
 
         listEl.querySelectorAll('[data-keep-cancel]').forEach(btn => btn.addEventListener('click', async () => {
