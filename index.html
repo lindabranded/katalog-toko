@@ -2056,9 +2056,12 @@
                     <input type="checkbox" data-prep-order="${o.orderId}" ${preparedAll ? 'checked' : ''} class="rounded border-stone-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
                     <span>${preparedAll ? '✅ Semua barang sudah disiapkan' : `Tandai sudah disiapkan${totalItemsLen ? ` (${preparedCount}/${totalItemsLen})` : ''}`}</span>
                   </label>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${preparedAll ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
-                    ${preparedAll ? 'Siap Diambil / Dikirim' : 'Belum Disiapkan'}
-                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${preparedAll ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                      ${preparedAll ? 'Siap Diambil / Dikirim' : 'Belum Disiapkan'}
+                    </span>
+                    <button type="button" data-keep-cancel="${o.orderId}" class="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold py-1 px-2 transition">✕ Batal &amp; Kembalikan</button>
+                  </div>
                 </div>`
               : '';
 
@@ -2128,24 +2131,54 @@
         listEl.querySelectorAll('[data-keep-cancel]').forEach(btn => btn.addEventListener('click', async () => {
           const oid = btn.getAttribute('data-keep-cancel');
           const order = state.orders.find(x => x.orderId === oid);
-          if (!order || !confirm(`Batalkan pesanan ${oid} (${order.buyerName}) dan kembalikan stok ke katalog?`)) return;
+          if (!order || order.status === 'CANCELLED' || order.status === 'EXPIRED') return;
+          if (!confirm(`Batalkan pesanan ${oid} (${order.buyerName}) dan kembalikan stok ke katalog?`)) return;
           order.status = 'CANCELLED';
-          if (Array.isArray(order.items)) {
-            order.items.forEach(item => {
-              const v = state.variants.find(x => x.sku === item.sku);
-              if (v) v.stock = (Number(v.stock) || 0) + (Number(item.qty) || 0);
-            });
-          }
+          const itemsToRestore = Array.isArray(order.items) ? order.items : [];
+          // Kembalikan stok di katalog lokal terlebih dahulu
+          itemsToRestore.forEach(item => {
+            const v = state.variants.find(x => String(x.sku || '').toUpperCase() === String(item.sku || '').toUpperCase());
+            if (v) v.stock = (Number(v.stock) || 0) + (Number(item.qty) || 0);
+          });
           saveState();
           renderProducts();
           renderHeader();
           renderKeepOrders();
           renderAdminProducts();
           renderOrdersRecap();
+
+          // Sinkronisasi pengembalian stok ke Google Sheets
           if (getApiUrl() && adminPin) {
-            apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId: oid, status: 'CANCELLED' }).catch(() => {});
+            showToast(`Membatalkan ${oid} & mengembalikan stok ke Google Sheets...`);
+            try {
+              const tasks = [
+                apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId: oid, status: 'CANCELLED' })
+              ];
+              itemsToRestore.forEach(item => {
+                const qty = Number(item.qty) || 0;
+                if (item.sku && qty > 0) {
+                  tasks.push(apiPost({ action: 'admin_adjust_stock', pin: adminPin, sku: item.sku, delta: qty }));
+                }
+              });
+              const results = await Promise.allSettled(tasks);
+              // Pastikan angka stok di katalog lokal cocok persis dengan balasan server Sheets
+              results.slice(1).forEach((res, i) => {
+                if (res.status === 'fulfilled' && res.value && res.value.status === 'ok' && typeof res.value.stock !== 'undefined') {
+                  const sku = itemsToRestore[i].sku;
+                  const v = state.variants.find(x => String(x.sku || '').toUpperCase() === String(sku || '').toUpperCase());
+                  if (v) v.stock = Number(res.value.stock);
+                }
+              });
+              saveState();
+              renderProducts();
+              renderAdminProducts();
+              showToast(`Pesanan ${oid} dibatalkan & stok katalog + Google Sheets sudah kembali!`);
+            } catch (err) {
+              showToast(`Dibatalkan lokal. Gagal sync balik ke Sheets: ${err.message}`);
+            }
+          } else {
+            showToast(`Pesanan ${oid} dibatalkan & stok sudah kembali ke katalog.`);
           }
-          showToast(`Pesanan ${oid} dibatalkan & stok sudah kembali ke katalog.`);
         }));
       }
 
