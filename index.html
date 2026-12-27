@@ -430,7 +430,7 @@
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div class="flex gap-1">
-                  <input id="afSku" type="text" placeholder="SKU *" class="flex-1 min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs uppercase" />
+                  <input id="afSku" type="text" placeholder="SKU (kosong=auto)" class="flex-1 min-w-0 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs uppercase" />
                   <button id="afAutoSkuBtn" type="button" title="Buat kode SKU otomatis" class="rounded-lg bg-[#00529C] hover:bg-[#003f78] text-white text-[10px] font-bold px-2 shrink-0">Auto</button>
                 </div>
                 <input id="afIdModel" type="text" placeholder="ID Model (grup)" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs" />
@@ -442,7 +442,7 @@
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <input id="afUkuran" type="text" placeholder="Ukuran / Porsi" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs" />
-                <input id="afWarna" type="text" placeholder="Warna / Rasa" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs" />
+                <input id="afWarna" type="text" placeholder="Warna (cth: Merah Muda, Abu Tua)" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs" />
               </div>
               <div class="grid grid-cols-3 gap-2">
                 <input id="afPrice" type="number" min="0" placeholder="Harga (Rp)" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs" />
@@ -847,10 +847,24 @@
         }
         return clean.slice(0, maxLen || 3);
       }
+      function getColorCodeDetailedFe(warna) {
+        const w = String(warna || '').toLowerCase().trim();
+        if (!w) return '';
+        const singleMap = {
+          hitam: 'HT', putih: 'PT', merah: 'MR', biru: 'BR', hijau: 'HJ',
+          kuning: 'KN', abu: 'AB', coklat: 'CK', cokelat: 'CK', ungu: 'UG',
+          navy: 'NV', krem: 'KR', cream: 'KR', pink: 'PK', mocca: 'MC', maroon: 'MN'
+        };
+        const words = w.split(/[\s\-_/]+/).filter(Boolean);
+        if (words.length >= 2) {
+          return words.slice(0, 3).map(word => word.charAt(0).toUpperCase()).join('').replace(/[^A-Z0-9]/g, '');
+        }
+        return singleMap[words[0]] || words[0].toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 2);
+      }
       function generateAutoSku() {
         const cat = slugCode(document.getElementById('afCategory').value, 3) || 'PRD';
         const nm = slugCode(document.getElementById('afName').value, 3) || 'ITM';
-        const wr = slugCode(document.getElementById('afWarna').value, 3);
+        const wr = getColorCodeDetailedFe(document.getElementById('afWarna').value);
         const uk = String(document.getElementById('afUkuran').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
         const parts = [cat, nm];
         if (wr) parts.push(wr);
@@ -1473,7 +1487,7 @@
       document.getElementById('afSaveProductBtn').addEventListener('click', async () => {
         const sku = document.getElementById('afSku').value.trim().toUpperCase().replace(/\s+/g, '-');
         const name = document.getElementById('afName').value.trim();
-        if (!sku || !name) { showToast('SKU dan Nama wajib diisi'); return; }
+        if (!name) { showToast('Nama Produk wajib diisi'); return; }
         const prod = {
           sku, id_model: document.getElementById('afIdModel').value.trim() || sku.toLowerCase(),
           category: document.getElementById('afCategory').value.trim() || 'Umum', name,
