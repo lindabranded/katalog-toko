@@ -965,7 +965,11 @@
         grid.innerHTML = models.map(m => {
           if (!cardSelections[m.id_model]) cardSelections[m.id_model] = { ukuran: m.variants[0].ukuran || '', warna: m.variants[0].warna || '' };
           const sel = cardSelections[m.id_model];
-          const exact = m.variants.find(v => (v.ukuran || '') === sel.ukuran && (v.warna || '') === sel.warna) || m.variants[0];
+          const exact = m.variants.find(v => (v.ukuran || '') === sel.ukuran && (v.warna || '') === sel.warna)
+            || m.variants.find(v => (v.warna || '') === sel.warna)
+            || m.variants[0];
+          const colorPhotoVariant = m.variants.find(v => (v.warna || '') === sel.warna && v.foto_url) || null;
+          const displayPhotoUrl = (exact && exact.foto_url) || (colorPhotoVariant && colorPhotoVariant.foto_url) || m.foto_url || '';
           const sizes = [...new Set(m.variants.map(v => v.ukuran).filter(Boolean))];
           const colors = [...new Set(m.variants.map(v => v.warna).filter(Boolean))];
           const totalStock = m.variants.reduce((a, v) => a + Math.max(0, Number(v.stock) || 0), 0);
@@ -979,7 +983,7 @@
                 </label>
                 ${exact.foto_url ? `<button type="button" data-card-photo-del="${exact.sku}" title="Hapus foto ini" class="inline-flex items-center justify-center rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-[10px] font-bold px-2 py-1 shadow">🗑</button>` : ''}
               </div>` : ''}
-              ${exact.foto_url || m.foto_url ? `<img src="${formatGambarDrive(exact.foto_url || m.foto_url)}" alt="${m.name}" class="w-full h-full object-contain p-2" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-12 h-12 text-stone-300"></i>`}
+              ${displayPhotoUrl ? `<img src="${formatGambarDrive(displayPhotoUrl)}" alt="${m.name}" class="w-full h-full object-contain p-2" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-12 h-12 text-stone-300"></i>`}
             </div>
             <div class="p-3.5 flex-1 flex flex-col gap-2">
               <div>
@@ -988,7 +992,10 @@
                 ${s.fitur_bahan && m.bahan ? `<p class="text-[11px] text-stone-600 mt-0.5"><strong>${s.label_bahan}:</strong> ${m.bahan}</p>` : ''}
               </div>
               ${s.fitur_detail_ukuran && exact.detail_ukuran ? `<div class="bg-[#f0f6fc] border border-[#cfe0f0] rounded-lg px-2 py-1 text-[11px] text-[#00529C]">${exact.detail_ukuran}</div>` : ''}
-              ${s.fitur_warna && colors.length > 0 ? `<div><p class="text-[10px] font-semibold uppercase text-stone-400 mb-1">${s.label_warna}:</p><div class="flex flex-wrap gap-1">${colors.map(c => `<button type="button" data-pcolor="${m.id_model}||${c}" class="px-2 py-1 rounded-md border text-[10px] font-semibold ${sel.warna === c ? 'bg-[#eaf2fa] border-[#00529C] text-[#00529C]' : 'bg-white border-stone-200 text-stone-700'}">${c}</button>`).join('')}</div></div>` : ''}
+              ${s.fitur_warna && colors.length > 0 ? `<div><p class="text-[10px] font-semibold uppercase text-stone-400 mb-1">${s.label_warna}:</p><div class="flex flex-wrap gap-1">${colors.map(c => {
+                const hasColorStock = m.variants.some(v => (v.warna || '') === c && (Number(v.stock) || 0) > 0);
+                return `<button type="button" data-pcolor="${m.id_model}||${c}" class="px-2 py-1 rounded-md border text-[10px] font-semibold ${sel.warna === c ? 'bg-[#eaf2fa] border-[#00529C] text-[#00529C]' : 'bg-white border-stone-200 text-stone-700'} ${!hasColorStock ? 'opacity-50 line-through' : ''}">${c}</button>`;
+              }).join('')}</div></div>` : ''}
               ${s.fitur_ukuran && sizes.length > 0 ? `<div><p class="text-[10px] font-semibold uppercase text-stone-400 mb-1">${s.label_ukuran}:</p><div class="flex flex-wrap gap-1">${sizes.map(sz => `<button type="button" data-psize="${m.id_model}||${sz}" class="px-2 py-1 rounded-md border text-[10px] font-bold ${sel.ukuran === sz ? 'bg-[#00529C] border-[#00529C] text-white' : 'bg-white border-stone-200 text-stone-700'}">${sz}</button>`).join('')}</div></div>` : ''}
               <div class="mt-auto pt-2 border-t border-stone-100 space-y-2">
                 <div class="flex items-center justify-between"><span class="text-sm font-extrabold text-[#00529C]">${formatRupiah(exact.price)}</span><span class="text-[10px] text-stone-500 font-semibold">Sisa: ${exact.stock}</span></div>
@@ -1744,7 +1751,8 @@
 
         document.getElementById('cashierPickerCategory').textContent = model.category || 'Umum';
         document.getElementById('cashierPickerName').textContent = model.name;
-        const imgUrl = (exact && exact.foto_url) || model.foto_url || '';
+        const colorPhotoVar = model.variants.find(v => (v.warna || '') === activeCashierColor && v.foto_url) || null;
+        const imgUrl = (exact && exact.foto_url) || (colorPhotoVar && colorPhotoVar.foto_url) || model.foto_url || '';
         document.getElementById('cashierPickerImgWrap').innerHTML = imgUrl
           ? `<img src="${formatGambarDrive(imgUrl)}" alt="${model.name}" class="w-full h-full object-contain p-1" onerror="this.onerror=null;this.style.display='none';" />`
           : `<i data-lucide="package" class="w-8 h-8 text-stone-300"></i>`;
