@@ -552,13 +552,17 @@
       </div>
       <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         <div class="flex-1 flex flex-col min-h-0 bg-stone-50">
-          <!-- Kotak Input/Cari SKU & Barcode Scanner -->
-          <div class="p-3 pb-2 bg-white border-b border-stone-200 flex gap-2 shrink-0">
-            <div class="relative flex-1">
-              <i data-lucide="scan-barcode" class="w-4 h-4 text-[#00529C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input id="cashierSearchInput" type="text" placeholder="Scan barcode / ketik SKU lalu Enter, atau cari nama barang..." class="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C] focus:bg-white" />
+          <!-- Kotak Input/Cari Cepat (Live Search Dropdown + Filter Chip + Barcode) -->
+          <div class="p-3 pb-2 bg-white border-b border-stone-200 space-y-2 shrink-0">
+            <div class="flex gap-2">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-[#00529C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="cashierSearchInput" type="text" autocomplete="off" placeholder="Ketik bebas (cth: cel nev, chino hitam) atau scan barcode..." class="w-full rounded-xl border border-stone-300 bg-stone-50 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C] focus:bg-white" />
+                <div id="cashierSearchDropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-stone-200 rounded-xl shadow-xl z-40 overflow-hidden max-h-72 overflow-y-auto divide-y divide-stone-100"></div>
+              </div>
+              <button id="cashierSearchClearBtn" type="button" class="hidden px-2.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-100 shrink-0">Reset</button>
             </div>
-            <button id="cashierSearchClearBtn" type="button" class="hidden px-2.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-100">Reset</button>
+            <div id="cashierQuickChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
           </div>
           <div id="cashierProductGrid" class="flex-1 p-3 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5 content-start"></div>
           <div id="cashierVariantPicker" class="hidden flex-1 p-3.5 overflow-y-auto flex flex-col gap-3 bg-white">
@@ -743,6 +747,7 @@
       let activeAdminTab = 'pengaturan';
       let cashierCart = [];
       let activeCashierModelId = null;
+      let activeCashierChip = '';
       let activeCashierColor = '';
       let activeCashierSize = '';
       let selectedPresetId = state.settings.businessType || 'fashion';
@@ -862,13 +867,12 @@
         return singleMap[words[0]] || words[0].toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 2);
       }
       function generateAutoSku() {
-        const cat = slugCode(document.getElementById('afCategory').value, 3) || 'PRD';
-        const nm = slugCode(document.getElementById('afName').value, 3) || 'ITM';
-        const wr = getColorCodeDetailedFe(document.getElementById('afWarna').value);
-        const uk = String(document.getElementById('afUkuran').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
-        const parts = [cat, nm];
-        if (wr) parts.push(wr);
-        if (uk) parts.push(uk);
+        const nmRaw = document.getElementById('afName').value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'produk';
+        const wrRaw = String(document.getElementById('afWarna').value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const ukRaw = String(document.getElementById('afUkuran').value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 6);
+        const parts = [nmRaw];
+        if (wrRaw) parts.push(wrRaw);
+        if (ukRaw) parts.push(ukRaw);
         let base = parts.join('-');
         let sku = base;
         let n = 1;
@@ -1779,7 +1783,12 @@
         cWrap.classList.toggle('hidden', colors.length === 0);
         cEl.innerHTML = colors.map(c => {
           const hasStock = model.variants.some(v => (v.warna || '') === c && (Number(v.stock) || 0) > 0);
-          return `<button type="button" data-cpcolor="${c}" class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${activeCashierColor === c ? 'bg-[#eaf2fa] border-[#00529C] text-[#00529C]' : 'bg-white border-stone-200 text-stone-700'} ${!hasStock ? 'opacity-45 line-through' : ''}">${c}</button>`;
+          const cpVar = model.variants.find(v => (v.warna || '') === c && v.foto_url) || null;
+          const thumbUrl = cpVar ? formatGambarDrive(cpVar.foto_url) : '';
+          const thumbHtml = thumbUrl
+            ? `<img src="${thumbUrl}" alt="${c}" class="w-8 h-8 rounded-md object-cover border border-stone-200 shrink-0" onerror="this.style.display='none';" />`
+            : `<span class="w-8 h-8 rounded-md bg-stone-100 border border-stone-200 flex items-center justify-center text-[10px] font-bold text-stone-400 shrink-0">${c.slice(0,2).toUpperCase()}</span>`;
+          return `<button type="button" data-cpcolor="${c}" class="inline-flex items-center gap-2 pr-3 pl-1.5 py-1 rounded-xl border-2 text-xs font-bold transition ${activeCashierColor === c ? 'bg-[#eaf2fa] border-[#00529C] text-[#00529C] shadow-sm' : 'bg-white border-stone-200 text-stone-700 hover:border-stone-300'} ${!hasStock ? 'opacity-45 line-through' : ''}">${thumbHtml}<span>${c}</span></button>`;
         }).join('');
         cEl.querySelectorAll('[data-cpcolor]').forEach(btn => btn.addEventListener('click', () => {
           activeCashierColor = btn.getAttribute('data-cpcolor');
@@ -1999,11 +2008,89 @@
         activeCashierModelId = null;
         renderCashier();
       });
+      function renderCashierQuickChips() {
+        const wrap = document.getElementById('cashierQuickChips');
+        if (!wrap) return;
+        const cats = [...new Set(state.variants.map(v => String(v.category || '').trim()).filter(Boolean))];
+        const chips = ['Semua', ...cats.slice(0, 8)];
+        wrap.innerHTML = chips.map(ch => {
+          const val = ch === 'Semua' ? '' : ch;
+          const active = activeCashierChip === val;
+          return `<button type="button" data-cchip="${val}" class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[10px] font-bold border transition ${active ? 'bg-[#00529C] text-white border-[#00529C]' : 'bg-stone-100 text-stone-600 border-stone-200 hover:bg-stone-200'}">${ch}</button>`;
+        }).join('');
+        wrap.querySelectorAll('[data-cchip]').forEach(btn => btn.addEventListener('click', () => {
+          activeCashierChip = btn.getAttribute('data-cchip') || '';
+          activeCashierModelId = null;
+          renderCashierQuickChips();
+          renderCashier();
+          renderCashierDropdown();
+        }));
+      }
+
+      function filterCashierModels(queryStr) {
+        const q = String(queryStr || '').trim().toLowerCase();
+        const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+        let list = groupModels();
+        if (activeCashierChip) {
+          list = list.filter(m => String(m.category || '').toLowerCase() === activeCashierChip.toLowerCase());
+        }
+        if (tokens.length > 0) {
+          list = list.filter(m => {
+            const hay = [m.name, m.category, m.id_model, ...m.variants.map(v => `${v.sku} ${v.warna} ${v.ukuran}`)].join(' ').toLowerCase();
+            return tokens.every(tok => hay.includes(tok));
+          });
+        }
+        // Prioritaskan model yang masih punya stok > 0
+        list.sort((a, b) => {
+          const sa = a.variants.reduce((acc, v) => acc + Math.max(0, Number(v.stock) || 0), 0);
+          const sb = b.variants.reduce((acc, v) => acc + Math.max(0, Number(v.stock) || 0), 0);
+          return (sb > 0 ? 1 : 0) - (sa > 0 ? 1 : 0);
+        });
+        return list;
+      }
+
+      function renderCashierDropdown() {
+        const dd = document.getElementById('cashierSearchDropdown');
+        if (!dd) return;
+        const q = cashierSearchQuery.trim();
+        if (!q || activeCashierModelId) {
+          dd.classList.add('hidden');
+          dd.innerHTML = '';
+          return;
+        }
+        const matches = filterCashierModels(q).slice(0, 6);
+        if (!matches.length) {
+          dd.innerHTML = '<div class="px-3 py-2.5 text-[11px] text-stone-400 text-center">Tidak ada model yang cocok</div>';
+          dd.classList.remove('hidden');
+          return;
+        }
+        dd.innerHTML = matches.map(m => {
+          const tot = m.variants.reduce((acc, v) => acc + Math.max(0, Number(v.stock) || 0), 0);
+          const thumb = m.foto_url ? `<img src="${formatGambarDrive(m.foto_url)}" class="w-9 h-9 rounded-lg object-cover border border-stone-200 shrink-0" onerror="this.style.display='none';" />` : `<div class="w-9 h-9 rounded-lg bg-stone-100 border border-stone-200 shrink-0 flex items-center justify-center text-[10px] font-bold text-stone-400">IMG</div>`;
+          const colorsCount = new Set(m.variants.map(v => v.warna).filter(Boolean)).size;
+          return `<button type="button" data-cdd-model="${m.id_model}" class="w-full px-3 py-2 flex items-center gap-2.5 hover:bg-[#f0f6fc] text-left transition">
+            ${thumb}
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold text-stone-900 truncate">${m.name}</p>
+              <p class="text-[10px] text-stone-500 truncate">${m.category || 'Umum'} &bull; ${colorsCount || 1} warna &bull; Stok <strong class="${tot <= 3 ? 'text-rose-600' : 'text-[#00529C]'}">${tot}</strong></p>
+            </div>
+            <span class="text-[10px] font-bold text-[#00529C] shrink-0">Pilih &rarr;</span>
+          </button>`;
+        }).join('');
+        dd.classList.remove('hidden');
+        dd.querySelectorAll('[data-cdd-model]').forEach(btn => btn.addEventListener('click', () => {
+          const mid = btn.getAttribute('data-cdd-model');
+          dd.classList.add('hidden');
+          openCashierModelPicker(mid);
+        }));
+      }
+
       document.getElementById('cashierSearchInput').addEventListener('input', e => {
         activeCashierModelId = null;
         cashierSearchQuery = e.target.value;
-        document.getElementById('cashierSearchClearBtn').classList.toggle('hidden', !cashierSearchQuery);
+        document.getElementById('cashierSearchClearBtn').classList.toggle('hidden', !cashierSearchQuery && !activeCashierChip);
         renderCashier();
+        renderCashierDropdown();
       });
       document.getElementById('cashierSearchInput').addEventListener('keydown', e => {
         if (e.key !== 'Enter') return;
@@ -2030,13 +2117,18 @@
       });
       document.getElementById('cashierSearchClearBtn').addEventListener('click', () => {
         cashierSearchQuery = '';
+        activeCashierChip = '';
         document.getElementById('cashierSearchInput').value = '';
         document.getElementById('cashierSearchClearBtn').classList.add('hidden');
+        const dd = document.getElementById('cashierSearchDropdown'); if (dd) dd.classList.add('hidden');
+        renderCashierQuickChips();
         renderCashier();
       });
       function openCashierModal() {
         activeCashierModelId = null;
+        activeCashierChip = '';
         cashierSearchQuery = '';
+        renderCashierQuickChips();
         document.getElementById('cashierSearchInput').value = '';
         document.getElementById('cashierSearchClearBtn').classList.add('hidden');
         renderCashier();
