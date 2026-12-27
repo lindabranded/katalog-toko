@@ -2173,9 +2173,12 @@
           const order = state.orders.find(x => x.orderId === oid);
           if (!order || order.status === 'CANCELLED' || order.status === 'EXPIRED') return;
           if (!confirm(`Batalkan pesanan ${oid} (${order.buyerName}) dan kembalikan stok ke katalog?`)) return;
-          order.status = 'CANCELLED';
+
+          btn.disabled = true;
           const itemsToRestore = Array.isArray(order.items) ? order.items : [];
-          // Kembalikan stok di katalog lokal terlebih dahulu
+          order.status = 'CANCELLED';
+
+          // Kembalikan stok sementara di lokal agar responsif
           itemsToRestore.forEach(item => {
             const v = state.variants.find(x => String(x.sku || '').toUpperCase() === String(item.sku || '').toUpperCase());
             if (v) v.stock = (Number(v.stock) || 0) + (Number(item.qty) || 0);
@@ -2187,32 +2190,30 @@
           renderAdminProducts();
           renderOrdersRecap();
 
-          // Sinkronisasi pengembalian stok ke Google Sheets
+          // Sinkronisasi BERURUTAN ke Google Sheets (tanpa rebutan LockService)
           if (getApiUrl() && adminPin) {
-            showToast(`Membatalkan ${oid} & mengembalikan stok ke Google Sheets...`);
+            showToast(`Membatalkan ${oid} & menyinkronkan stok ke Google Sheets...`);
             try {
-              const tasks = [
-                apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId: oid, status: 'CANCELLED' })
-              ];
-              itemsToRestore.forEach(item => {
+              await apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId: oid, status: 'CANCELLED' });
+
+              for (const item of itemsToRestore) {
                 const qty = Number(item.qty) || 0;
                 if (item.sku && qty > 0) {
-                  tasks.push(apiPost({ action: 'admin_adjust_stock', pin: adminPin, sku: item.sku, delta: qty }));
+                  const res = await apiPost({ action: 'admin_adjust_stock', pin: adminPin, sku: item.sku, delta: qty });
+                  if (res && res.status === 'ok' && typeof res.stock !== 'undefined') {
+                    const v = state.variants.find(x => String(x.sku || '').toUpperCase() === String(item.sku || '').toUpperCase());
+                    if (v) v.stock = Number(res.stock);
+                  }
                 }
-              });
-              const results = await Promise.allSettled(tasks);
-              // Pastikan angka stok di katalog lokal cocok persis dengan balasan server Sheets
-              results.slice(1).forEach((res, i) => {
-                if (res.status === 'fulfilled' && res.value && res.value.status === 'ok' && typeof res.value.stock !== 'undefined') {
-                  const sku = itemsToRestore[i].sku;
-                  const v = state.variants.find(x => String(x.sku || '').toUpperCase() === String(sku || '').toUpperCase());
-                  if (v) v.stock = Number(res.value.stock);
-                }
-              });
+              }
+
               saveState();
+              // Tarik data terbaru dari Sheets otomatis tanpa perlu refresh laptop
+              await syncFromSheets(true);
               renderProducts();
               renderAdminProducts();
-              showToast(`Pesanan ${oid} dibatalkan & stok katalog + Google Sheets sudah kembali!`);
+              renderKeepOrders();
+              showToast(`Pesanan ${oid} dibatalkan & stok katalog + Google Sheets langsung kembali!`);
             } catch (err) {
               showToast(`Dibatalkan lokal. Gagal sync balik ke Sheets: ${err.message}`);
             }
