@@ -40,7 +40,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="refreshSyncBtn" type="button" title="Sinkronkan ulang dari Google Sheets" class="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#eaf2fa] hover:bg-[#dceaf7] border border-[#c5daf0] px-2.5 py-1 text-[10px] font-bold text-[#00529C] transition">
+          <button id="refreshSyncBtn" type="button" title="Sinkronkan ulang dari Google Sheets" class="inline-flex items-center gap-1 rounded-full bg-[#eaf2fa] hover:bg-[#dceaf7] border border-[#c5daf0] px-2.5 py-1 text-[10px] font-bold text-[#00529C] transition">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
             <span>Sync</span>
           </button>
@@ -1284,8 +1284,51 @@
         const lowOnly = document.getElementById('filterLowStockCheck').checked;
         const list = state.variants.filter(v => (!lowOnly || (Number(v.stock) || 0) <= 3) && `${v.sku} ${v.name} ${v.ukuran} ${v.warna}`.toLowerCase().includes(q));
         const el = document.getElementById('manageSkuList');
-        el.innerHTML = list.length ? list.map(v => `<div class="flex items-center justify-between gap-2 bg-stone-50 border border-stone-200 rounded-xl p-2 text-[11px]"><div class="min-w-0"><p class="font-bold text-stone-900 truncate">${v.name}</p><p class="text-[10px] text-stone-500">${v.sku} &bull; ${formatRupiah(v.price)} &bull; <span class="${v.stock <= 3 ? 'text-rose-600 font-bold' : ''}">Stok: ${v.stock}</span></p></div><div class="flex items-center gap-1 shrink-0"><button type="button" data-qadj="${v.sku}||-1" class="w-6 h-6 rounded bg-stone-200 text-stone-800 font-bold text-[11px]">-</button><button type="button" data-qadj="${v.sku}||1" class="w-6 h-6 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">+</button><button type="button" data-aed="${v.sku}" class="px-2 py-1 rounded bg-[#00529C] text-white font-bold text-[10px]">Edit</button><button type="button" data-adel="${v.sku}" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">Hapus</button></div></div>`).join('') : '<p class="text-center text-xs text-stone-400 py-4">Tidak ada produk yang cocok.</p>';
+        el.innerHTML = list.length ? list.map(v => `<div class="flex items-center justify-between gap-2 bg-stone-50 border border-stone-200 rounded-xl p-2 text-[11px]"><div class="min-w-0"><p class="font-bold text-stone-900 truncate">${v.name}</p><p class="text-[10px] text-stone-500">${v.sku} &bull; ${formatRupiah(v.price)} &bull; <span class="${v.stock <= 3 ? 'text-rose-600 font-bold' : ''}">Stok: ${v.stock}</span></p></div><div class="flex items-center gap-1 shrink-0"><button type="button" data-qadj="${v.sku}||-1" class="w-6 h-6 rounded bg-stone-200 text-stone-800 font-bold text-[11px]">-</button><button type="button" data-qadj="${v.sku}||1" class="w-6 h-6 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">+</button><label title="Unggah foto produk ke Google Drive" class="px-2 py-1 rounded bg-amber-400 hover:bg-amber-300 text-stone-900 font-bold text-[10px] cursor-pointer">📷<input type="file" accept="image/*" class="hidden" data-adm-photo="${v.sku}" /></label><button type="button" data-aed="${v.sku}" class="px-2 py-1 rounded bg-[#00529C] text-white font-bold text-[10px]">Edit</button><button type="button" data-adel="${v.sku}" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">Hapus</button></div></div>`).join('') : '<p class="text-center text-xs text-stone-400 py-4">Tidak ada produk yang cocok.</p>';
         el.querySelectorAll('[data-aed]').forEach(b => b.addEventListener('click', () => openAdminForm(b.getAttribute('data-aed'))));
+        el.querySelectorAll('[data-adm-photo]').forEach(inp => inp.addEventListener('change', (e) => {
+          const sku = inp.getAttribute('data-adm-photo');
+          const file = e.target.files && e.target.files[0];
+          if (!file || !sku) return;
+          if (!getApiUrl()) { showToast('Isi URL Apps Script dulu untuk upload foto ke Drive'); return; }
+          showToast(`Mengunggah foto sebagai ${sku}...`);
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const base64 = String(reader.result || '').split(',')[1] || '';
+            try {
+              const resp = await apiPost({
+                action: 'admin_upload_photo',
+                pin: adminPin,
+                sku,
+                applyToSameColor: true,
+                base64,
+                mimeType: file.type || 'image/jpeg',
+                fileName: file.name || `${sku}.jpg`
+              });
+              if (resp && resp.status === 'ok' && resp.url) {
+                const targetVar = state.variants.find(x => String(x.sku || '').toUpperCase() === sku.toUpperCase());
+                if (targetVar) {
+                  const mId = targetVar.id_model;
+                  const wrn = String(targetVar.warna || '').toLowerCase();
+                  state.variants.forEach(x => {
+                    if (x.sku === targetVar.sku || (mId && x.id_model === mId && String(x.warna || '').toLowerCase() === wrn)) {
+                      x.foto_url = resp.url;
+                    }
+                  });
+                }
+                saveState();
+                renderProducts();
+                renderAdminProducts();
+                showToast(resp.message || `Foto ${sku} berhasil diunggah!`);
+              } else {
+                showToast(resp?.message || 'Gagal unggah foto');
+              }
+            } catch (err) {
+              showToast('Error upload: ' + err.message);
+            }
+          };
+          reader.readAsDataURL(file);
+        }));
         el.querySelectorAll('[data-qadj]').forEach(b => b.addEventListener('click', async () => {
           const [sku, dStr] = b.getAttribute('data-qadj').split('||');
           const delta = Number(dStr) || 0;
@@ -1406,6 +1449,7 @@
         if (!adminPin) {
           e.preventDefault();
           e.stopPropagation();
+          promptAdminLoginFor('manage');
           return;
         }
         renderManageModal();
@@ -1993,6 +2037,7 @@
         if (!adminPin) {
           e.preventDefault();
           e.stopPropagation();
+          promptAdminLoginFor('cashier');
           return;
         }
         openCashierModal();
