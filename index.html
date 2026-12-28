@@ -40,7 +40,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="refreshSyncBtn" type="button" title="Sinkronkan ulang dari Google Sheets" class="inline-flex items-center gap-1 rounded-full bg-[#eaf2fa] hover:bg-[#dceaf7] border border-[#c5daf0] px-2.5 py-1 text-[10px] font-bold text-[#00529C] transition">
+          <button id="refreshSyncBtn" type="button" title="Sinkronkan ulang database" class="inline-flex items-center gap-1 rounded-full bg-[#eaf2fa] hover:bg-[#dceaf7] border border-[#c5daf0] px-2.5 py-1 text-[10px] font-bold text-[#00529C] transition">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
             <span>Sync</span>
           </button>
@@ -88,7 +88,6 @@
   </header>
 
   <main class="max-w-5xl mx-auto px-4 pt-4">
-    <!-- Pencarian & Filter Kategori / Model -->
     <div class="bg-white rounded-2xl border border-[#cfe0f0] p-3 sm:p-4 shadow-sm mb-4 space-y-2.5">
       <div class="flex gap-2">
         <div class="relative flex-1">
@@ -226,7 +225,7 @@
         <div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3">
           <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-900 cursor-pointer">
             <input id="wizLoadSampleCheck" type="checkbox" class="rounded border-amber-400 text-amber-600" />
-            Ganti produk dengan data contoh preset ini (jangan centang jika pakai Google Sheets)
+            Ganti produk dengan data contoh preset ini (jangan centang jika pakai database)
           </label>
         </div>
         <div class="space-y-1">
@@ -334,7 +333,7 @@
         <div class="mx-auto w-14 h-14 rounded-2xl bg-[#eaf2fa] flex items-center justify-center text-[#00529C]"><i data-lucide="lock" class="w-7 h-7"></i></div>
         <div>
           <h3 class="text-sm font-extrabold text-stone-900">Masukkan PIN Admin</h3>
-          <p class="text-xs text-stone-500 mt-1">Saat terhubung Sheets, PIN diverifikasi penuh ke server (<code>ADMIN_PIN</code> di Apps Script).</p>
+          <p class="text-xs text-stone-500 mt-1">PIN diverifikasi ke database aktif (Google Sheets / Supabase).</p>
         </div>
         <div class="max-w-[220px] mx-auto space-y-2.5">
           <input id="adminPinInput" type="text" inputmode="numeric" autocomplete="off" placeholder="PIN" class="pin-mask w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
@@ -500,9 +499,8 @@
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
               <h4 class="text-xs font-extrabold text-slate-800 uppercase">Koneksi Google Sheets (Web App /exec)</h4>
               <input id="settingApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
-              <p class="text-[10px] text-slate-500">Isi dengan URL deployment Apps Script Anda untuk mengaktifkan sinkronisasi 2-arah otomatis.</p>
+              <p class="text-[10px] text-slate-500">Isi dengan URL deployment Apps Script Anda jika menggunakan mode Google Sheets.</p>
             </div>
-            <!-- MUNCUL HANYA JIKA SUPER ADMIN MENGIZINKAN -->
             <div id="userDbSwitchWrap" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
               <h4 class="text-xs font-extrabold text-emerald-900 uppercase">Sumber Database Aktif</h4>
               <select id="settingDbModeUser" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800">
@@ -538,7 +536,6 @@
       </div>
       <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         <div class="flex-1 flex flex-col min-h-0 bg-stone-50">
-          <!-- Kotak Input/Cari SKU & Barcode Scanner -->
           <div class="p-3 pb-2 bg-white border-b border-stone-200 flex gap-2 shrink-0">
             <div class="relative flex-1">
               <i data-lucide="scan-barcode" class="w-4 h-4 text-[#00529C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -628,7 +625,7 @@
     </div>
   </div>
 
-  <!-- MODAL VERIFIKASI PIN SUPER ADMIN (Ketuk logo / nama toko 4x cepat) -->
+  <!-- MODAL VERIFIKASI PIN SUPER ADMIN (Ketuk nama toko 4x cepat) -->
   <div id="superPinModal" class="hidden fixed inset-0 z-[80] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between">
@@ -690,7 +687,7 @@
         storageKey: 'lindabranded_catalog_v2',
         adminSessionKey: 'lindabranded_admin_session',
         defaultAdminPin: '123456',
-        superAdminPin: '1234', // <-- PIN rahasia Super Admin Anda
+        superAdminPin: '1234',
         defaultBusinessType: 'fashion',
         storeName: 'LINDABranded',
         waNumber: '6281234567890',
@@ -699,7 +696,8 @@
         storeHours: 'Buka setiap hari 08.00 – 21.00 WIB',
         returnPolicy: 'Hubungi admin via WhatsApp untuk informasi ketersediaan & pengiriman.',
         logoUrl: '',
-        apiUrl: ''
+        apiUrl: '',
+        supabaseBucket: 'product-photos'
       };
 
       const PRESETS = {
@@ -767,10 +765,10 @@
         label_bahan: defaultPreset.labels.bahan,
         logoUrl: APP_CONFIG.logoUrl || '',
         apiUrl: APP_CONFIG.apiUrl,
-        dbMode: 'SHEETS',            // 'SHEETS' atau 'SUPABASE'
+        dbMode: 'SHEETS',
         supabaseUrl: '',
         supabaseAnonKey: '',
-        showDbOptionToUsers: false   // false = sembunyikan dari pembeli aplikasi
+        showDbOptionToUsers: false
       };
 
       let state = loadState();
@@ -789,12 +787,219 @@
       let selectedPresetId = state.settings.businessType || 'fashion';
       const cardSelections = {};
       let toastTimer = null;
+      let lastSyncAt = 0;
+
+      // === HELPER KONEKSI DUAL-MODE (SHEETS / SUPABASE) ===
+      function isSupabaseMode() {
+        return state.settings.dbMode === 'SUPABASE' && Boolean(state.settings.supabaseUrl) && Boolean(state.settings.supabaseAnonKey);
+      }
 
       function getApiUrl() {
+        if (isSupabaseMode()) return state.settings.supabaseUrl;
         return String((state && state.settings && state.settings.apiUrl) || APP_CONFIG.apiUrl || '').trim();
       }
 
+      async function supabaseFetch(path, options = {}) {
+        const base = String(state.settings.supabaseUrl || '').replace(/\/+$/, '');
+        const key = String(state.settings.supabaseAnonKey || '').trim();
+        const headers = Object.assign({
+          'apikey': key,
+          'Authorization': 'Bearer ' + key,
+          'Content-Type': 'application/json'
+        }, options.headers || {});
+        const res = await fetch(`${base}/rest/v1/${path}`, Object.assign({}, options, { headers }));
+        if (!res.ok) {
+          const errText = await res.text().catch(() => res.statusText);
+          throw new Error(`Supabase (${res.status}): ${errText}`);
+        }
+        const text = await res.text();
+        return text ? JSON.parse(text) : null;
+      }
+
+      async function handleSupabaseAction(payload) {
+        const act = payload.action;
+        if (act === 'admin_verify') {
+          const rows = await supabaseFetch('settings?id=eq.main&select=admin_pin');
+          const dbPin = (rows && rows[0] && rows[0].admin_pin) ? String(rows[0].admin_pin) : APP_CONFIG.defaultAdminPin;
+          return String(payload.pin) === dbPin
+            ? { status: 'ok' }
+            : { status: 'error', message: 'PIN Admin salah (Supabase)' };
+        }
+        if (act === 'admin_change_pin') {
+          const check = await handleSupabaseAction({ action: 'admin_verify', pin: payload.pin });
+          if (check.status !== 'ok') return check;
+          await supabaseFetch('settings?id=eq.main', {
+            method: 'PATCH',
+            body: JSON.stringify({ admin_pin: String(payload.newPin), updated_at: new Date().toISOString() })
+          });
+          return { status: 'ok' };
+        }
+        if (act === 'admin_save_settings') {
+          const s = payload.settings || {};
+          await supabaseFetch('settings?id=eq.main', {
+            method: 'PATCH',
+            body: JSON.stringify({
+              store_name: s.storeName,
+              wa_number: s.waNumber,
+              promo_text: s.promoText,
+              logo_url: s.logoUrl,
+              updated_at: new Date().toISOString()
+            })
+          });
+          return { status: 'ok', message: 'Pengaturan tersimpan di Supabase!' };
+        }
+        if (act === 'admin_save_product') {
+          const p = payload.product;
+          await supabaseFetch('variants?on_conflict=sku', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({
+              sku: p.sku,
+              id_model: p.id_model,
+              category: p.category,
+              name: p.name,
+              ukuran: p.ukuran || '',
+              warna: p.warna || '',
+              price: Number(p.price) || 0,
+              stock: Number(p.stock) || 0,
+              bahan: p.bahan || '',
+              detail_ukuran: p.detail_ukuran || '',
+              berat_gram: Number(p.berat_gram) || 0,
+              foto_url: p.foto_url || '',
+              updated_at: new Date().toISOString()
+            })
+          });
+          return { status: 'ok', message: 'Produk tersimpan di Supabase!' };
+        }
+        if (act === 'admin_adjust_stock') {
+          const rows = await supabaseFetch(`variants?sku=eq.${encodeURIComponent(payload.sku)}&select=stock`);
+          if (!rows || !rows.length) return { status: 'error', message: 'SKU tidak ditemukan' };
+          const nextStock = Math.max(0, (Number(rows[0].stock) || 0) + (Number(payload.delta) || 0));
+          await supabaseFetch(`variants?sku=eq.${encodeURIComponent(payload.sku)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ stock: nextStock, updated_at: new Date().toISOString() })
+          });
+          return { status: 'ok', stock: nextStock, message: `Stok ${payload.sku}: ${nextStock}` };
+        }
+        if (act === 'admin_delete_product') {
+          await supabaseFetch(`variants?sku=eq.${encodeURIComponent(payload.sku)}`, { method: 'DELETE' });
+          return { status: 'ok' };
+        }
+        if (act === 'order') {
+          const items = payload.items || [];
+          for (const item of items) {
+            const rows = await supabaseFetch(`variants?sku=eq.${encodeURIComponent(item.sku)}&select=stock`);
+            if (!rows || !rows.length) continue;
+            const cur = Number(rows[0].stock) || 0;
+            if (cur < item.qty) return { status: 'out_of_stock', message: `Stok ${item.sku} sisa ${cur}` };
+          }
+          for (const item of items) {
+            const rows = await supabaseFetch(`variants?sku=eq.${encodeURIComponent(item.sku)}&select=stock`);
+            const nextStock = Math.max(0, (Number(rows[0].stock) || 0) - item.qty);
+            await supabaseFetch(`variants?sku=eq.${encodeURIComponent(item.sku)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ stock: nextStock, updated_at: new Date().toISOString() })
+            });
+          }
+          const nowMs = Date.now();
+          const status = String(payload.orderId || '').startsWith('KSR-') ? 'LOCKED' : 'KEEP';
+          const expiresAt = status === 'KEEP' ? new Date(nowMs + 24 * 60 * 60 * 1000).toISOString() : null;
+          await supabaseFetch('orders', {
+            method: 'POST',
+            body: JSON.stringify({
+              order_id: payload.orderId,
+              date: new Date(nowMs).toISOString().slice(0, 10),
+              expires_at: expiresAt,
+              status,
+              buyer_name: payload.buyerName || '',
+              delivery_method: payload.deliveryMethod || 'pickup',
+              buyer_address: payload.buyerAddress || '',
+              buyer_note: payload.buyerNote || '',
+              items,
+              total_qty: items.reduce((s, c) => s + (Number(c.qty) || 0), 0),
+              grand_total: items.reduce((s, c) => s + (Number(c.price) || 0) * (Number(c.qty) || 0), 0)
+            })
+          });
+          return { status: 'ok' };
+        }
+        if (act === 'admin_update_order_status') {
+          await supabaseFetch(`orders?order_id=eq.${encodeURIComponent(payload.orderId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: payload.status })
+          });
+          return { status: 'ok' };
+        }
+        if (act === 'admin_release_expired') {
+          const nowIso = new Date().toISOString();
+          await supabaseFetch(`orders?status=eq.KEEP&expires_at=lte.${encodeURIComponent(nowIso)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: 'EXPIRED' })
+          });
+          return { status: 'ok' };
+        }
+        return { status: 'ok' };
+      }
+
+      // === ADAPTER UPLOAD FOTO DUAL-MODE (DRIVE / SUPABASE STORAGE) ===
+      function base64ToBlob(base64, mimeType) {
+        const byteChars = atob(base64);
+        const byteNums = new Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
+        return new Blob([new Uint8Array(byteNums)], { type: mimeType || 'image/jpeg' });
+      }
+
+      async function uploadToSupabaseStorage(fileName, base64, mimeType) {
+        const base = String(state.settings.supabaseUrl || '').replace(/\/+$/, '');
+        const key = String(state.settings.supabaseAnonKey || '').trim();
+        const bucket = APP_CONFIG.supabaseBucket || 'product-photos';
+        const safeName = `${Date.now()}_${String(fileName || 'foto.jpg').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        const blob = base64ToBlob(base64, mimeType);
+        const res = await fetch(`${base}/storage/v1/object/${bucket}/${safeName}`, {
+          method: 'POST',
+          headers: {
+            'apikey': key,
+            'Authorization': 'Bearer ' + key,
+            'Content-Type': mimeType || 'image/jpeg',
+            'x-upsert': 'true'
+          },
+          body: blob
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => res.statusText);
+          throw new Error(`Storage (${res.status}): ${errText}`);
+        }
+        return `${base}/storage/v1/object/public/${bucket}/${safeName}`;
+      }
+
+      async function uploadPhotoUnified({ sku = '', comp, applyToSameColor = true }) {
+        if (isSupabaseMode()) {
+          const url = await uploadToSupabaseStorage(comp.fileName || `${sku || 'img'}.jpg`, comp.base64, comp.mimeType);
+          if (sku) {
+            await supabaseFetch(`variants?sku=eq.${encodeURIComponent(sku)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ foto_url: url, updated_at: new Date().toISOString() })
+            });
+          }
+          return { status: 'ok', url, message: 'Foto berhasil diunggah ke Supabase Storage!' };
+        }
+        if (getApiUrl()) {
+          return await apiPost({
+            action: 'admin_upload_photo',
+            pin: adminPin,
+            sku,
+            applyToSameColor,
+            base64: comp.base64,
+            mimeType: comp.mimeType,
+            fileName: comp.fileName || (sku ? `${sku}.jpg` : `foto_${Date.now()}.jpg`)
+          });
+        }
+        return { status: 'ok', url: comp.dataUrl, message: 'Foto dimuat secara lokal.' };
+      }
+
       async function apiPost(payload, overrideUrl) {
+        if (isSupabaseMode() && !overrideUrl) {
+          return await handleSupabaseAction(payload);
+        }
         const url = String(overrideUrl || getApiUrl() || '').trim();
         if (!url) return null;
         const res = await fetch(url, {
@@ -805,48 +1010,56 @@
         return await res.json();
       }
 
-      let lastSyncAt = 0;
-
-      function compressImageFile(file, maxWidth = 800, quality = 0.8) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
-          reader.onload = () => {
-            const img = new Image();
-            img.onerror = () => resolve({
-              base64: String(reader.result || '').split(',')[1] || '',
-              dataUrl: String(reader.result || ''),
-              mimeType: file.type || 'image/jpeg',
-              fileName: file.name || `foto_${Date.now()}.jpg`
-            });
-            img.onload = () => {
-              const canvas = document.createElement('canvas');
-              let w = img.naturalWidth || img.width;
-              let h = img.naturalHeight || img.height;
-              if (w > maxWidth) {
-                h = Math.round((h * maxWidth) / w);
-                w = maxWidth;
-              }
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              const outMime = (file.type === 'image/png' || file.type === 'image/webp') ? 'image/jpeg' : (file.type || 'image/jpeg');
-              const dataUrl = canvas.toDataURL(outMime, quality);
-              const base64 = dataUrl.split(',')[1] || '';
-              const baseName = String(file.name || `foto_${Date.now()}`).replace(/\.[^/.]+$/, '');
-              resolve({ base64, dataUrl, mimeType: outMime, fileName: baseName + '.jpg' });
-            };
-            img.src = String(reader.result || '');
-          };
-          reader.readAsDataURL(file);
-        });
+      async function syncFromSupabase(silent = false) {
+        try {
+          if (!silent) showToast('Menyinkronkan dari Supabase...');
+          const [settingsRows, variantsRows] = await Promise.all([
+            supabaseFetch('settings?id=eq.main&select=*'),
+            supabaseFetch('variants?select=*&order=name.asc')
+          ]);
+          lastSyncAt = Date.now();
+          if (settingsRows && settingsRows[0]) {
+            const sr = settingsRows[0];
+            if (sr.store_name) state.settings.storeName = sr.store_name;
+            if (sr.wa_number) state.settings.waNumber = sr.wa_number;
+            if (sr.promo_text !== undefined) state.settings.promoText = sr.promo_text;
+            if (sr.logo_url !== undefined) state.settings.logoUrl = sr.logo_url;
+          }
+          if (Array.isArray(variantsRows)) {
+            state.variants = variantsRows.map(v => ({
+              sku: v.sku,
+              id_model: v.id_model || v.sku,
+              category: v.category || 'Umum',
+              name: v.name || '',
+              ukuran: v.ukuran || '',
+              warna: v.warna || '',
+              price: Number(v.price) || 0,
+              stock: Number(v.stock) || 0,
+              bahan: v.bahan || '',
+              detail_ukuran: v.detail_ukuran || '',
+              berat_gram: Number(v.berat_gram) || 0,
+              foto_url: v.foto_url || ''
+            }));
+          }
+          saveState();
+          renderHeader();
+          renderCategories();
+          renderProducts();
+          if (!document.getElementById('manageModal').classList.contains('hidden')) renderManageModal();
+          if (!document.getElementById('cashierModal').classList.contains('hidden')) renderCashier();
+          if (!silent) showToast(`Tersinkron Supabase! (${state.variants.length} SKU dimuat)`);
+        } catch (err) {
+          if (!silent) showToast('Gagal sync Supabase: ' + err.message);
+        }
       }
 
       async function syncFromSheets(silent = false) {
+        if (isSupabaseMode()) {
+          return await syncFromSupabase(silent);
+        }
         const url = getApiUrl();
         if (!url) {
-          if (!silent) showToast('URL Apps Script belum diisi (Mode Lokal)');
+          if (!silent) showToast('URL database belum diisi (Mode Lokal)');
           return;
         }
         try {
@@ -880,6 +1093,37 @@
         } catch (err) {
           if (!silent) showToast('Gagal sync Sheets: ' + err.message);
         }
+      }
+
+      function compressImageFile(file, maxWidth = 800, quality = 0.8) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => resolve({
+              base64: String(reader.result || '').split(',')[1] || '',
+              dataUrl: String(reader.result || ''),
+              mimeType: file.type || 'image/jpeg',
+              fileName: file.name || `foto_${Date.now()}.jpg`
+            });
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              const outMime = (file.type === 'image/png' || file.type === 'image/webp') ? 'image/jpeg' : (file.type || 'image/jpeg');
+              const dataUrl = canvas.toDataURL(outMime, quality);
+              const base64 = dataUrl.split(',')[1] || '';
+              const baseName = String(file.name || `foto_${Date.now()}`).replace(/\.[^/.]+$/, '');
+              resolve({ base64, dataUrl, mimeType: outMime, fileName: baseName + '.jpg' });
+            };
+            img.src = String(reader.result || '');
+          };
+          reader.readAsDataURL(file);
+        });
       }
 
       function loadState() {
@@ -922,11 +1166,7 @@
       function getColorCodeDetailedFe(warna) {
         const w = String(warna || '').toLowerCase().trim();
         if (!w) return '';
-        const singleMap = {
-          hitam: 'HT', putih: 'PT', merah: 'MR', biru: 'BR', hijau: 'HJ',
-          kuning: 'KN', abu: 'AB', coklat: 'CK', cokelat: 'CK', ungu: 'UG',
-          navy: 'NV', krem: 'KR', cream: 'KR', pink: 'PK', mocca: 'MC', maroon: 'MN'
-        };
+        const singleMap = { hitam:'HT',putih:'PT',merah:'MR',biru:'BR',hijau:'HJ',kuning:'KN',abu:'AB',coklat:'CK',cokelat:'CK',ungu:'UG',navy:'NV',krem:'KR',cream:'KR',pink:'PK',mocca:'MC',maroon:'MN' };
         const words = w.split(/[\s\-_/]+/).filter(Boolean);
         if (words.length >= 2) return words.slice(0, 3).map(word => word.charAt(0).toUpperCase()).join('').replace(/[^A-Z0-9]/g, '');
         return singleMap[words[0]] || words[0].toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 2);
@@ -1003,18 +1243,14 @@
           logoImgEl.src = formattedLogo;
           logoImgEl.classList.remove('hidden');
           logoFallbackEl.classList.add('hidden');
-          logoImgEl.onerror = () => {
-            logoImgEl.classList.add('hidden');
-            logoFallbackEl.classList.remove('hidden');
-          };
+          logoImgEl.onerror = () => { logoImgEl.classList.add('hidden'); logoFallbackEl.classList.remove('hidden'); };
         } else {
           logoImgEl.src = '';
           logoImgEl.classList.add('hidden');
           logoFallbackEl.classList.remove('hidden');
         }
         document.getElementById('businessTypeBadgeLabel').textContent = (PRESETS[s.businessType] || PRESETS.kustom).label;
-        const dbMode = state.settings.dbMode || 'SHEETS';
-        document.getElementById('syncStatusBadge').innerHTML = dbMode === 'SUPABASE'
+        document.getElementById('syncStatusBadge').innerHTML = isSupabaseMode()
           ? '<i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-600"></i> Terhubung Supabase'
           : (getApiUrl()
               ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Terhubung Sheets'
@@ -1040,16 +1276,10 @@
           renderCategories();
           renderProducts();
         }));
-
         const modEl = document.getElementById('modelTabs');
         if (modEl) {
           if (activeCategory !== 'Semua') {
-            const modelsInCat = [...new Set(
-              state.variants
-                .filter(v => String(v.category || 'Umum').trim() === activeCategory)
-                .map(v => String(v.name || v.id_model || '').trim())
-                .filter(Boolean)
-            )].sort((a, b) => a.localeCompare(b, 'id'));
+            const modelsInCat = [...new Set(state.variants.filter(v => String(v.category || 'Umum').trim() === activeCategory).map(v => String(v.name || v.id_model || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
             if (modelsInCat.length > 0) {
               if (activeModel !== 'Semua' && !modelsInCat.includes(activeModel)) activeModel = 'Semua';
               const allMods = ['Semua', ...modelsInCat];
@@ -1057,17 +1287,10 @@
               modEl.classList.remove('hidden');
               modEl.querySelectorAll('[data-mod]').forEach(btn => btn.addEventListener('click', () => {
                 activeModel = btn.getAttribute('data-mod');
-                renderCategories();
-                renderProducts();
+                renderCategories(); renderProducts();
               }));
-            } else {
-              modEl.classList.add('hidden');
-              modEl.innerHTML = '';
-            }
-          } else {
-            modEl.classList.add('hidden');
-            modEl.innerHTML = '';
-          }
+            } else { modEl.classList.add('hidden'); modEl.innerHTML = ''; }
+          } else { modEl.classList.add('hidden'); modEl.innerHTML = ''; }
         }
       }
 
@@ -1090,9 +1313,7 @@
         grid.innerHTML = models.map(m => {
           if (!cardSelections[m.id_model]) cardSelections[m.id_model] = { ukuran: m.variants[0].ukuran || '', warna: m.variants[0].warna || '' };
           const sel = cardSelections[m.id_model];
-          const exact = m.variants.find(v => (v.ukuran || '') === sel.ukuran && (v.warna || '') === sel.warna)
-            || m.variants.find(v => (v.warna || '') === sel.warna)
-            || m.variants[0];
+          const exact = m.variants.find(v => (v.ukuran || '') === sel.ukuran && (v.warna || '') === sel.warna) || m.variants.find(v => (v.warna || '') === sel.warna) || m.variants[0];
           const colorPhotoVariant = m.variants.find(v => (v.warna || '') === sel.warna && v.foto_url) || null;
           const displayPhotoUrl = (exact && exact.foto_url) || (colorPhotoVariant && colorPhotoVariant.foto_url) || m.foto_url || '';
           const sizes = [...new Set(m.variants.map(v => v.ukuran).filter(Boolean))];
@@ -1101,13 +1322,6 @@
           return `<article class="bg-white rounded-2xl border border-[#cfe0f0] shadow-sm overflow-hidden flex flex-col">
             <div class="relative h-44 bg-stone-50 flex items-center justify-center border-b border-stone-100">
               <span class="absolute top-2.5 right-2.5 rounded-full ${totalStock <= 3 ? 'bg-amber-500' : 'bg-[#00529C]'} text-white px-2.5 py-0.5 text-[10px] font-bold">Stok: ${totalStock}</span>
-              ${adminPin ? `<div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-1 z-10">
-                <label class="inline-flex items-center gap-1 rounded-lg bg-stone-900/80 hover:bg-stone-900 text-white text-[10px] font-bold px-2 py-1 cursor-pointer shadow">
-                  <i data-lucide="camera" class="w-3 h-3"></i> Ganti Foto
-                  <input type="file" accept="image/*" class="hidden" data-card-photo-upload="${exact.sku}" />
-                </label>
-                ${exact.foto_url ? `<button type="button" data-card-photo-del="${exact.sku}" title="Hapus foto ini" class="inline-flex items-center justify-center rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-[10px] font-bold px-2 py-1 shadow">🗑</button>` : ''}
-              </div>` : ''}
               ${displayPhotoUrl ? `<img src="${formatGambarDrive(displayPhotoUrl)}" alt="${m.name}" loading="lazy" class="w-full h-full object-contain p-2" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-12 h-12 text-stone-300"></i>`}
             </div>
             <div class="p-3.5 flex-1 flex flex-col gap-2">
@@ -1131,74 +1345,6 @@
         }).join('');
         grid.querySelectorAll('[data-pcolor]').forEach(b => b.addEventListener('click', () => { const [id, c] = b.getAttribute('data-pcolor').split('||'); cardSelections[id].warna = c; renderProducts(); }));
         grid.querySelectorAll('[data-psize]').forEach(b => b.addEventListener('click', () => { const [id, sz] = b.getAttribute('data-psize').split('||'); cardSelections[id].ukuran = sz; renderProducts(); }));
-        grid.querySelectorAll('[data-card-photo-upload]').forEach(inp => inp.addEventListener('change', (e) => {
-          const sku = inp.getAttribute('data-card-photo-upload');
-          const file = e.target.files && e.target.files[0];
-          if (!file || !sku) return;
-          if (!getApiUrl()) { showToast('Isi URL Apps Script dulu untuk upload foto ke Drive'); return; }
-          showToast(`Mengompres & mengunggah foto ${sku}...`);
-          compressImageFile(file, 800, 0.8).then(async (comp) => {
-            try {
-              const resp = await apiPost({
-                action: 'admin_upload_photo',
-                pin: adminPin,
-                sku,
-                applyToSameColor: true,
-                base64: comp.base64,
-                mimeType: comp.mimeType,
-                fileName: comp.fileName || `${sku}.jpg`
-              });
-              if (resp && resp.status === 'ok' && resp.url) {
-                const targetVar = state.variants.find(x => String(x.sku || '').toUpperCase() === sku.toUpperCase());
-                if (targetVar) {
-                  const mId = targetVar.id_model;
-                  const wrn = String(targetVar.warna || '').toLowerCase();
-                  state.variants.forEach(x => {
-                    if (x.sku === targetVar.sku || (mId && x.id_model === mId && String(x.warna || '').toLowerCase() === wrn)) {
-                      x.foto_url = resp.url;
-                    }
-                  });
-                }
-                saveState();
-                renderProducts();
-                showToast(resp.message || `Foto ${sku} berhasil diunggah!`);
-              } else {
-                showToast(resp?.message || 'Gagal unggah foto');
-              }
-            } catch (err) {
-              showToast('Error upload: ' + err.message);
-            }
-          }).catch(err => showToast('Gagal kompres foto: ' + err.message));
-        }));
-        grid.querySelectorAll('[data-card-photo-del]').forEach(btn => btn.addEventListener('click', async () => {
-          const sku = btn.getAttribute('data-card-photo-del');
-          if (!confirm(`Hapus foto untuk SKU ${sku} (dan varian warna sama) dari Katalog, Google Sheets, & Drive?`)) return;
-          if (getApiUrl() && adminPin) {
-            showToast(`Menghapus foto ${sku}...`);
-            try {
-              const resp = await apiPost({ action: 'admin_delete_photo', pin: adminPin, sku, applyToSameColor: true });
-              if (resp && resp.status === 'ok') {
-                const targetVar = state.variants.find(x => String(x.sku || '').toUpperCase() === sku.toUpperCase());
-                if (targetVar) {
-                  const mId = targetVar.id_model;
-                  const wrn = String(targetVar.warna || '').toLowerCase();
-                  state.variants.forEach(x => {
-                    if (x.sku === targetVar.sku || (mId && x.id_model === mId && String(x.warna || '').toLowerCase() === wrn)) {
-                      x.foto_url = '';
-                    }
-                  });
-                }
-                saveState();
-                renderProducts();
-                showToast(resp.message || 'Foto dihapus!');
-              } else {
-                showToast(resp?.message || 'Gagal hapus foto');
-              }
-            } catch (err) {
-              showToast('Error hapus foto: ' + err.message);
-            }
-          }
-        }));
         grid.querySelectorAll('[data-add-sku]').forEach(b => b.addEventListener('click', () => {
           const v = state.variants.find(x => x.sku === b.getAttribute('data-add-sku'));
           if (!v || v.stock <= 0) return;
@@ -1259,7 +1405,8 @@
           bahan: document.getElementById('wizColBahan').checked, detail_ukuran: document.getElementById('wizColDetail').checked,
           berat: document.getElementById('wizColBerat').checked, grosir: document.getElementById('wizColGrosir').checked
         });
-        downloadCsv(`template-sheets-${selectedPresetId}.csv`, headers.join(',') + '\r\n');
+        downloadCsv(`template-sheets-${selectedPresetId}.csv`, headers.join(',') + '
+');
         showToast('Template CSV berhasil diunduh!');
       });
       document.getElementById('wizApplyBtn').addEventListener('click', async () => {
@@ -1282,7 +1429,7 @@
         else showToast('Pengaturan toko diterapkan!');
       });
 
-      // === KERANJANG & WA (BEBAS PIN 100%, Sinkron ke Sheet Pesanan) ===
+      // === KERANJANG & WA ===
       function buildWaMessage() {
         const name = document.getElementById('buyerName').value.trim() || '-';
         const addr = document.getElementById('buyerAddress').value.trim() || '-';
@@ -1293,7 +1440,8 @@
         lines.push('', `*Total: ${formatRupiah(subtotal)}*`, `Metode: ${deliveryMethod === 'cod' ? 'Minta Diantar' : 'Ambil di Toko'}`, `Nama: ${name}`);
         if (deliveryMethod === 'cod') lines.push(`Alamat: ${addr}`);
         if (note) lines.push(`Catatan: ${note}`);
-        return lines.join('\n');
+        return lines.join('
+');
       }
       function renderCartModal() {
         const empty = state.cart.length === 0;
@@ -1335,22 +1483,17 @@
         const itemsCopy = state.cart.slice();
         const msg = buildWaMessage();
         if (getApiUrl()) {
-          showToast('Menyimpan pesanan ke Google Sheets...');
+          showToast('Menyimpan pesanan ke database...');
           try {
             const resp = await apiPost({ action: 'order', orderId, buyerName, deliveryMethod, buyerAddress, buyerNote, items: itemsCopy });
             if (resp && resp.status === 'out_of_stock') { showToast(resp.message || 'Stok tidak mencukupi!'); return; }
-          } catch (err) {
-            showToast('Peringatan: gagal simpan ke Sheets, tetap lanjut ke WA');
-          }
+          } catch (err) { showToast('Peringatan: gagal simpan ke server, tetap lanjut ke WA'); }
         }
-        itemsCopy.forEach(item => {
-          const v = state.variants.find(x => x.sku === item.sku);
-          if (v) v.stock = Math.max(0, (Number(v.stock) || 0) - item.qty);
-        });
+        itemsCopy.forEach(item => { const v = state.variants.find(x => x.sku === item.sku); if (v) v.stock = Math.max(0, (Number(v.stock) || 0) - item.qty); });
         const nowMs = Date.now();
-        const expiresAt = new Date(nowMs + 24 * 60 * 60 * 1000).toISOString();
         state.orders.unshift({
-          orderId, date: new Date(nowMs).toISOString().slice(0, 10), createdAt: new Date(nowMs).toISOString(), expiresAt,
+          orderId, date: new Date(nowMs).toISOString().slice(0, 10), createdAt: new Date(nowMs).toISOString(),
+          expiresAt: new Date(nowMs + 24 * 60 * 60 * 1000).toISOString(),
           status: 'KEEP', buyerName, deliveryMethod, buyerAddress, buyerNote,
           items: itemsCopy.map(c => ({ sku: c.sku, name: c.name, ukuran: c.ukuran || '', warna: c.warna || '', price: c.price, qty: c.qty })),
           totalQty: itemsCopy.reduce((s, c) => s + c.qty, 0),
@@ -1362,17 +1505,15 @@
         if (getApiUrl()) syncFromSheets(true);
       });
 
-      // === PENCARIAN KATALOG PELANGGAN (BEBAS PIN 100%) ===
+      // === PENCARIAN ===
       document.getElementById('searchInput').addEventListener('input', e => {
         searchQuery = e.target.value;
         document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
         renderProducts();
       });
       document.getElementById('clearSearchBtn').addEventListener('click', () => {
-        searchQuery = '';
-        document.getElementById('searchInput').value = '';
-        document.getElementById('clearSearchBtn').classList.add('hidden');
-        renderProducts();
+        searchQuery = ''; document.getElementById('searchInput').value = '';
+        document.getElementById('clearSearchBtn').classList.add('hidden'); renderProducts();
       });
       document.getElementById('resetFilterBtn').addEventListener('click', () => {
         searchQuery = ''; activeCategory = 'Semua'; activeModel = 'Semua';
@@ -1380,7 +1521,7 @@
         renderCategories(); renderProducts();
       });
 
-      // === ADMIN (Full 2-Arah) ===
+      // === ADMIN ===
       function setAdminTab(tab) {
         activeAdminTab = tab;
         ['keep','produk','rekap','pengaturan'].forEach(t => document.getElementById('adminTab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', tab !== t));
@@ -1394,30 +1535,8 @@
         const lowOnly = document.getElementById('filterLowStockCheck').checked;
         const list = state.variants.filter(v => (!lowOnly || (Number(v.stock) || 0) <= 3) && `${v.sku} ${v.name} ${v.ukuran} ${v.warna}`.toLowerCase().includes(q));
         const el = document.getElementById('manageSkuList');
-        el.innerHTML = list.length ? list.map(v => `<div class="flex items-center justify-between gap-2 bg-stone-50 border border-stone-200 rounded-xl p-2 text-[11px]"><div class="min-w-0"><p class="font-bold text-stone-900 truncate">${v.name}</p><p class="text-[10px] text-stone-500">${v.sku} &bull; ${formatRupiah(v.price)} &bull; <span class="${v.stock <= 3 ? 'text-rose-600 font-bold' : ''}">Stok: ${v.stock}</span></p></div><div class="flex items-center gap-1 shrink-0"><button type="button" data-qadj="${v.sku}||-1" class="w-6 h-6 rounded bg-stone-200 text-stone-800 font-bold text-[11px]">-</button><button type="button" data-qadj="${v.sku}||1" class="w-6 h-6 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">+</button><label title="Unggah foto produk ke Google Drive" class="px-2 py-1 rounded bg-amber-400 hover:bg-amber-300 text-stone-900 font-bold text-[10px] cursor-pointer">📷<input type="file" accept="image/*" class="hidden" data-adm-photo="${v.sku}" /></label><button type="button" data-aed="${v.sku}" class="px-2 py-1 rounded bg-[#00529C] text-white font-bold text-[10px]">Edit</button><button type="button" data-adel="${v.sku}" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">Hapus</button></div></div>`).join('') : '<p class="text-center text-xs text-stone-400 py-4">Tidak ada produk yang cocok.</p>';
+        el.innerHTML = list.length ? list.map(v => `<div class="flex items-center justify-between gap-2 bg-stone-50 border border-stone-200 rounded-xl p-2 text-[11px]"><div class="min-w-0"><p class="font-bold text-stone-900 truncate">${v.name}</p><p class="text-[10px] text-stone-500">${v.sku} &bull; ${formatRupiah(v.price)} &bull; <span class="${v.stock <= 3 ? 'text-rose-600 font-bold' : ''}">Stok: ${v.stock}</span></p></div><div class="flex items-center gap-1 shrink-0"><button type="button" data-qadj="${v.sku}||-1" class="w-6 h-6 rounded bg-stone-200 text-stone-800 font-bold text-[11px]">-</button><button type="button" data-qadj="${v.sku}||1" class="w-6 h-6 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">+</button><button type="button" data-aed="${v.sku}" class="px-2 py-1 rounded bg-[#00529C] text-white font-bold text-[10px]">Edit</button><button type="button" data-adel="${v.sku}" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">Hapus</button></div></div>`).join('') : '<p class="text-center text-xs text-stone-400 py-4">Tidak ada produk yang cocok.</p>';
         el.querySelectorAll('[data-aed]').forEach(b => b.addEventListener('click', () => openAdminForm(b.getAttribute('data-aed'))));
-        el.querySelectorAll('[data-adm-photo]').forEach(inp => inp.addEventListener('change', (e) => {
-          const sku = inp.getAttribute('data-adm-photo');
-          const file = e.target.files && e.target.files[0];
-          if (!file || !sku) return;
-          if (!getApiUrl()) { showToast('Isi URL Apps Script dulu untuk upload foto ke Drive'); return; }
-          showToast(`Mengompres & mengunggah foto ${sku}...`);
-          compressImageFile(file, 800, 0.8).then(async (comp) => {
-            try {
-              const resp = await apiPost({ action: 'admin_upload_photo', pin: adminPin, sku, applyToSameColor: true, base64: comp.base64, mimeType: comp.mimeType, fileName: comp.fileName || `${sku}.jpg` });
-              if (resp && resp.status === 'ok' && resp.url) {
-                const targetVar = state.variants.find(x => String(x.sku || '').toUpperCase() === sku.toUpperCase());
-                if (targetVar) {
-                  const mId = targetVar.id_model;
-                  const wrn = String(targetVar.warna || '').toLowerCase();
-                  state.variants.forEach(x => { if (x.sku === targetVar.sku || (mId && x.id_model === mId && String(x.warna || '').toLowerCase() === wrn)) x.foto_url = resp.url; });
-                }
-                saveState(); renderProducts(); renderAdminProducts();
-                showToast(resp.message || `Foto ${sku} berhasil diunggah!`);
-              } else showToast(resp?.message || 'Gagal unggah foto');
-            } catch (err) { showToast('Error upload: ' + err.message); }
-          }).catch(err => showToast('Gagal kompres foto: ' + err.message));
-        }));
         el.querySelectorAll('[data-qadj]').forEach(b => b.addEventListener('click', async () => {
           const [sku, dStr] = b.getAttribute('data-qadj').split('||');
           const delta = Number(dStr) || 0;
@@ -1438,7 +1557,7 @@
           if (!confirm(`Hapus SKU ${sku}?`)) return;
           if (getApiUrl()) {
             const resp = await apiPost({ action: 'admin_delete_product', pin: adminPin, sku });
-            if (!resp || resp.status !== 'ok') { showToast(resp?.message || 'Gagal hapus di Sheets'); return; }
+            if (!resp || resp.status !== 'ok') { showToast(resp?.message || 'Gagal hapus'); return; }
           }
           state.variants = state.variants.filter(x => x.sku !== sku);
           saveState(); renderCategories(); renderProducts(); renderAdminProducts(); showToast(`SKU ${sku} dihapus`);
@@ -1484,20 +1603,19 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const stEl = document.getElementById('afUploadStatus');
-        if (!getApiUrl()) { showToast('Isi URL Apps Script dulu untuk upload ke Drive'); return; }
-        stEl.textContent = 'Mengompres & mengunggah foto ke Google Drive...';
+        stEl.textContent = 'Mengompres & mengunggah foto...';
         stEl.classList.remove('hidden');
         compressImageFile(file, 800, 0.8).then(async (comp) => {
           try {
             const formSku = document.getElementById('afSku').value.trim().toUpperCase().replace(/\s+/g, '-');
-            const resp = await apiPost({ action: 'admin_upload_photo', pin: adminPin, sku: formSku, applyToSameColor: true, base64: comp.base64, mimeType: comp.mimeType, fileName: comp.fileName || (formSku ? `${formSku}.jpg` : `foto_${Date.now()}.jpg`) });
+            const resp = await uploadPhotoUnified({ sku: formSku, comp, applyToSameColor: true });
             if (resp && resp.status === 'ok' && resp.url) {
               document.getElementById('afFotoUrl').value = resp.url;
-              stEl.textContent = 'Foto berhasil dikompres & diunggah ke Drive!';
-              showToast('Foto berhasil diunggah!');
+              stEl.textContent = resp.message || 'Foto berhasil diunggah!';
+              showToast(resp.message || 'Foto berhasil diunggah!');
             } else stEl.textContent = resp?.message || 'Gagal unggah foto';
           } catch (err) { stEl.textContent = 'Error upload: ' + err.message; }
-        }).catch(err => { stEl.textContent = 'Gagal kompres foto: ' + err.message; });
+        });
       });
 
       function renderManageModal() {
@@ -1522,8 +1640,7 @@
 
       document.getElementById('openManageBtn').addEventListener('click', (e) => {
         if (!adminPin) { e.preventDefault(); e.stopPropagation(); return; }
-        renderManageModal();
-        document.getElementById('manageModal').classList.remove('hidden');
+        renderManageModal(); document.getElementById('manageModal').classList.remove('hidden');
       });
       document.getElementById('closeManageModalBtn').addEventListener('click', () => document.getElementById('manageModal').classList.add('hidden'));
       document.querySelectorAll('.admin-tab-btn').forEach(b => b.addEventListener('click', () => setAdminTab(b.getAttribute('data-admin-tab'))));
@@ -1534,7 +1651,7 @@
       document.getElementById('adminQuickAddBtn').addEventListener('click', () => { activeAdminTab = 'produk'; renderManageModal(); document.getElementById('manageModal').classList.remove('hidden'); openAdminForm(''); });
 
       document.getElementById('afSaveProductBtn').addEventListener('click', async () => {
-        const sku = document.getElementById('afSku').value.trim().toUpperCase().replace(/\s+/g, '-');
+        const sku = document.getElementById('afSku').value.trim().toUpperCase().replace(/\s+/g, '-') || generateAutoSku();
         const name = document.getElementById('afName').value.trim();
         if (!name) { showToast('Nama Produk wajib diisi'); return; }
         const prod = {
@@ -1547,9 +1664,9 @@
           sync_stok_fisik: true
         };
         if (getApiUrl()) {
-          showToast('Menyimpan ke Google Sheets...');
+          showToast('Menyimpan ke database...');
           const resp = await apiPost({ action: 'admin_save_product', pin: adminPin, product: prod });
-          if (!resp || resp.status !== 'ok') { showToast(resp?.message || 'Gagal simpan ke Sheets'); return; }
+          if (!resp || resp.status !== 'ok') { showToast(resp?.message || 'Gagal simpan'); return; }
         }
         const idx = state.variants.findIndex(x => x.sku === sku);
         if (idx >= 0) state.variants[idx] = prod; else state.variants.push(prod);
@@ -1565,15 +1682,9 @@
         previewFallback.textContent = nameVal.charAt(0).toUpperCase() || 'T';
         const formatted = formatGambarDrive(document.getElementById('settingLogoUrl').value.trim());
         if (formatted) {
-          previewImg.src = formatted;
-          previewImg.classList.remove('hidden');
-          previewFallback.classList.add('hidden');
+          previewImg.src = formatted; previewImg.classList.remove('hidden'); previewFallback.classList.add('hidden');
           previewImg.onerror = () => { previewImg.classList.add('hidden'); previewFallback.classList.remove('hidden'); };
-        } else {
-          previewImg.src = '';
-          previewImg.classList.add('hidden');
-          previewFallback.classList.remove('hidden');
-        }
+        } else { previewImg.src = ''; previewImg.classList.add('hidden'); previewFallback.classList.remove('hidden'); }
       }
       document.getElementById('settingStoreName').addEventListener('input', updateSettingLogoPreview);
       document.getElementById('settingLogoUrl').addEventListener('input', updateSettingLogoPreview);
@@ -1586,30 +1697,18 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const stEl = document.getElementById('settingLogoStatus');
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const dataUrl = String(reader.result || '');
-          const base64 = dataUrl.split(',')[1] || '';
-          if (getApiUrl() && adminPin) {
-            stEl.textContent = 'Mengunggah logo ke Google Drive...';
-            stEl.classList.remove('hidden');
-            try {
-              const resp = await apiPost({ action: 'admin_upload_photo', pin: adminPin, base64, mimeType: file.type || 'image/png', fileName: file.name || `logo_${Date.now()}.png` });
-              if (resp && resp.status === 'ok' && resp.url) {
-                document.getElementById('settingLogoUrl').value = resp.url;
-                stEl.textContent = 'Logo berhasil diunggah ke Google Drive!';
-                updateSettingLogoPreview();
-                showToast('Logo toko berhasil diunggah!');
-                return;
-              }
-            } catch (err) {}
-          }
-          document.getElementById('settingLogoUrl').value = dataUrl;
-          stEl.textContent = 'Logo dimuat dari perangkat (klik Simpan Pengaturan).';
-          stEl.classList.remove('hidden');
-          updateSettingLogoPreview();
-        };
-        reader.readAsDataURL(file);
+        stEl.textContent = 'Mengompres & mengunggah logo...';
+        stEl.classList.remove('hidden');
+        compressImageFile(file, 400, 0.8).then(async (comp) => {
+          try {
+            const resp = await uploadPhotoUnified({ sku: '', comp, applyToSameColor: false });
+            if (resp && resp.status === 'ok' && resp.url) {
+              document.getElementById('settingLogoUrl').value = resp.url;
+              stEl.textContent = resp.message || 'Logo berhasil diunggah!';
+              updateSettingLogoPreview();
+            } else stEl.textContent = resp?.message || 'Gagal unggah logo';
+          } catch (err) { stEl.textContent = 'Error upload logo: ' + err.message; }
+        });
       });
 
       document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
@@ -1633,35 +1732,29 @@
           }
           state.settings.dbMode = chosenDb;
         }
-        const hasApi = Boolean(nextApiUrl || getApiUrl());
-        if (hasApi && prevPin) {
-          const targetUrl = nextApiUrl || getApiUrl();
+        if (getApiUrl() && prevPin) {
           try {
             if (newPin) {
-              showToast('Memverifikasi & mengganti PIN di Google Sheets...');
-              const pinResp = await apiPost({ action: 'admin_change_pin', pin: prevPin, newPin }, targetUrl);
-              if (!pinResp || pinResp.status !== 'ok') { showToast('Gagal ganti PIN: ' + (pinResp?.message || 'PIN lama tidak cocok di server')); return; }
-              adminPin = newPin;
-              sessionStorage.setItem(APP_CONFIG.adminSessionKey, newPin);
+              showToast('Mengganti PIN di server...');
+              const pinResp = await apiPost({ action: 'admin_change_pin', pin: prevPin, newPin });
+              if (!pinResp || pinResp.status !== 'ok') { showToast('Gagal ganti PIN: ' + (pinResp?.message || 'PIN lama tidak cocok')); return; }
+              adminPin = newPin; sessionStorage.setItem(APP_CONFIG.adminSessionKey, newPin);
               state.settings.adminPinLocal = newPin;
               document.getElementById('settingNewPin').value = '';
               document.getElementById('settingNewPinConfirm').value = '';
             }
-            const setResp = await apiPost({ action: 'admin_save_settings', pin: adminPin, settings: { storeName: nextStoreName, waNumber: nextWaNumber, promoText: nextPromoText, logoUrl: nextLogoUrl } }, targetUrl);
-            if (!setResp || setResp.status !== 'ok') { showToast('Gagal simpan ke Sheets: ' + (setResp?.message || 'Akses ditolak')); return; }
+            const setResp = await apiPost({ action: 'admin_save_settings', pin: adminPin, settings: { storeName: nextStoreName, waNumber: nextWaNumber, promoText: nextPromoText, logoUrl: nextLogoUrl } });
+            if (!setResp || setResp.status !== 'ok') { showToast('Gagal simpan: ' + (setResp?.message || 'Akses ditolak')); return; }
             state.settings.storeName = nextStoreName; state.settings.waNumber = nextWaNumber; state.settings.promoText = nextPromoText; state.settings.logoUrl = nextLogoUrl; state.settings.apiUrl = nextApiUrl;
             saveState(); renderHeader();
-            showToast(newPin ? 'Pengaturan & PIN Admin baru tersinkron ke Google Sheets!' : (setResp?.message || 'Pengaturan tersimpan ke Sheets!'));
-          } catch (e) {
-            showToast('Gagal terhubung ke Google Sheets. Perubahan PIN dibatalkan.');
-          }
+            showToast(newPin ? 'Pengaturan & PIN Admin baru tersimpan!' : (setResp?.message || 'Pengaturan tersimpan!'));
+          } catch (e) { showToast('Gagal terhubung ke server: ' + e.message); }
         } else {
           state.settings.storeName = nextStoreName; state.settings.waNumber = nextWaNumber; state.settings.promoText = nextPromoText; state.settings.logoUrl = nextLogoUrl; state.settings.apiUrl = nextApiUrl;
           if (newPin) {
             state.settings.adminPinLocal = newPin; adminPin = newPin;
             sessionStorage.setItem(APP_CONFIG.adminSessionKey, newPin);
-            document.getElementById('settingNewPin').value = '';
-            document.getElementById('settingNewPinConfirm').value = '';
+            document.getElementById('settingNewPin').value = ''; document.getElementById('settingNewPinConfirm').value = '';
           }
           saveState(); renderHeader();
           showToast(newPin ? 'Pengaturan & PIN Admin baru tersimpan (Mode Lokal)!' : 'Pengaturan tersimpan!');
@@ -1671,7 +1764,8 @@
       document.getElementById('exportOrdersCsvBtn').addEventListener('click', () => {
         if (!state.orders.length) { showToast('Belum ada transaksi'); return; }
         const rows = [['order_id,date,buyer,qty,total'].join(','), ...state.orders.map(o => `${o.orderId},${o.date},"${o.buyerName}",${o.totalQty},${o.grandTotal}`)];
-        downloadCsv(`rekap-transaksi-${new Date().toISOString().slice(0,10)}.csv`, rows.join('\r\n'));
+        downloadCsv(`rekap-transaksi-${new Date().toISOString().slice(0,10)}.csv`, rows.join('
+'));
         showToast('Rekap CSV diunduh!');
       });
       document.getElementById('clearOrdersBtn').addEventListener('click', () => {
@@ -1688,9 +1782,7 @@
               saveState(); ok(); return;
             }
             err(resp?.message || 'PIN Admin salah'); return;
-          } catch (e) {
-            err('Gagal terhubung ke server Apps Script.'); return;
-          }
+          } catch (e) { err('Gagal terhubung ke server: ' + e.message); return; }
         }
         const customPin = (state.settings && state.settings.adminPinLocal) ? String(state.settings.adminPinLocal).trim() : '';
         const expectedPin = customPin || APP_CONFIG.defaultAdminPin;
@@ -1742,9 +1834,7 @@
       }
       function getCashierExactVariant(model) {
         if (!model || !model.variants.length) return null;
-        return model.variants.find(v => (v.warna || '') === activeCashierColor && (v.ukuran || '') === activeCashierSize)
-          || model.variants.find(v => (v.warna || '') === activeCashierColor)
-          || model.variants[0];
+        return model.variants.find(v => (v.warna || '') === activeCashierColor && (v.ukuran || '') === activeCashierSize) || model.variants.find(v => (v.warna || '') === activeCashierColor) || model.variants[0];
       }
       function renderCashierVariantPicker() {
         const model = groupModels().find(m => m.id_model === activeCashierModelId);
@@ -1870,21 +1960,18 @@
         document.getElementById('cashierModal').classList.remove('hidden');
         setTimeout(() => document.getElementById('cashierSearchInput').focus(), 120);
       }
-      document.getElementById('openCashierBtn').addEventListener('click', (e) => {
-        if (!adminPin) { e.preventDefault(); e.stopPropagation(); return; }
-        openCashierModal();
-      });
+      document.getElementById('openCashierBtn').addEventListener('click', (e) => { if (!adminPin) { e.preventDefault(); e.stopPropagation(); return; } openCashierModal(); });
       document.getElementById('closeCashierModalBtn').addEventListener('click', () => document.getElementById('cashierModal').classList.add('hidden'));
       document.getElementById('cashierClearCartBtn').addEventListener('click', () => { cashierCart = []; renderCashierCart(); });
       document.getElementById('cashierSubmitBtn').addEventListener('click', async () => {
         const orderId = 'KSR-' + Date.now().toString().slice(-6);
         const itemsCopy = cashierCart.slice();
         if (getApiUrl()) {
-          showToast('Mencatat transaksi ke Google Sheets...');
+          showToast('Mencatat transaksi...');
           try {
             const resp = await apiPost({ action: 'order', orderId, buyerName: 'Kasir Toko', deliveryMethod: 'pickup', items: itemsCopy });
             if (resp && resp.status === 'out_of_stock') { showToast(resp.message); return; }
-          } catch (e) { showToast('Gagal sync Sheets, disimpan lokal'); }
+          } catch (e) { showToast('Gagal sync server, disimpan lokal'); }
         }
         itemsCopy.forEach(item => { const v = state.variants.find(x => x.sku === item.sku); if (v) v.stock = Math.max(0, (Number(v.stock) || 0) - item.qty); });
         state.orders.unshift({ orderId, date: new Date().toISOString().slice(0, 10), createdAt: new Date().toISOString(), status: 'LOCKED', deliveryMethod: 'pickup', items: itemsCopy.map(c => ({ sku: c.sku, name: c.name, ukuran: c.ukuran || '', warna: c.warna || '', price: c.price, qty: c.qty })), totalQty: itemsCopy.reduce((s, c) => s + c.qty, 0), grandTotal: itemsCopy.reduce((s, c) => s + (c.price * c.qty), 0), buyerName: 'Kasir Toko' });
@@ -1985,12 +2072,10 @@
       setInterval(() => processExpiredKeepOrders(false), 60000);
       if (getApiUrl()) syncFromSheets(true);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && getApiUrl() && (Date.now() - lastSyncAt > 15000)) {
-          syncFromSheets(true);
-        }
+        if (document.visibilityState === 'visible' && getApiUrl() && (Date.now() - lastSyncAt > 15000)) syncFromSheets(true);
       });
 
-      // === PEMICU RAHASIA SUPER ADMIN (Ketuk Logo / Nama Toko 4x Cepat) ===
+      // === PEMICU RAHASIA SUPER ADMIN (Ketuk Nama Toko 4x Cepat) ===
       let superTapCount = 0;
       let superTapTimer = null;
       const superTriggerEl = document.getElementById('storeNameDisplay');
@@ -2018,11 +2103,7 @@
       document.getElementById('superDbMode').addEventListener('change', toggleSuperAdminDbFields);
       document.getElementById('closeSuperPinBtn').addEventListener('click', () => document.getElementById('superPinModal').classList.add('hidden'));
       document.getElementById('closeSuperAdminBtn').addEventListener('click', () => document.getElementById('superAdminModal').classList.add('hidden'));
-
-      document.getElementById('superPinInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('superPinSubmitBtn').click(); }
-      });
-
+      document.getElementById('superPinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('superPinSubmitBtn').click(); } });
       document.getElementById('superPinSubmitBtn').addEventListener('click', () => {
         const val = document.getElementById('superPinInput').value.trim();
         if (val !== APP_CONFIG.superAdminPin) {
@@ -2042,7 +2123,7 @@
         lucide.createIcons();
       });
 
-      document.getElementById('superSaveBtn').addEventListener('click', () => {
+      document.getElementById('superSaveBtn').addEventListener('click', async () => {
         const mode = document.getElementById('superDbMode').value;
         const supaUrl = document.getElementById('superSupabaseUrl').value.trim();
         const supaKey = document.getElementById('superSupabaseKey').value.trim();
@@ -2059,6 +2140,7 @@
         renderHeader();
         document.getElementById('superAdminModal').classList.add('hidden');
         showToast(`Sistem diperbarui! Mode aktif: ${mode}`);
+        if (getApiUrl()) await syncFromSheets(false);
       });
     })();
   </script>
