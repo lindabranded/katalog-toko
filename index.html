@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LINDABranded — Katalog &amp; Kasir</title>
+  <title>LINDABranded — Katalog &amp; Kasir (Pro Dual-Mode v3)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -88,6 +88,7 @@
   </header>
 
   <main class="max-w-5xl mx-auto px-4 pt-4">
+    <!-- Pencarian & Filter Kategori / Model -->
     <div class="bg-white rounded-2xl border border-[#cfe0f0] p-3 sm:p-4 shadow-sm mb-4 space-y-2.5">
       <div class="flex gap-2">
         <div class="relative flex-1">
@@ -106,6 +107,7 @@
       <div class="flex items-center gap-2 text-xs">
         <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
         <span class="font-bold">Mode Admin Aktif</span>
+        <span id="adminStorageModeBadge" class="rounded-md bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">Drive</span>
       </div>
       <div class="flex items-center gap-2">
         <button id="adminQuickAddBtn" type="button" class="text-[11px] font-bold bg-[#a71a2b] hover:bg-[#8f1524] text-white px-2.5 py-1 rounded-lg transition">+ Produk Baru</button>
@@ -225,7 +227,7 @@
         <div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3">
           <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-900 cursor-pointer">
             <input id="wizLoadSampleCheck" type="checkbox" class="rounded border-amber-400 text-amber-600" />
-            Ganti produk dengan data contoh preset ini (jangan centang jika pakai database)
+            Ganti produk dengan data contoh preset ini (jangan centang jika pakai Google Sheets / Supabase)
           </label>
         </div>
         <div class="space-y-1">
@@ -333,7 +335,7 @@
         <div class="mx-auto w-14 h-14 rounded-2xl bg-[#eaf2fa] flex items-center justify-center text-[#00529C]"><i data-lucide="lock" class="w-7 h-7"></i></div>
         <div>
           <h3 class="text-sm font-extrabold text-stone-900">Masukkan PIN Admin</h3>
-          <p class="text-xs text-stone-500 mt-1">PIN diverifikasi ke database aktif (Google Sheets / Supabase).</p>
+          <p class="text-xs text-stone-500 mt-1">Saat terhubung database, PIN diverifikasi ke server.</p>
         </div>
         <div class="max-w-[220px] mx-auto space-y-2.5">
           <input id="adminPinInput" type="text" inputmode="numeric" autocomplete="off" placeholder="PIN" class="pin-mask w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
@@ -435,6 +437,7 @@
                   </label>
                 </div>
               </div>
+              <p id="afUploadHint" class="text-[10px] text-slate-500">Tujuan upload otomatis: <strong id="afUploadTargetLabel">Google Drive</strong></p>
               <p id="afUploadStatus" class="hidden text-[10px] text-[#00529C] font-semibold"></p>
               <button id="afSaveProductBtn" type="button" class="w-full rounded-xl bg-[#00529C] text-white text-xs font-bold py-2.5">Simpan Produk</button>
             </div>
@@ -480,13 +483,13 @@
               </div>
               <input id="settingPromoText" type="text" placeholder="Tagline / Teks Promo" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
               <div class="pt-1 space-y-1.5">
-                <label class="block text-[11px] font-semibold text-stone-700">Logo Toko (opsional — jika kosong, otomatis huruf pertama nama toko)</label>
+                <label class="block text-[11px] font-semibold text-stone-700">Logo Toko (otomatis ke <span id="logoUploadTargetLabel">Google Drive</span>)</label>
                 <div class="flex flex-wrap items-center gap-2">
                   <div class="h-10 w-10 rounded-xl bg-white border border-stone-300 flex items-center justify-center overflow-hidden shrink-0">
                     <img id="settingLogoPreview" src="" alt="Preview Logo" class="hidden w-full h-full object-contain" />
                     <span id="settingLogoFallback" class="inline-flex items-center justify-center w-full h-full bg-gradient-to-br from-[#003a70] to-[#0066C0] text-white font-extrabold text-sm">L</span>
                   </div>
-                  <input id="settingLogoUrl" type="text" placeholder="Tempel link Google Drive / URL gambar logo..." class="flex-1 min-w-[160px] rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+                  <input id="settingLogoUrl" type="text" placeholder="Tempel link Google Drive / Supabase / URL logo..." class="flex-1 min-w-[160px] rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
                   <label class="inline-flex items-center justify-center rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-900 font-bold text-[11px] px-3 py-2 cursor-pointer shrink-0 transition">
                     <span>Upload File</span>
                     <input id="settingLogoFile" type="file" accept="image/*" class="hidden" />
@@ -496,11 +499,24 @@
                 <p id="settingLogoStatus" class="hidden text-[10px] text-[#00529C] font-semibold"></p>
               </div>
             </div>
+
+            <!-- METODE UPLOAD FOTO (ADMIN TOKO) -->
+            <div class="bg-[#f4f8fc] border border-[#cfe0f0] rounded-2xl p-3.5 space-y-2">
+              <h4 class="text-xs font-extrabold text-[#00529C] uppercase">Metode Upload Foto Produk &amp; Logo</h4>
+              <select id="settingPhotoStorageMode" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800">
+                <option value="AUTO">Otomatis (Ikuti Database Aktif: Sheets→Drive / Supabase→Storage)</option>
+                <option value="DRIVE">Selalu Google Drive (via Apps Script)</option>
+                <option value="SUPABASE_STORAGE">Selalu Supabase Storage (Bucket)</option>
+              </select>
+              <p class="text-[10px] text-stone-500">Jika diset <strong>Otomatis</strong>, saat migrasi ke Supabase semua tombol upload foto &amp; logo langsung memakai Supabase Storage tanpa perlu diubah lagi.</p>
+            </div>
+
             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
               <h4 class="text-xs font-extrabold text-slate-800 uppercase">Koneksi Google Sheets (Web App /exec)</h4>
               <input id="settingApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
-              <p class="text-[10px] text-slate-500">Isi dengan URL deployment Apps Script Anda jika menggunakan mode Google Sheets.</p>
+              <p class="text-[10px] text-slate-500">Isi dengan URL deployment Apps Script Anda untuk mengaktifkan sinkronisasi 2-arah otomatis.</p>
             </div>
+            <!-- MUNCUL HANYA JIKA SUPER ADMIN MENGIZINKAN -->
             <div id="userDbSwitchWrap" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
               <h4 class="text-xs font-extrabold text-emerald-900 uppercase">Sumber Database Aktif</h4>
               <select id="settingDbModeUser" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-stone-800">
@@ -536,6 +552,7 @@
       </div>
       <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         <div class="flex-1 flex flex-col min-h-0 bg-stone-50">
+          <!-- Kotak Input/Cari SKU & Barcode Scanner -->
           <div class="p-3 pb-2 bg-white border-b border-stone-200 flex gap-2 shrink-0">
             <div class="relative flex-1">
               <i data-lucide="scan-barcode" class="w-4 h-4 text-[#00529C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -625,7 +642,7 @@
     </div>
   </div>
 
-  <!-- MODAL VERIFIKASI PIN SUPER ADMIN (Ketuk nama toko 4x cepat) -->
+  <!-- MODAL VERIFIKASI PIN SUPER ADMIN (Ketuk logo / nama toko 4x cepat) -->
   <div id="superPinModal" class="hidden fixed inset-0 z-[80] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
       <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between">
@@ -643,12 +660,12 @@
 
   <!-- MODAL PANEL RAHASIA SUPER ADMIN -->
   <div id="superAdminModal" class="hidden fixed inset-0 z-[80] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
-      <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2"><i data-lucide="database" class="w-4 h-4 text-amber-300"></i><h2 class="text-sm font-bold">Pengaturan Sistem (Super Admin)</h2></div>
         <button id="closeSuperAdminBtn" type="button" class="p-1.5 rounded-lg hover:bg-stone-800 text-stone-300"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-4 space-y-3 text-xs">
+      <div class="p-4 space-y-3 text-xs overflow-y-auto flex-1">
         <div>
           <label class="block font-bold text-stone-700 mb-1">Sumber Database Aktif</label>
           <select id="superDbMode" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold">
@@ -660,19 +677,32 @@
           <label class="block font-semibold text-stone-700">URL Web App Google Apps Script (/exec)</label>
           <input id="superSheetsUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
         </div>
-        <div id="superSupabaseWrap" class="hidden space-y-2">
+        <div id="superSupabaseWrap" class="hidden space-y-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
           <div>
             <label class="block font-semibold text-stone-700 mb-1">Supabase Project URL</label>
-            <input id="superSupabaseUrl" type="url" placeholder="https://xxxx.supabase.co" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
+            <input id="superSupabaseUrl" type="url" placeholder="https://xxxx.supabase.co" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
           </div>
           <div>
             <label class="block font-semibold text-stone-700 mb-1">Supabase Anon Key</label>
-            <input id="superSupabaseKey" type="text" placeholder="eyJhbGciOi..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
+            <input id="superSupabaseKey" type="text" placeholder="eyJhbGciOi..." class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
           </div>
+          <div>
+            <label class="block font-semibold text-stone-700 mb-1">Nama Bucket Supabase Storage (untuk foto)</label>
+            <input id="superSupabaseBucket" type="text" placeholder="product-photos" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+            <p class="text-[10px] text-emerald-800 mt-0.5">Buat bucket publik di Supabase Storage (default: <code>product-photos</code>).</p>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">Metode Upload Foto (Produk &amp; Logo)</label>
+          <select id="superPhotoStorageMode" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold">
+            <option value="AUTO">Otomatis (Sheets→Drive / Supabase→Storage)</option>
+            <option value="DRIVE">Selalu Google Drive (Apps Script)</option>
+            <option value="SUPABASE_STORAGE">Selalu Supabase Storage</option>
+          </select>
         </div>
         <label class="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3 cursor-pointer">
           <input id="superShowDbToUsers" type="checkbox" class="mt-0.5 rounded border-amber-400 text-amber-600" />
-          <span class="font-semibold text-amber-900 leading-snug">Tampilkan pilihan database (Sheets / Supabase) di menu Pengaturan pembeli/Admin Toko</span>
+          <span class="font-semibold text-amber-900 leading-snug">Tampilkan pilihan database (Sheets / Supabase) di menu Pengaturan Admin Toko</span>
         </label>
         <button id="superSaveBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white font-bold py-2.5">Simpan &amp; Terapkan</button>
       </div>
@@ -687,8 +717,9 @@
         storageKey: 'lindabranded_catalog_v2',
         adminSessionKey: 'lindabranded_admin_session',
         defaultAdminPin: '123456',
-        superAdminPin: '1234',
+        superAdminPin: '1234', // <-- PIN rahasia Super Admin Anda
         defaultBusinessType: 'fashion',
+        defaultSupabaseBucket: 'product-photos',
         storeName: 'LINDABranded',
         waNumber: '6281234567890',
         promoText: 'Katalog Real-Time & Kasir Toko',
@@ -696,8 +727,7 @@
         storeHours: 'Buka setiap hari 08.00 – 21.00 WIB',
         returnPolicy: 'Hubungi admin via WhatsApp untuk informasi ketersediaan & pengiriman.',
         logoUrl: '',
-        apiUrl: '',
-        supabaseBucket: 'product-photos'
+        apiUrl: ''
       };
 
       const PRESETS = {
@@ -765,9 +795,11 @@
         label_bahan: defaultPreset.labels.bahan,
         logoUrl: APP_CONFIG.logoUrl || '',
         apiUrl: APP_CONFIG.apiUrl,
-        dbMode: 'SHEETS',
+        dbMode: 'SHEETS',                 // 'SHEETS' atau 'SUPABASE'
+        photoStorageMode: 'AUTO',         // 'AUTO' | 'DRIVE' | 'SUPABASE_STORAGE'
         supabaseUrl: '',
         supabaseAnonKey: '',
+        supabaseBucket: APP_CONFIG.defaultSupabaseBucket,
         showDbOptionToUsers: false
       };
 
@@ -789,217 +821,361 @@
       let toastTimer = null;
       let lastSyncAt = 0;
 
-      // === HELPER KONEKSI DUAL-MODE (SHEETS / SUPABASE) ===
-      function isSupabaseMode() {
-        return state.settings.dbMode === 'SUPABASE' && Boolean(state.settings.supabaseUrl) && Boolean(state.settings.supabaseAnonKey);
-      }
-
-      function getApiUrl() {
-        if (isSupabaseMode()) return state.settings.supabaseUrl;
-        return String((state && state.settings && state.settings.apiUrl) || APP_CONFIG.apiUrl || '').trim();
-      }
-
-      async function supabaseFetch(path, options = {}) {
-        const base = String(state.settings.supabaseUrl || '').replace(/\/+$/, '');
-        const key = String(state.settings.supabaseAnonKey || '').trim();
-        const headers = Object.assign({
-          'apikey': key,
-          'Authorization': 'Bearer ' + key,
-          'Content-Type': 'application/json'
-        }, options.headers || {});
-        const res = await fetch(`${base}/rest/v1/${path}`, Object.assign({}, options, { headers }));
-        if (!res.ok) {
-          const errText = await res.text().catch(() => res.statusText);
-          throw new Error(`Supabase (${res.status}): ${errText}`);
-        }
-        const text = await res.text();
-        return text ? JSON.parse(text) : null;
-      }
-
-      async function handleSupabaseAction(payload) {
-        const act = payload.action;
-        if (act === 'admin_verify') {
-          const rows = await supabaseFetch('settings?id=eq.main&select=admin_pin');
-          const dbPin = (rows && rows[0] && rows[0].admin_pin) ? String(rows[0].admin_pin) : APP_CONFIG.defaultAdminPin;
-          return String(payload.pin) === dbPin
-            ? { status: 'ok' }
-            : { status: 'error', message: 'PIN Admin salah (Supabase)' };
-        }
-        if (act === 'admin_change_pin') {
-          const check = await handleSupabaseAction({ action: 'admin_verify', pin: payload.pin });
-          if (check.status !== 'ok') return check;
-          await supabaseFetch('settings?id=eq.main', {
-            method: 'PATCH',
-            body: JSON.stringify({ admin_pin: String(payload.newPin), updated_at: new Date().toISOString() })
-          });
-          return { status: 'ok' };
-        }
-        if (act === 'admin_save_settings') {
-          const s = payload.settings || {};
-          await supabaseFetch('settings?id=eq.main', {
-            method: 'PATCH',
-            body: JSON.stringify({
-              store_name: s.storeName,
-              wa_number: s.waNumber,
-              promo_text: s.promoText,
-              logo_url: s.logoUrl,
-              updated_at: new Date().toISOString()
-            })
-          });
-          return { status: 'ok', message: 'Pengaturan tersimpan di Supabase!' };
-        }
-        if (act === 'admin_save_product') {
-          const p = payload.product;
-          await supabaseFetch('variants?on_conflict=sku', {
-            method: 'POST',
-            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-            body: JSON.stringify({
-              sku: p.sku,
-              id_model: p.id_model,
-              category: p.category,
-              name: p.name,
-              ukuran: p.ukuran || '',
-              warna: p.warna || '',
-              price: Number(p.price) || 0,
-              stock: Number(p.stock) || 0,
-              bahan: p.bahan || '',
-              detail_ukuran: p.detail_ukuran || '',
-              berat_gram: Number(p.berat_gram) || 0,
-              foto_url: p.foto_url || '',
-              updated_at: new Date().toISOString()
-            })
-          });
-          return { status: 'ok', message: 'Produk tersimpan di Supabase!' };
-        }
-        if (act === 'admin_adjust_stock') {
-          const rows = await supabaseFetch(`variants?sku=eq.${encodeURIComponent(payload.sku)}&select=stock`);
-          if (!rows || !rows.length) return { status: 'error', message: 'SKU tidak ditemukan' };
-          const nextStock = Math.max(0, (Number(rows[0].stock) || 0) + (Number(payload.delta) || 0));
-          await supabaseFetch(`variants?sku=eq.${encodeURIComponent(payload.sku)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ stock: nextStock, updated_at: new Date().toISOString() })
-          });
-          return { status: 'ok', stock: nextStock, message: `Stok ${payload.sku}: ${nextStock}` };
-        }
-        if (act === 'admin_delete_product') {
-          await supabaseFetch(`variants?sku=eq.${encodeURIComponent(payload.sku)}`, { method: 'DELETE' });
-          return { status: 'ok' };
-        }
-        if (act === 'order') {
-          const items = payload.items || [];
-          for (const item of items) {
-            const rows = await supabaseFetch(`variants?sku=eq.${encodeURIComponent(item.sku)}&select=stock`);
-            if (!rows || !rows.length) continue;
-            const cur = Number(rows[0].stock) || 0;
-            if (cur < item.qty) return { status: 'out_of_stock', message: `Stok ${item.sku} sisa ${cur}` };
+      // =========================================================================
+      // STORAGE ADAPTER (DUAL-MODE: GOOGLE SHEETS+DRIVE & SUPABASE DB+STORAGE)
+      // =========================================================================
+      const StorageAdapter = {
+        getMode() {
+          return (state && state.settings && state.settings.dbMode) || 'SHEETS';
+        },
+        getPhotoMode() {
+          const pref = (state && state.settings && state.settings.photoStorageMode) || 'AUTO';
+          if (pref === 'DRIVE') return 'DRIVE';
+          if (pref === 'SUPABASE_STORAGE') return 'SUPABASE_STORAGE';
+          // AUTO: ikuti mode database aktif
+          return (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) ? 'SUPABASE_STORAGE' : 'DRIVE';
+        },
+        getPhotoModeLabel() {
+          return this.getPhotoMode() === 'SUPABASE_STORAGE'
+            ? `Supabase Storage (${this.getSupabaseBucket()})`
+            : 'Google Drive (Apps Script)';
+        },
+        getSupabaseBucket() {
+          return String((state && state.settings && state.settings.supabaseBucket) || APP_CONFIG.defaultSupabaseBucket).trim() || 'product-photos';
+        },
+        isSupabaseReady() {
+          return Boolean(state && state.settings && state.settings.supabaseUrl && state.settings.supabaseAnonKey);
+        },
+        getSupaHeaders(prefer) {
+          const h = {
+            'apikey': state.settings.supabaseAnonKey,
+            'Authorization': 'Bearer ' + state.settings.supabaseAnonKey,
+            'Content-Type': 'application/json'
+          };
+          if (prefer) h['Prefer'] = prefer;
+          return h;
+        },
+        getSupaBase() {
+          return String(state.settings.supabaseUrl || '').replace(/\/+$/, '');
+        },
+        hasRemoteBackend() {
+          return (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) || Boolean(getApiUrl());
+        },
+        // Helper: Konversi base64 ke Blob untuk upload ke Supabase Storage
+        base64ToBlob(base64, mimeType) {
+          const byteChars = atob(base64);
+          const byteNums = new Array(byteChars.length);
+          for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
+          return new Blob([new Uint8Array(byteNums)], { type: mimeType || 'image/jpeg' });
+        },
+        // Normalisasi objek produk dari Supabase/Sheets ke format seragam frontend
+        normalizeProduct(row) {
+          return {
+            sku: String(row.sku || '').trim(),
+            id_model: String(row.id_model || row.sku || '').trim(),
+            category: String(row.category || 'Umum').trim(),
+            name: String(row.name || '').trim(),
+            ukuran: String(row.ukuran || '').trim(),
+            warna: String(row.warna || '').trim(),
+            bahan: String(row.bahan || '').trim(),
+            detail_ukuran: String(row.detail_ukuran || '').trim(),
+            price: Number(row.price) || 0,
+            stock: Math.max(0, Number(row.stock) || 0),
+            berat_gram: Number(row.berat_gram) || 0,
+            foto_url: String(row.foto_url || '').trim()
+          };
+        },
+        async fetchAll() {
+          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
+            const base = this.getSupaBase();
+            const headers = this.getSupaHeaders();
+            const [sRes, pRes, oRes] = await Promise.all([
+              fetch(`${base}/rest/v1/store_settings?select=key,value`, { headers }),
+              fetch(`${base}/rest/v1/products?select=*&order=name.asc`, { headers }),
+              fetch(`${base}/rest/v1/orders?select=*&order=created_at.desc&limit=200`, { headers })
+            ]);
+            if (!pRes.ok) throw new Error('Gagal membaca tabel products Supabase');
+            const settingsArr = sRes.ok ? await sRes.json() : [];
+            const products = await pRes.json();
+            const ordersRaw = oRes.ok ? await oRes.json() : [];
+            const settingsObj = {};
+            settingsArr.forEach(row => { if (row.key) settingsObj[row.key] = row.value; });
+            const orders = ordersRaw.map(o => ({
+              orderId: o.order_id,
+              date: o.date || (o.created_at ? String(o.created_at).slice(0, 10) : ''),
+              createdAt: o.created_at,
+              expiresAt: o.expires_at,
+              status: o.status || 'LOCKED',
+              buyerName: o.buyer_name || 'Pembeli',
+              deliveryMethod: o.delivery_method || 'pickup',
+              buyerAddress: o.buyer_address || '',
+              buyerNote: o.buyer_note || '',
+              items: Array.isArray(o.items) ? o.items : [],
+              totalQty: Number(o.total_qty) || 0,
+              grandTotal: Number(o.grand_total) || 0
+            }));
+            return {
+              status: 'ok',
+              settings: settingsObj,
+              variants: (products || []).map(p => this.normalizeProduct(p)),
+              orders
+            };
           }
-          for (const item of items) {
-            const rows = await supabaseFetch(`variants?sku=eq.${encodeURIComponent(item.sku)}&select=stock`);
-            const nextStock = Math.max(0, (Number(rows[0].stock) || 0) - item.qty);
-            await supabaseFetch(`variants?sku=eq.${encodeURIComponent(item.sku)}`, {
-              method: 'PATCH',
-              body: JSON.stringify({ stock: nextStock, updated_at: new Date().toISOString() })
+          const url = getApiUrl();
+          if (!url) return null;
+          const res = await fetch(url, { method: 'GET' });
+          const data = await res.json();
+          if (data && data.status === 'ok' && Array.isArray(data.variants)) {
+            data.variants = data.variants.map(p => this.normalizeProduct(p));
+          }
+          return data;
+        },
+        // Upload Foto (Produk & Logo) — otomatis Drive atau Supabase Storage
+        async uploadPhoto({ sku = '', isLogo = false, applyToSameColor = true, base64, mimeType = 'image/jpeg', fileName = '' }) {
+          const targetMode = this.getPhotoMode();
+          const ext = mimeType.includes('png') ? 'png' : (mimeType.includes('webp') ? 'webp' : 'jpg');
+          const cleanSku = String(sku || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+
+          if (targetMode === 'SUPABASE_STORAGE') {
+            if (!this.isSupabaseReady()) {
+              return { status: 'error', message: 'Supabase URL & Anon Key belum diatur di Super Admin.' };
+            }
+            const bucket = this.getSupabaseBucket();
+            const objectPath = isLogo
+              ? `logo/store-logo-${Date.now()}.${ext}`
+              : `products/${cleanSku || ('item-' + Date.now())}.${ext}`;
+            const blob = this.base64ToBlob(base64, mimeType);
+            const uploadUrl = `${this.getSupaBase()}/storage/v1/object/${encodeURIComponent(bucket)}/${objectPath}`;
+            const res = await fetch(uploadUrl, {
+              method: 'POST',
+              headers: {
+                'apikey': state.settings.supabaseAnonKey,
+                'Authorization': 'Bearer ' + state.settings.supabaseAnonKey,
+                'Content-Type': mimeType,
+                'x-upsert': 'true'
+              },
+              body: blob
             });
+            if (!res.ok) {
+              const errText = await res.text().catch(() => '');
+              return { status: 'error', message: `Gagal upload ke Supabase Storage (${res.status}): ${errText || 'Pastikan bucket & policy publik aktif'}` };
+            }
+            const publicUrl = `${this.getSupaBase()}/storage/v1/object/public/${encodeURIComponent(bucket)}/${objectPath}?v=${Date.now()}`;
+            // Sinkronisasi foto_url ke tabel products untuk semua ukuran dengan warna sama
+            if (!isLogo && sku) {
+              await this.syncProductPhotoUrl(sku, publicUrl, applyToSameColor);
+            }
+            if (isLogo) {
+              await this.saveSettings({ logoUrl: publicUrl });
+            }
+            return {
+              status: 'ok',
+              url: publicUrl,
+              fileName: objectPath,
+              storage: 'SUPABASE_STORAGE',
+              message: `Foto berhasil diunggah ke Supabase Storage (${bucket})!`
+            };
           }
-          const nowMs = Date.now();
-          const status = String(payload.orderId || '').startsWith('KSR-') ? 'LOCKED' : 'KEEP';
-          const expiresAt = status === 'KEEP' ? new Date(nowMs + 24 * 60 * 60 * 1000).toISOString() : null;
-          await supabaseFetch('orders', {
-            method: 'POST',
-            body: JSON.stringify({
-              order_id: payload.orderId,
-              date: new Date(nowMs).toISOString().slice(0, 10),
-              expires_at: expiresAt,
-              status,
-              buyer_name: payload.buyerName || '',
-              delivery_method: payload.deliveryMethod || 'pickup',
-              buyer_address: payload.buyerAddress || '',
-              buyer_note: payload.buyerNote || '',
-              items,
-              total_qty: items.reduce((s, c) => s + (Number(c.qty) || 0), 0),
-              grand_total: items.reduce((s, c) => s + (Number(c.price) || 0) * (Number(c.qty) || 0), 0)
-            })
-          });
-          return { status: 'ok' };
-        }
-        if (act === 'admin_update_order_status') {
-          await supabaseFetch(`orders?order_id=eq.${encodeURIComponent(payload.orderId)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status: payload.status })
-          });
-          return { status: 'ok' };
-        }
-        if (act === 'admin_release_expired') {
-          const nowIso = new Date().toISOString();
-          await supabaseFetch(`orders?status=eq.KEEP&expires_at=lte.${encodeURIComponent(nowIso)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status: 'EXPIRED' })
-          });
-          return { status: 'ok' };
-        }
-        return { status: 'ok' };
-      }
 
-      // === ADAPTER UPLOAD FOTO DUAL-MODE (DRIVE / SUPABASE STORAGE) ===
-      function base64ToBlob(base64, mimeType) {
-        const byteChars = atob(base64);
-        const byteNums = new Array(byteChars.length);
-        for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
-        return new Blob([new Uint8Array(byteNums)], { type: mimeType || 'image/jpeg' });
-      }
-
-      async function uploadToSupabaseStorage(fileName, base64, mimeType) {
-        const base = String(state.settings.supabaseUrl || '').replace(/\/+$/, '');
-        const key = String(state.settings.supabaseAnonKey || '').trim();
-        const bucket = APP_CONFIG.supabaseBucket || 'product-photos';
-        const safeName = `${Date.now()}_${String(fileName || 'foto.jpg').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-        const blob = base64ToBlob(base64, mimeType);
-        const res = await fetch(`${base}/storage/v1/object/${bucket}/${safeName}`, {
-          method: 'POST',
-          headers: {
-            'apikey': key,
-            'Authorization': 'Bearer ' + key,
-            'Content-Type': mimeType || 'image/jpeg',
-            'x-upsert': 'true'
-          },
-          body: blob
-        });
-        if (!res.ok) {
-          const errText = await res.text().catch(() => res.statusText);
-          throw new Error(`Storage (${res.status}): ${errText}`);
-        }
-        return `${base}/storage/v1/object/public/${bucket}/${safeName}`;
-      }
-
-      async function uploadPhotoUnified({ sku = '', comp, applyToSameColor = true }) {
-        if (isSupabaseMode()) {
-          const url = await uploadToSupabaseStorage(comp.fileName || `${sku || 'img'}.jpg`, comp.base64, comp.mimeType);
-          if (sku) {
-            await supabaseFetch(`variants?sku=eq.${encodeURIComponent(sku)}`, {
-              method: 'PATCH',
-              body: JSON.stringify({ foto_url: url, updated_at: new Date().toISOString() })
-            });
+          // Mode Google Drive via Apps Script
+          if (!getApiUrl()) {
+            return { status: 'error', message: 'URL Apps Script belum diisi untuk upload ke Google Drive.' };
           }
-          return { status: 'ok', url, message: 'Foto berhasil diunggah ke Supabase Storage!' };
-        }
-        if (getApiUrl()) {
-          return await apiPost({
+          const resp = await apiPost({
             action: 'admin_upload_photo',
             pin: adminPin,
             sku,
             applyToSameColor,
-            base64: comp.base64,
-            mimeType: comp.mimeType,
-            fileName: comp.fileName || (sku ? `${sku}.jpg` : `foto_${Date.now()}.jpg`)
+            base64,
+            mimeType,
+            fileName: fileName || (cleanSku ? `${cleanSku}.${ext}` : `foto_${Date.now()}.${ext}`)
           });
+          if (resp && resp.status === 'ok') {
+            resp.storage = 'DRIVE';
+          }
+          return resp;
+        },
+        // Hapus Foto — otomatis dari Drive/Sheets atau Supabase Storage/Table
+        async deletePhoto({ sku, applyToSameColor = true }) {
+          const targetMode = this.getPhotoMode();
+          const targetVar = state.variants.find(x => String(x.sku || '').toUpperCase() === String(sku || '').toUpperCase());
+
+          if (targetMode === 'SUPABASE_STORAGE' && this.isSupabaseReady()) {
+            if (targetVar && targetVar.foto_url && targetVar.foto_url.includes('/storage/v1/object/public/')) {
+              try {
+                const bucket = this.getSupabaseBucket();
+                const marker = `/storage/v1/object/public/${bucket}/`;
+                const idx = targetVar.foto_url.indexOf(marker);
+                if (idx >= 0) {
+                  const objPath = targetVar.foto_url.slice(idx + marker.length).split('?')[0];
+                  await fetch(`${this.getSupaBase()}/storage/v1/object/${encodeURIComponent(bucket)}/${objPath}`, {
+                    method: 'DELETE',
+                    headers: {
+                      'apikey': state.settings.supabaseAnonKey,
+                      'Authorization': 'Bearer ' + state.settings.supabaseAnonKey
+                    }
+                  });
+                }
+              } catch (e) {}
+            }
+            await this.syncProductPhotoUrl(sku, '', applyToSameColor);
+            return { status: 'ok', message: `Foto ${sku} berhasil dihapus dari Supabase!` };
+          }
+
+          if (getApiUrl() && adminPin) {
+            return await apiPost({ action: 'admin_delete_photo', pin: adminPin, sku, applyToSameColor });
+          }
+          return { status: 'ok', message: `Foto ${sku} dihapus (lokal).` };
+        },
+        // Sinkronkan foto_url ke semua SKU dengan id_model + warna yang sama (di Supabase)
+        async syncProductPhotoUrl(sku, fotoUrl, applyToSameColor = true) {
+          if (this.getMode() !== 'SUPABASE' || !this.isSupabaseReady()) return;
+          const targetVar = state.variants.find(x => String(x.sku || '').toUpperCase() === String(sku || '').toUpperCase());
+          if (!targetVar) return;
+          const base = this.getSupaBase();
+          const headers = this.getSupaHeaders();
+          if (applyToSameColor && targetVar.id_model && targetVar.warna) {
+            await fetch(
+              `${base}/rest/v1/products?id_model=eq.${encodeURIComponent(targetVar.id_model)}&warna=eq.${encodeURIComponent(targetVar.warna)}`,
+              { method: 'PATCH', headers, body: JSON.stringify({ foto_url: fotoUrl, updated_at: new Date().toISOString() }) }
+            );
+          } else {
+            await fetch(
+              `${base}/rest/v1/products?sku=eq.${encodeURIComponent(targetVar.sku)}`,
+              { method: 'PATCH', headers, body: JSON.stringify({ foto_url: fotoUrl, updated_at: new Date().toISOString() }) }
+            );
+          }
+        },
+        async saveProduct(prod) {
+          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
+            const payload = {
+              sku: prod.sku, id_model: prod.id_model, category: prod.category, name: prod.name,
+              ukuran: prod.ukuran || '', warna: prod.warna || '', bahan: prod.bahan || '',
+              detail_ukuran: prod.detail_ukuran || '', price: Number(prod.price) || 0,
+              stock: Number(prod.stock) || 0, berat_gram: Number(prod.berat_gram) || 0,
+              foto_url: prod.foto_url || '', updated_at: new Date().toISOString()
+            };
+            const res = await fetch(`${this.getSupaBase()}/rest/v1/products`, {
+              method: 'POST', headers: this.getSupaHeaders('resolution=merge-duplicates,return=representation'),
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) return { status: 'error', message: 'Gagal simpan ke Supabase' };
+            return { status: 'ok' };
+          }
+          return await apiPost({ action: 'admin_save_product', pin: adminPin, product: prod });
+        },
+        async deleteProduct(sku) {
+          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
+            const res = await fetch(`${this.getSupaBase()}/rest/v1/products?sku=eq.${encodeURIComponent(sku)}`, {
+              method: 'DELETE', headers: this.getSupaHeaders()
+            });
+            return res.ok ? { status: 'ok' } : { status: 'error', message: 'Gagal hapus di Supabase' };
+          }
+          return await apiPost({ action: 'admin_delete_product', pin: adminPin, sku });
+        },
+        async adjustStock(sku, delta) {
+          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
+            const v = state.variants.find(x => x.sku === sku);
+            const nextStock = Math.max(0, (Number(v?.stock) || 0) + delta);
+            const res = await fetch(`${this.getSupaBase()}/rest/v1/products?sku=eq.${encodeURIComponent(sku)}`, {
+              method: 'PATCH', headers: this.getSupaHeaders('return=representation'),
+              body: JSON.stringify({ stock: nextStock, updated_at: new Date().toISOString() })
+            });
+            if (!res.ok) return { status: 'error', message: 'Gagal update stok Supabase' };
+            return { status: 'ok', stock: nextStock, message: `Stok ${sku}: ${nextStock}` };
+          }
+          return await apiPost({ action: 'admin_adjust_stock', pin: adminPin, sku, delta });
+        },
+        async saveOrder(orderPayload) {
+          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
+            const nowIso = new Date().toISOString();
+            const isKeep = String(orderPayload.orderId || '').startsWith('WA-');
+            const expiresIso = isKeep ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : null;
+            const body = {
+              order_id: orderPayload.orderId,
+              date: nowIso.slice(0, 10),
+              created_at: nowIso,
+              expires_at: expiresIso,
+              status: isKeep ? 'KEEP' : 'LOCKED',
+              buyer_name: orderPayload.buyerName || 'Pembeli',
+              delivery_method: orderPayload.deliveryMethod || 'pickup',
+              buyer_address: orderPayload.buyerAddress || '',
+              buyer_note: orderPayload.buyerNote || '',
+              items: orderPayload.items || [],
+              total_qty: (orderPayload.items || []).reduce((s, c) => s + (Number(c.qty) || 0), 0),
+              grand_total: (orderPayload.items || []).reduce((s, c) => s + ((Number(c.price) || 0) * (Number(c.qty) || 0)), 0)
+            };
+            const res = await fetch(`${this.getSupaBase()}/rest/v1/orders`, {
+              method: 'POST', headers: this.getSupaHeaders('return=minimal'), body: JSON.stringify(body)
+            });
+            if (!res.ok) return { status: 'error', message: 'Gagal simpan order ke Supabase' };
+            for (const item of (orderPayload.items || [])) {
+              const v = state.variants.find(x => x.sku === item.sku);
+              const nextStock = Math.max(0, (Number(v?.stock) || 0) - (Number(item.qty) || 0));
+              await fetch(`${this.getSupaBase()}/rest/v1/products?sku=eq.${encodeURIComponent(item.sku)}`, {
+                method: 'PATCH', headers: this.getSupaHeaders(),
+                body: JSON.stringify({ stock: nextStock, updated_at: new Date().toISOString() })
+              });
+            }
+            return { status: 'ok' };
+          }
+          return await apiPost(Object.assign({ action: 'order' }, orderPayload));
+        },
+        async updateOrderStatus(orderId, status) {
+          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
+            await fetch(`${this.getSupaBase()}/rest/v1/orders?order_id=eq.${encodeURIComponent(orderId)}`, {
+              method: 'PATCH', headers: this.getSupaHeaders(), body: JSON.stringify({ status })
+            });
+            // Kembalikan stok di Supabase jika pesanan KEEP dibatalkan / kedaluwarsa
+            if (status === 'CANCELLED' || status === 'EXPIRED') {
+              const order = state.orders.find(x => x.orderId === orderId);
+              if (order && Array.isArray(order.items)) {
+                for (const item of order.items) {
+                  const v = state.variants.find(x => x.sku === item.sku);
+                  if (v) {
+                    await fetch(`${this.getSupaBase()}/rest/v1/products?sku=eq.${encodeURIComponent(item.sku)}`, {
+                      method: 'PATCH', headers: this.getSupaHeaders(),
+                      body: JSON.stringify({ stock: Number(v.stock) || 0, updated_at: new Date().toISOString() })
+                    });
+                  }
+                }
+              }
+            }
+            return { status: 'ok' };
+          }
+          return await apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId, status });
+        },
+        async saveSettings(settingsObj, overrideUrl) {
+          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
+            const rows = Object.keys(settingsObj).map(k => ({ key: k, value: String(settingsObj[k] ?? ''), updated_at: new Date().toISOString() }));
+            const res = await fetch(`${this.getSupaBase()}/rest/v1/store_settings`, {
+              method: 'POST', headers: this.getSupaHeaders('resolution=merge-duplicates'), body: JSON.stringify(rows)
+            });
+            return res.ok ? { status: 'ok', message: 'Pengaturan tersimpan di Supabase!' } : { status: 'error', message: 'Gagal simpan pengaturan Supabase' };
+          }
+          return await apiPost({ action: 'admin_save_settings', pin: adminPin, settings: settingsObj }, overrideUrl);
+        },
+        async verifyAdminPin(pinVal) {
+          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
+            const res = await fetch(`${this.getSupaBase()}/rest/v1/store_settings?key=eq.adminPin&select=value`, { headers: this.getSupaHeaders() });
+            if (res.ok) {
+              const rows = await res.json();
+              const serverPin = rows && rows[0] ? String(rows[0].value).trim() : APP_CONFIG.defaultAdminPin;
+              return pinVal === serverPin ? { status: 'ok' } : { status: 'error', message: 'PIN Admin salah (Supabase)' };
+            }
+          }
+          if (getApiUrl()) return await apiPost({ action: 'admin_verify', pin: pinVal });
+          const customPin = (state.settings && state.settings.adminPinLocal) ? String(state.settings.adminPinLocal).trim() : '';
+          const expectedPin = customPin || APP_CONFIG.defaultAdminPin;
+          return pinVal === expectedPin ? { status: 'ok' } : { status: 'error', message: 'PIN salah (Mode Lokal)' };
         }
-        return { status: 'ok', url: comp.dataUrl, message: 'Foto dimuat secara lokal.' };
+      };
+
+      function getApiUrl() {
+        return String((state && state.settings && state.settings.apiUrl) || APP_CONFIG.apiUrl || '').trim();
       }
 
       async function apiPost(payload, overrideUrl) {
-        if (isSupabaseMode() && !overrideUrl) {
-          return await handleSupabaseAction(payload);
-        }
         const url = String(overrideUrl || getApiUrl() || '').trim();
         if (!url) return null;
         const res = await fetch(url, {
@@ -1008,91 +1184,6 @@
           body: JSON.stringify(payload)
         });
         return await res.json();
-      }
-
-      async function syncFromSupabase(silent = false) {
-        try {
-          if (!silent) showToast('Menyinkronkan dari Supabase...');
-          const [settingsRows, variantsRows] = await Promise.all([
-            supabaseFetch('settings?id=eq.main&select=*'),
-            supabaseFetch('variants?select=*&order=name.asc')
-          ]);
-          lastSyncAt = Date.now();
-          if (settingsRows && settingsRows[0]) {
-            const sr = settingsRows[0];
-            if (sr.store_name) state.settings.storeName = sr.store_name;
-            if (sr.wa_number) state.settings.waNumber = sr.wa_number;
-            if (sr.promo_text !== undefined) state.settings.promoText = sr.promo_text;
-            if (sr.logo_url !== undefined) state.settings.logoUrl = sr.logo_url;
-          }
-          if (Array.isArray(variantsRows)) {
-            state.variants = variantsRows.map(v => ({
-              sku: v.sku,
-              id_model: v.id_model || v.sku,
-              category: v.category || 'Umum',
-              name: v.name || '',
-              ukuran: v.ukuran || '',
-              warna: v.warna || '',
-              price: Number(v.price) || 0,
-              stock: Number(v.stock) || 0,
-              bahan: v.bahan || '',
-              detail_ukuran: v.detail_ukuran || '',
-              berat_gram: Number(v.berat_gram) || 0,
-              foto_url: v.foto_url || ''
-            }));
-          }
-          saveState();
-          renderHeader();
-          renderCategories();
-          renderProducts();
-          if (!document.getElementById('manageModal').classList.contains('hidden')) renderManageModal();
-          if (!document.getElementById('cashierModal').classList.contains('hidden')) renderCashier();
-          if (!silent) showToast(`Tersinkron Supabase! (${state.variants.length} SKU dimuat)`);
-        } catch (err) {
-          if (!silent) showToast('Gagal sync Supabase: ' + err.message);
-        }
-      }
-
-      async function syncFromSheets(silent = false) {
-        if (isSupabaseMode()) {
-          return await syncFromSupabase(silent);
-        }
-        const url = getApiUrl();
-        if (!url) {
-          if (!silent) showToast('URL database belum diisi (Mode Lokal)');
-          return;
-        }
-        try {
-          if (!silent) showToast('Menyinkronkan dari Google Sheets...');
-          const res = await fetch(url, { method: 'GET' });
-          const data = await res.json();
-          if (data && data.status === 'ok') {
-            lastSyncAt = Date.now();
-            if (data.settings && typeof data.settings === 'object') {
-              Object.keys(data.settings).forEach(k => {
-                if (k === 'adminPinLocal') return;
-                const val = data.settings[k];
-                if (val === 'TRUE' || val === true) state.settings[k] = true;
-                else if (val === 'FALSE' || val === false) state.settings[k] = false;
-                else if (val !== undefined && val !== '') state.settings[k] = val;
-              });
-            }
-            if (Array.isArray(data.variants) && data.variants.length > 0) {
-              state.variants = data.variants;
-            }
-            saveState();
-            renderHeader();
-            renderCategories();
-            renderProducts();
-            if (!document.getElementById('manageModal').classList.contains('hidden')) renderManageModal();
-            if (!document.getElementById('cashierModal').classList.contains('hidden')) renderCashier();
-            if (!silent) showToast(`Tersinkron! (${state.variants.length} SKU dimuat)`);
-          } else {
-            throw new Error(data?.message || 'Respons tidak valid');
-          }
-        } catch (err) {
-          if (!silent) showToast('Gagal sync Sheets: ' + err.message);
-        }
       }
 
       function compressImageFile(file, maxWidth = 800, quality = 0.8) {
@@ -1111,14 +1202,20 @@
               const canvas = document.createElement('canvas');
               let w = img.naturalWidth || img.width;
               let h = img.naturalHeight || img.height;
-              if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
-              canvas.width = w; canvas.height = h;
-              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-              const outMime = (file.type === 'image/png' || file.type === 'image/webp') ? 'image/jpeg' : (file.type || 'image/jpeg');
+              if (w > maxWidth) {
+                h = Math.round((h * maxWidth) / w);
+                w = maxWidth;
+              }
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const outMime = (file.type === 'image/png') ? 'image/png' : 'image/jpeg';
               const dataUrl = canvas.toDataURL(outMime, quality);
               const base64 = dataUrl.split(',')[1] || '';
               const baseName = String(file.name || `foto_${Date.now()}`).replace(/\.[^/.]+$/, '');
-              resolve({ base64, dataUrl, mimeType: outMime, fileName: baseName + '.jpg' });
+              const ext = outMime === 'image/png' ? '.png' : '.jpg';
+              resolve({ base64, dataUrl, mimeType: outMime, fileName: baseName + ext });
             };
             img.src = String(reader.result || '');
           };
@@ -1126,12 +1223,56 @@
         });
       }
 
+      async function syncFromBackend(silent = false) {
+        const mode = StorageAdapter.getMode();
+        if (!StorageAdapter.hasRemoteBackend()) {
+          if (!silent) showToast('Database belum terhubung (Mode Lokal)');
+          return;
+        }
+        try {
+          if (!silent) showToast(`Menyinkronkan dari ${mode === 'SUPABASE' ? 'Supabase' : 'Google Sheets'}...`);
+          const data = await StorageAdapter.fetchAll();
+          if (data && data.status === 'ok') {
+            lastSyncAt = Date.now();
+            if (data.settings && typeof data.settings === 'object') {
+              Object.keys(data.settings).forEach(k => {
+                if (k === 'adminPinLocal' || k === 'adminPin') return;
+                const val = data.settings[k];
+                if (val === 'TRUE' || val === true) state.settings[k] = true;
+                else if (val === 'FALSE' || val === false) state.settings[k] = false;
+                else if (val !== undefined && val !== '') state.settings[k] = val;
+              });
+            }
+            if (Array.isArray(data.variants) && data.variants.length > 0) {
+              state.variants = data.variants;
+            }
+            if (Array.isArray(data.orders) && data.orders.length > 0 && mode === 'SUPABASE') {
+              state.orders = data.orders;
+            }
+            saveState();
+            renderHeader();
+            renderCategories();
+            renderProducts();
+            if (!document.getElementById('manageModal').classList.contains('hidden')) renderManageModal();
+            if (!document.getElementById('cashierModal').classList.contains('hidden')) renderCashier();
+            if (!silent) showToast(`Tersinkron (${mode})! ${state.variants.length} SKU dimuat`);
+          } else {
+            throw new Error(data?.message || 'Respons tidak valid');
+          }
+        } catch (err) {
+          if (!silent) showToast('Gagal sync: ' + err.message);
+        }
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(APP_CONFIG.storageKey);
           if (raw) {
             const p = JSON.parse(raw);
-            if (p && p.settings && Array.isArray(p.variants)) return p;
+            if (p && p.settings && Array.isArray(p.variants)) {
+              p.settings = Object.assign({}, DEFAULT_SETTINGS, p.settings);
+              return p;
+            }
           }
         } catch (e) {}
         return {
@@ -1166,7 +1307,11 @@
       function getColorCodeDetailedFe(warna) {
         const w = String(warna || '').toLowerCase().trim();
         if (!w) return '';
-        const singleMap = { hitam:'HT',putih:'PT',merah:'MR',biru:'BR',hijau:'HJ',kuning:'KN',abu:'AB',coklat:'CK',cokelat:'CK',ungu:'UG',navy:'NV',krem:'KR',cream:'KR',pink:'PK',mocca:'MC',maroon:'MN' };
+        const singleMap = {
+          hitam: 'HT', putih: 'PT', merah: 'MR', biru: 'BR', hijau: 'HJ',
+          kuning: 'KN', abu: 'AB', coklat: 'CK', cokelat: 'CK', ungu: 'UG',
+          navy: 'NV', krem: 'KR', cream: 'KR', pink: 'PK', mocca: 'MC', maroon: 'MN'
+        };
         const words = w.split(/[\s\-_/]+/).filter(Boolean);
         if (words.length >= 2) return words.slice(0, 3).map(word => word.charAt(0).toUpperCase()).join('').replace(/[^A-Z0-9]/g, '');
         return singleMap[words[0]] || words[0].toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 2);
@@ -1226,6 +1371,16 @@
         URL.revokeObjectURL(url);
       }
 
+      function updateUploadTargetLabels() {
+        const lbl = StorageAdapter.getPhotoModeLabel();
+        const badge = document.getElementById('adminStorageModeBadge');
+        if (badge) badge.textContent = StorageAdapter.getPhotoMode() === 'SUPABASE_STORAGE' ? 'Supabase Storage' : 'Drive';
+        const afLbl = document.getElementById('afUploadTargetLabel');
+        if (afLbl) afLbl.textContent = lbl;
+        const logoLbl = document.getElementById('logoUploadTargetLabel');
+        if (logoLbl) logoLbl.textContent = lbl;
+      }
+
       function renderHeader() {
         const s = state.settings;
         document.title = `${s.storeName} — Katalog & Kasir`;
@@ -1243,14 +1398,18 @@
           logoImgEl.src = formattedLogo;
           logoImgEl.classList.remove('hidden');
           logoFallbackEl.classList.add('hidden');
-          logoImgEl.onerror = () => { logoImgEl.classList.add('hidden'); logoFallbackEl.classList.remove('hidden'); };
+          logoImgEl.onerror = () => {
+            logoImgEl.classList.add('hidden');
+            logoFallbackEl.classList.remove('hidden');
+          };
         } else {
           logoImgEl.src = '';
           logoImgEl.classList.add('hidden');
           logoFallbackEl.classList.remove('hidden');
         }
         document.getElementById('businessTypeBadgeLabel').textContent = (PRESETS[s.businessType] || PRESETS.kustom).label;
-        document.getElementById('syncStatusBadge').innerHTML = isSupabaseMode()
+        const dbMode = StorageAdapter.getMode();
+        document.getElementById('syncStatusBadge').innerHTML = (dbMode === 'SUPABASE' && StorageAdapter.isSupabaseReady())
           ? '<i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-600"></i> Terhubung Supabase'
           : (getApiUrl()
               ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Terhubung Sheets'
@@ -1261,6 +1420,7 @@
         document.getElementById('floatingCartCount').textContent = String(qty);
         document.getElementById('floatingCartTotal').textContent = formatRupiah(total);
         document.getElementById('floatingCartBar').classList.toggle('hidden', qty === 0);
+        updateUploadTargetLabels();
         lucide.createIcons();
       }
 
@@ -1276,10 +1436,16 @@
           renderCategories();
           renderProducts();
         }));
+
         const modEl = document.getElementById('modelTabs');
         if (modEl) {
           if (activeCategory !== 'Semua') {
-            const modelsInCat = [...new Set(state.variants.filter(v => String(v.category || 'Umum').trim() === activeCategory).map(v => String(v.name || v.id_model || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+            const modelsInCat = [...new Set(
+              state.variants
+                .filter(v => String(v.category || 'Umum').trim() === activeCategory)
+                .map(v => String(v.name || v.id_model || '').trim())
+                .filter(Boolean)
+            )].sort((a, b) => a.localeCompare(b, 'id'));
             if (modelsInCat.length > 0) {
               if (activeModel !== 'Semua' && !modelsInCat.includes(activeModel)) activeModel = 'Semua';
               const allMods = ['Semua', ...modelsInCat];
@@ -1287,11 +1453,31 @@
               modEl.classList.remove('hidden');
               modEl.querySelectorAll('[data-mod]').forEach(btn => btn.addEventListener('click', () => {
                 activeModel = btn.getAttribute('data-mod');
-                renderCategories(); renderProducts();
+                renderCategories();
+                renderProducts();
               }));
-            } else { modEl.classList.add('hidden'); modEl.innerHTML = ''; }
-          } else { modEl.classList.add('hidden'); modEl.innerHTML = ''; }
+            } else {
+              modEl.classList.add('hidden');
+              modEl.innerHTML = '';
+            }
+          } else {
+            modEl.classList.add('hidden');
+            modEl.innerHTML = '';
+          }
         }
+      }
+
+      // Helper bersama untuk apply perubahan foto ke state lokal (semua ukuran warna sama)
+      function applyLocalPhotoUpdate(sku, newUrl) {
+        const targetVar = state.variants.find(x => String(x.sku || '').toUpperCase() === String(sku || '').toUpperCase());
+        if (!targetVar) return;
+        const mId = targetVar.id_model;
+        const wrn = String(targetVar.warna || '').toLowerCase();
+        state.variants.forEach(x => {
+          if (x.sku === targetVar.sku || (mId && x.id_model === mId && String(x.warna || '').toLowerCase() === wrn)) {
+            x.foto_url = newUrl;
+          }
+        });
       }
 
       function renderProducts() {
@@ -1313,7 +1499,9 @@
         grid.innerHTML = models.map(m => {
           if (!cardSelections[m.id_model]) cardSelections[m.id_model] = { ukuran: m.variants[0].ukuran || '', warna: m.variants[0].warna || '' };
           const sel = cardSelections[m.id_model];
-          const exact = m.variants.find(v => (v.ukuran || '') === sel.ukuran && (v.warna || '') === sel.warna) || m.variants.find(v => (v.warna || '') === sel.warna) || m.variants[0];
+          const exact = m.variants.find(v => (v.ukuran || '') === sel.ukuran && (v.warna || '') === sel.warna)
+            || m.variants.find(v => (v.warna || '') === sel.warna)
+            || m.variants[0];
           const colorPhotoVariant = m.variants.find(v => (v.warna || '') === sel.warna && v.foto_url) || null;
           const displayPhotoUrl = (exact && exact.foto_url) || (colorPhotoVariant && colorPhotoVariant.foto_url) || m.foto_url || '';
           const sizes = [...new Set(m.variants.map(v => v.ukuran).filter(Boolean))];
@@ -1322,6 +1510,13 @@
           return `<article class="bg-white rounded-2xl border border-[#cfe0f0] shadow-sm overflow-hidden flex flex-col">
             <div class="relative h-44 bg-stone-50 flex items-center justify-center border-b border-stone-100">
               <span class="absolute top-2.5 right-2.5 rounded-full ${totalStock <= 3 ? 'bg-amber-500' : 'bg-[#00529C]'} text-white px-2.5 py-0.5 text-[10px] font-bold">Stok: ${totalStock}</span>
+              ${adminPin ? `<div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-1 z-10">
+                <label class="inline-flex items-center gap-1 rounded-lg bg-stone-900/80 hover:bg-stone-900 text-white text-[10px] font-bold px-2 py-1 cursor-pointer shadow">
+                  <i data-lucide="camera" class="w-3 h-3"></i> Ganti Foto
+                  <input type="file" accept="image/*" class="hidden" data-card-photo-upload="${exact.sku}" />
+                </label>
+                ${exact.foto_url ? `<button type="button" data-card-photo-del="${exact.sku}" title="Hapus foto ini" class="inline-flex items-center justify-center rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-[10px] font-bold px-2 py-1 shadow">🗑</button>` : ''}
+              </div>` : ''}
               ${displayPhotoUrl ? `<img src="${formatGambarDrive(displayPhotoUrl)}" alt="${m.name}" loading="lazy" class="w-full h-full object-contain p-2" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-12 h-12 text-stone-300"></i>`}
             </div>
             <div class="p-3.5 flex-1 flex flex-col gap-2">
@@ -1345,6 +1540,51 @@
         }).join('');
         grid.querySelectorAll('[data-pcolor]').forEach(b => b.addEventListener('click', () => { const [id, c] = b.getAttribute('data-pcolor').split('||'); cardSelections[id].warna = c; renderProducts(); }));
         grid.querySelectorAll('[data-psize]').forEach(b => b.addEventListener('click', () => { const [id, sz] = b.getAttribute('data-psize').split('||'); cardSelections[id].ukuran = sz; renderProducts(); }));
+
+        // Upload foto langsung dari kartu produk (adaptif: Drive atau Supabase Storage)
+        grid.querySelectorAll('[data-card-photo-upload]').forEach(inp => inp.addEventListener('change', (e) => {
+          const sku = inp.getAttribute('data-card-photo-upload');
+          const file = e.target.files && e.target.files[0];
+          if (!file || !sku) return;
+          showToast(`Mengompres & mengunggah ${sku} ke ${StorageAdapter.getPhotoModeLabel()}...`);
+          compressImageFile(file, 800, 0.8).then(async (comp) => {
+            try {
+              const resp = await StorageAdapter.uploadPhoto({
+                sku, applyToSameColor: true,
+                base64: comp.base64, mimeType: comp.mimeType, fileName: comp.fileName || `${sku}.jpg`
+              });
+              if (resp && resp.status === 'ok' && resp.url) {
+                applyLocalPhotoUpdate(sku, resp.url);
+                saveState(); renderProducts();
+                showToast(resp.message || `Foto ${sku} berhasil diunggah!`);
+              } else {
+                showToast(resp?.message || 'Gagal unggah foto');
+              }
+            } catch (err) {
+              showToast('Error upload: ' + err.message);
+            }
+          }).catch(err => showToast('Gagal kompres foto: ' + err.message));
+        }));
+
+        // Hapus foto langsung dari kartu produk (adaptif: Drive atau Supabase Storage)
+        grid.querySelectorAll('[data-card-photo-del]').forEach(btn => btn.addEventListener('click', async () => {
+          const sku = btn.getAttribute('data-card-photo-del');
+          if (!confirm(`Hapus foto untuk SKU ${sku} (dan varian warna sama)?`)) return;
+          showToast(`Menghapus foto ${sku}...`);
+          try {
+            const resp = await StorageAdapter.deletePhoto({ sku, applyToSameColor: true });
+            if (resp && resp.status === 'ok') {
+              applyLocalPhotoUpdate(sku, '');
+              saveState(); renderProducts();
+              showToast(resp.message || 'Foto dihapus!');
+            } else {
+              showToast(resp?.message || 'Gagal hapus foto');
+            }
+          } catch (err) {
+            showToast('Error hapus foto: ' + err.message);
+          }
+        }));
+
         grid.querySelectorAll('[data-add-sku]').forEach(b => b.addEventListener('click', () => {
           const v = state.variants.find(x => x.sku === b.getAttribute('data-add-sku'));
           if (!v || v.stock <= 0) return;
@@ -1356,7 +1596,7 @@
         lucide.createIcons();
       }
 
-      document.getElementById('refreshSyncBtn').addEventListener('click', () => syncFromSheets(false));
+      document.getElementById('refreshSyncBtn').addEventListener('click', () => syncFromBackend(false));
 
       // === WIZARD ===
       function updateWizardColsPreview() {
@@ -1405,8 +1645,7 @@
           bahan: document.getElementById('wizColBahan').checked, detail_ukuran: document.getElementById('wizColDetail').checked,
           berat: document.getElementById('wizColBerat').checked, grosir: document.getElementById('wizColGrosir').checked
         });
-        downloadCsv(`template-sheets-${selectedPresetId}.csv`, headers.join(',') + '
-');
+        downloadCsv(`template-sheets-${selectedPresetId}.csv`, headers.join(',') + '\r\n');
         showToast('Template CSV berhasil diunduh!');
       });
       document.getElementById('wizApplyBtn').addEventListener('click', async () => {
@@ -1425,7 +1664,7 @@
         if (document.getElementById('wizLoadSampleCheck').checked) { state.variants = JSON.parse(JSON.stringify(PRESETS[selectedPresetId].samples)); state.cart = []; }
         saveState(); renderHeader(); renderCategories(); renderProducts();
         document.getElementById('wizardModal').classList.add('hidden');
-        if (getApiUrl()) await syncFromSheets(false);
+        if (StorageAdapter.hasRemoteBackend()) await syncFromBackend(false);
         else showToast('Pengaturan toko diterapkan!');
       });
 
@@ -1440,8 +1679,7 @@
         lines.push('', `*Total: ${formatRupiah(subtotal)}*`, `Metode: ${deliveryMethod === 'cod' ? 'Minta Diantar' : 'Ambil di Toko'}`, `Nama: ${name}`);
         if (deliveryMethod === 'cod') lines.push(`Alamat: ${addr}`);
         if (note) lines.push(`Catatan: ${note}`);
-        return lines.join('
-');
+        return lines.join('\n');
       }
       function renderCartModal() {
         const empty = state.cart.length === 0;
@@ -1482,18 +1720,23 @@
         const buyerNote = document.getElementById('buyerNote').value.trim();
         const itemsCopy = state.cart.slice();
         const msg = buildWaMessage();
-        if (getApiUrl()) {
+        if (StorageAdapter.hasRemoteBackend()) {
           showToast('Menyimpan pesanan ke database...');
           try {
-            const resp = await apiPost({ action: 'order', orderId, buyerName, deliveryMethod, buyerAddress, buyerNote, items: itemsCopy });
+            const resp = await StorageAdapter.saveOrder({ orderId, buyerName, deliveryMethod, buyerAddress, buyerNote, items: itemsCopy });
             if (resp && resp.status === 'out_of_stock') { showToast(resp.message || 'Stok tidak mencukupi!'); return; }
-          } catch (err) { showToast('Peringatan: gagal simpan ke server, tetap lanjut ke WA'); }
+          } catch (err) {
+            showToast('Peringatan: gagal simpan ke server, tetap lanjut ke WA');
+          }
         }
-        itemsCopy.forEach(item => { const v = state.variants.find(x => x.sku === item.sku); if (v) v.stock = Math.max(0, (Number(v.stock) || 0) - item.qty); });
+        itemsCopy.forEach(item => {
+          const v = state.variants.find(x => x.sku === item.sku);
+          if (v) v.stock = Math.max(0, (Number(v.stock) || 0) - item.qty);
+        });
         const nowMs = Date.now();
+        const expiresAt = new Date(nowMs + 24 * 60 * 60 * 1000).toISOString();
         state.orders.unshift({
-          orderId, date: new Date(nowMs).toISOString().slice(0, 10), createdAt: new Date(nowMs).toISOString(),
-          expiresAt: new Date(nowMs + 24 * 60 * 60 * 1000).toISOString(),
+          orderId, date: new Date(nowMs).toISOString().slice(0, 10), createdAt: new Date(nowMs).toISOString(), expiresAt,
           status: 'KEEP', buyerName, deliveryMethod, buyerAddress, buyerNote,
           items: itemsCopy.map(c => ({ sku: c.sku, name: c.name, ukuran: c.ukuran || '', warna: c.warna || '', price: c.price, qty: c.qty })),
           totalQty: itemsCopy.reduce((s, c) => s + c.qty, 0),
@@ -1502,18 +1745,20 @@
         state.cart = []; saveState(); renderHeader(); renderProducts(); document.getElementById('cartModal').classList.add('hidden');
         showToast(`Barang di-KEEP 24 jam (${orderId}). Lanjut konfirmasi ke WA!`);
         window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-        if (getApiUrl()) syncFromSheets(true);
+        if (StorageAdapter.hasRemoteBackend()) syncFromBackend(true);
       });
 
-      // === PENCARIAN ===
+      // === PENCARIAN KATALOG PELANGGAN ===
       document.getElementById('searchInput').addEventListener('input', e => {
         searchQuery = e.target.value;
         document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
         renderProducts();
       });
       document.getElementById('clearSearchBtn').addEventListener('click', () => {
-        searchQuery = ''; document.getElementById('searchInput').value = '';
-        document.getElementById('clearSearchBtn').classList.add('hidden'); renderProducts();
+        searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('clearSearchBtn').classList.add('hidden');
+        renderProducts();
       });
       document.getElementById('resetFilterBtn').addEventListener('click', () => {
         searchQuery = ''; activeCategory = 'Semua'; activeModel = 'Semua';
@@ -1535,13 +1780,35 @@
         const lowOnly = document.getElementById('filterLowStockCheck').checked;
         const list = state.variants.filter(v => (!lowOnly || (Number(v.stock) || 0) <= 3) && `${v.sku} ${v.name} ${v.ukuran} ${v.warna}`.toLowerCase().includes(q));
         const el = document.getElementById('manageSkuList');
-        el.innerHTML = list.length ? list.map(v => `<div class="flex items-center justify-between gap-2 bg-stone-50 border border-stone-200 rounded-xl p-2 text-[11px]"><div class="min-w-0"><p class="font-bold text-stone-900 truncate">${v.name}</p><p class="text-[10px] text-stone-500">${v.sku} &bull; ${formatRupiah(v.price)} &bull; <span class="${v.stock <= 3 ? 'text-rose-600 font-bold' : ''}">Stok: ${v.stock}</span></p></div><div class="flex items-center gap-1 shrink-0"><button type="button" data-qadj="${v.sku}||-1" class="w-6 h-6 rounded bg-stone-200 text-stone-800 font-bold text-[11px]">-</button><button type="button" data-qadj="${v.sku}||1" class="w-6 h-6 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">+</button><button type="button" data-aed="${v.sku}" class="px-2 py-1 rounded bg-[#00529C] text-white font-bold text-[10px]">Edit</button><button type="button" data-adel="${v.sku}" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">Hapus</button></div></div>`).join('') : '<p class="text-center text-xs text-stone-400 py-4">Tidak ada produk yang cocok.</p>';
+        el.innerHTML = list.length ? list.map(v => `<div class="flex items-center justify-between gap-2 bg-stone-50 border border-stone-200 rounded-xl p-2 text-[11px]"><div class="min-w-0"><p class="font-bold text-stone-900 truncate">${v.name}</p><p class="text-[10px] text-stone-500">${v.sku} &bull; ${formatRupiah(v.price)} &bull; <span class="${v.stock <= 3 ? 'text-rose-600 font-bold' : ''}">Stok: ${v.stock}</span></p></div><div class="flex items-center gap-1 shrink-0"><button type="button" data-qadj="${v.sku}||-1" class="w-6 h-6 rounded bg-stone-200 text-stone-800 font-bold text-[11px]">-</button><button type="button" data-qadj="${v.sku}||1" class="w-6 h-6 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">+</button><label title="Unggah foto produk (${StorageAdapter.getPhotoModeLabel()})" class="px-2 py-1 rounded bg-amber-400 hover:bg-amber-300 text-stone-900 font-bold text-[10px] cursor-pointer">📷<input type="file" accept="image/*" class="hidden" data-adm-photo="${v.sku}" /></label><button type="button" data-aed="${v.sku}" class="px-2 py-1 rounded bg-[#00529C] text-white font-bold text-[10px]">Edit</button><button type="button" data-adel="${v.sku}" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">Hapus</button></div></div>`).join('') : '<p class="text-center text-xs text-stone-400 py-4">Tidak ada produk yang cocok.</p>';
         el.querySelectorAll('[data-aed]').forEach(b => b.addEventListener('click', () => openAdminForm(b.getAttribute('data-aed'))));
+
+        // Upload foto dari daftar produk admin (adaptif: Drive atau Supabase Storage)
+        el.querySelectorAll('[data-adm-photo]').forEach(inp => inp.addEventListener('change', (e) => {
+          const sku = inp.getAttribute('data-adm-photo');
+          const file = e.target.files && e.target.files[0];
+          if (!file || !sku) return;
+          showToast(`Mengompres & mengunggah ${sku} ke ${StorageAdapter.getPhotoModeLabel()}...`);
+          compressImageFile(file, 800, 0.8).then(async (comp) => {
+            try {
+              const resp = await StorageAdapter.uploadPhoto({
+                sku, applyToSameColor: true,
+                base64: comp.base64, mimeType: comp.mimeType, fileName: comp.fileName || `${sku}.jpg`
+              });
+              if (resp && resp.status === 'ok' && resp.url) {
+                applyLocalPhotoUpdate(sku, resp.url);
+                saveState(); renderProducts(); renderAdminProducts();
+                showToast(resp.message || `Foto ${sku} berhasil diunggah!`);
+              } else showToast(resp?.message || 'Gagal unggah foto');
+            } catch (err) { showToast('Error upload: ' + err.message); }
+          }).catch(err => showToast('Gagal kompres foto: ' + err.message));
+        }));
+
         el.querySelectorAll('[data-qadj]').forEach(b => b.addEventListener('click', async () => {
           const [sku, dStr] = b.getAttribute('data-qadj').split('||');
           const delta = Number(dStr) || 0;
-          if (getApiUrl()) {
-            const resp = await apiPost({ action: 'admin_adjust_stock', pin: adminPin, sku, delta });
+          if (StorageAdapter.hasRemoteBackend()) {
+            const resp = await StorageAdapter.adjustStock(sku, delta);
             if (resp && resp.status === 'ok') {
               const v = state.variants.find(x => x.sku === sku);
               if (v) v.stock = resp.stock;
@@ -1555,9 +1822,9 @@
         el.querySelectorAll('[data-adel]').forEach(b => b.addEventListener('click', async () => {
           const sku = b.getAttribute('data-adel');
           if (!confirm(`Hapus SKU ${sku}?`)) return;
-          if (getApiUrl()) {
-            const resp = await apiPost({ action: 'admin_delete_product', pin: adminPin, sku });
-            if (!resp || resp.status !== 'ok') { showToast(resp?.message || 'Gagal hapus'); return; }
+          if (StorageAdapter.hasRemoteBackend()) {
+            const resp = await StorageAdapter.deleteProduct(sku);
+            if (!resp || resp.status !== 'ok') { showToast(resp?.message || 'Gagal hapus di database'); return; }
           }
           state.variants = state.variants.filter(x => x.sku !== sku);
           saveState(); renderCategories(); renderProducts(); renderAdminProducts(); showToast(`SKU ${sku} dihapus`);
@@ -1573,6 +1840,7 @@
       }
       function openAdminForm(sku) {
         document.getElementById('afUploadStatus').classList.add('hidden');
+        updateUploadTargetLabels();
         if (!sku) {
           document.getElementById('adminFormTitle').textContent = 'Tambah Produk Baru';
           ['afSku','afIdModel','afCategory','afName','afBahan','afUkuran','afWarna','afPrice','afStock','afBerat','afDetailUkuran','afFotoUrl'].forEach(id => document.getElementById(id).value = '');
@@ -1599,23 +1867,28 @@
         showToast(`SKU dibuat: ${autoSku}`);
       });
 
+      // Upload foto di form Tambah/Edit Produk (adaptif: Drive atau Supabase Storage)
       document.getElementById('afPhotoFile').addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const stEl = document.getElementById('afUploadStatus');
-        stEl.textContent = 'Mengompres & mengunggah foto...';
+        stEl.textContent = `Mengompres & mengunggah ke ${StorageAdapter.getPhotoModeLabel()}...`;
         stEl.classList.remove('hidden');
         compressImageFile(file, 800, 0.8).then(async (comp) => {
           try {
             const formSku = document.getElementById('afSku').value.trim().toUpperCase().replace(/\s+/g, '-');
-            const resp = await uploadPhotoUnified({ sku: formSku, comp, applyToSameColor: true });
+            const resp = await StorageAdapter.uploadPhoto({
+              sku: formSku, applyToSameColor: true,
+              base64: comp.base64, mimeType: comp.mimeType,
+              fileName: comp.fileName || (formSku ? `${formSku}.jpg` : `foto_${Date.now()}.jpg`)
+            });
             if (resp && resp.status === 'ok' && resp.url) {
               document.getElementById('afFotoUrl').value = resp.url;
               stEl.textContent = resp.message || 'Foto berhasil diunggah!';
-              showToast(resp.message || 'Foto berhasil diunggah!');
+              showToast('Foto berhasil diunggah!');
             } else stEl.textContent = resp?.message || 'Gagal unggah foto';
           } catch (err) { stEl.textContent = 'Error upload: ' + err.message; }
-        });
+        }).catch(err => { stEl.textContent = 'Gagal kompres foto: ' + err.message; });
       });
 
       function renderManageModal() {
@@ -1630,17 +1903,20 @@
         document.getElementById('settingPromoText').value = state.settings.promoText;
         document.getElementById('settingLogoUrl').value = state.settings.logoUrl || '';
         document.getElementById('settingApiUrl').value = state.settings.apiUrl || '';
+        document.getElementById('settingPhotoStorageMode').value = state.settings.photoStorageMode || 'AUTO';
         document.getElementById('userDbSwitchWrap').classList.toggle('hidden', !state.settings.showDbOptionToUsers);
         document.getElementById('settingDbModeUser').value = state.settings.dbMode || 'SHEETS';
         document.getElementById('settingNewPin').value = '';
         document.getElementById('settingNewPinConfirm').value = '';
+        updateUploadTargetLabels();
         updateSettingLogoPreview();
         renderKeepOrders(); renderAdminProducts(); renderOrdersRecap(); setAdminTab(activeAdminTab); lucide.createIcons();
       }
 
       document.getElementById('openManageBtn').addEventListener('click', (e) => {
         if (!adminPin) { e.preventDefault(); e.stopPropagation(); return; }
-        renderManageModal(); document.getElementById('manageModal').classList.remove('hidden');
+        renderManageModal();
+        document.getElementById('manageModal').classList.remove('hidden');
       });
       document.getElementById('closeManageModalBtn').addEventListener('click', () => document.getElementById('manageModal').classList.add('hidden'));
       document.querySelectorAll('.admin-tab-btn').forEach(b => b.addEventListener('click', () => setAdminTab(b.getAttribute('data-admin-tab'))));
@@ -1651,11 +1927,12 @@
       document.getElementById('adminQuickAddBtn').addEventListener('click', () => { activeAdminTab = 'produk'; renderManageModal(); document.getElementById('manageModal').classList.remove('hidden'); openAdminForm(''); });
 
       document.getElementById('afSaveProductBtn').addEventListener('click', async () => {
-        const sku = document.getElementById('afSku').value.trim().toUpperCase().replace(/\s+/g, '-') || generateAutoSku();
+        const sku = document.getElementById('afSku').value.trim().toUpperCase().replace(/\s+/g, '-');
         const name = document.getElementById('afName').value.trim();
         if (!name) { showToast('Nama Produk wajib diisi'); return; }
+        const finalSku = sku || generateAutoSku();
         const prod = {
-          sku, id_model: document.getElementById('afIdModel').value.trim() || sku.toLowerCase(),
+          sku: finalSku, id_model: document.getElementById('afIdModel').value.trim() || finalSku.toLowerCase(),
           category: document.getElementById('afCategory').value.trim() || 'Umum', name,
           bahan: document.getElementById('afBahan').value.trim(), ukuran: document.getElementById('afUkuran').value.trim(),
           warna: document.getElementById('afWarna').value.trim(), price: Number(document.getElementById('afPrice').value) || 0,
@@ -1663,12 +1940,12 @@
           detail_ukuran: document.getElementById('afDetailUkuran').value.trim(), foto_url: document.getElementById('afFotoUrl').value.trim(),
           sync_stok_fisik: true
         };
-        if (getApiUrl()) {
+        if (StorageAdapter.hasRemoteBackend()) {
           showToast('Menyimpan ke database...');
-          const resp = await apiPost({ action: 'admin_save_product', pin: adminPin, product: prod });
-          if (!resp || resp.status !== 'ok') { showToast(resp?.message || 'Gagal simpan'); return; }
+          const resp = await StorageAdapter.saveProduct(prod);
+          if (!resp || resp.status !== 'ok') { showToast(resp?.message || 'Gagal simpan ke database'); return; }
         }
-        const idx = state.variants.findIndex(x => x.sku === sku);
+        const idx = state.variants.findIndex(x => x.sku === finalSku);
         if (idx >= 0) state.variants[idx] = prod; else state.variants.push(prod);
         saveState(); renderCategories(); renderProducts(); renderAdminProducts();
         document.getElementById('adminProductFormWrap').classList.add('hidden');
@@ -1682,32 +1959,71 @@
         previewFallback.textContent = nameVal.charAt(0).toUpperCase() || 'T';
         const formatted = formatGambarDrive(document.getElementById('settingLogoUrl').value.trim());
         if (formatted) {
-          previewImg.src = formatted; previewImg.classList.remove('hidden'); previewFallback.classList.add('hidden');
+          previewImg.src = formatted;
+          previewImg.classList.remove('hidden');
+          previewFallback.classList.add('hidden');
           previewImg.onerror = () => { previewImg.classList.add('hidden'); previewFallback.classList.remove('hidden'); };
-        } else { previewImg.src = ''; previewImg.classList.add('hidden'); previewFallback.classList.remove('hidden'); }
+        } else {
+          previewImg.src = '';
+          previewImg.classList.add('hidden');
+          previewFallback.classList.remove('hidden');
+        }
       }
       document.getElementById('settingStoreName').addEventListener('input', updateSettingLogoPreview);
       document.getElementById('settingLogoUrl').addEventListener('input', updateSettingLogoPreview);
+      document.getElementById('settingPhotoStorageMode').addEventListener('change', (e) => {
+        state.settings.photoStorageMode = e.target.value;
+        saveState();
+        updateUploadTargetLabels();
+      });
       document.getElementById('settingLogoClearBtn').addEventListener('click', () => {
         document.getElementById('settingLogoUrl').value = '';
         document.getElementById('settingLogoStatus').classList.add('hidden');
         updateSettingLogoPreview();
       });
+
+      // Upload Logo Toko (adaptif: Google Drive atau Supabase Storage)
       document.getElementById('settingLogoFile').addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const stEl = document.getElementById('settingLogoStatus');
-        stEl.textContent = 'Mengompres & mengunggah logo...';
+        stEl.textContent = `Mengunggah logo ke ${StorageAdapter.getPhotoModeLabel()}...`;
         stEl.classList.remove('hidden');
-        compressImageFile(file, 400, 0.8).then(async (comp) => {
+        compressImageFile(file, 512, 0.85).then(async (comp) => {
           try {
-            const resp = await uploadPhotoUnified({ sku: '', comp, applyToSameColor: false });
-            if (resp && resp.status === 'ok' && resp.url) {
-              document.getElementById('settingLogoUrl').value = resp.url;
-              stEl.textContent = resp.message || 'Logo berhasil diunggah!';
-              updateSettingLogoPreview();
-            } else stEl.textContent = resp?.message || 'Gagal unggah logo';
-          } catch (err) { stEl.textContent = 'Error upload logo: ' + err.message; }
+            if (StorageAdapter.getPhotoMode() === 'SUPABASE_STORAGE' && StorageAdapter.isSupabaseReady()) {
+              const resp = await StorageAdapter.uploadPhoto({
+                isLogo: true, base64: comp.base64, mimeType: comp.mimeType, fileName: comp.fileName
+              });
+              if (resp && resp.status === 'ok' && resp.url) {
+                document.getElementById('settingLogoUrl').value = resp.url;
+                state.settings.logoUrl = resp.url;
+                saveState(); renderHeader(); updateSettingLogoPreview();
+                stEl.textContent = 'Logo berhasil diunggah ke Supabase Storage!';
+                showToast('Logo berhasil diunggah ke Supabase Storage!');
+                return;
+              }
+              stEl.textContent = resp?.message || 'Gagal unggah logo ke Supabase Storage';
+              return;
+            }
+            if (getApiUrl() && adminPin) {
+              const resp = await StorageAdapter.uploadPhoto({
+                isLogo: true, base64: comp.base64, mimeType: comp.mimeType, fileName: comp.fileName
+              });
+              if (resp && resp.status === 'ok' && resp.url) {
+                document.getElementById('settingLogoUrl').value = resp.url;
+                stEl.textContent = 'Logo berhasil diunggah ke Google Drive!';
+                updateSettingLogoPreview();
+                showToast('Logo toko berhasil diunggah!');
+                return;
+              }
+            }
+          } catch (err) {}
+          document.getElementById('settingLogoUrl').value = comp.dataUrl;
+          stEl.textContent = 'Logo dimuat dari perangkat (klik Simpan Pengaturan).';
+          updateSettingLogoPreview();
+        }).catch(() => {
+          stEl.textContent = 'Gagal memproses file logo.';
         });
       });
 
@@ -1725,36 +2041,53 @@
         const nextPromoText = document.getElementById('settingPromoText').value.trim();
         const nextLogoUrl = document.getElementById('settingLogoUrl').value.trim();
         const nextApiUrl = document.getElementById('settingApiUrl').value.trim();
+        const nextPhotoMode = document.getElementById('settingPhotoStorageMode').value || 'AUTO';
+        state.settings.photoStorageMode = nextPhotoMode;
         if (state.settings.showDbOptionToUsers) {
           const chosenDb = document.getElementById('settingDbModeUser').value;
-          if (chosenDb === 'SUPABASE' && (!state.settings.supabaseUrl || !state.settings.supabaseAnonKey)) {
+          if (chosenDb === 'SUPABASE' && !StorageAdapter.isSupabaseReady()) {
             showToast('Mode Supabase belum dikonfigurasi oleh Super Admin.'); return;
           }
           state.settings.dbMode = chosenDb;
         }
-        if (getApiUrl() && prevPin) {
+        const hasRemote = (StorageAdapter.getMode() === 'SUPABASE' && StorageAdapter.isSupabaseReady()) || Boolean(nextApiUrl || getApiUrl());
+        if (hasRemote && prevPin) {
+          const targetUrl = nextApiUrl || getApiUrl();
           try {
-            if (newPin) {
-              showToast('Mengganti PIN di server...');
-              const pinResp = await apiPost({ action: 'admin_change_pin', pin: prevPin, newPin });
-              if (!pinResp || pinResp.status !== 'ok') { showToast('Gagal ganti PIN: ' + (pinResp?.message || 'PIN lama tidak cocok')); return; }
-              adminPin = newPin; sessionStorage.setItem(APP_CONFIG.adminSessionKey, newPin);
+            if (newPin && StorageAdapter.getMode() === 'SHEETS' && targetUrl) {
+              showToast('Memverifikasi & mengganti PIN di Google Sheets...');
+              const pinResp = await apiPost({ action: 'admin_change_pin', pin: prevPin, newPin }, targetUrl);
+              if (!pinResp || pinResp.status !== 'ok') { showToast('Gagal ganti PIN: ' + (pinResp?.message || 'PIN lama tidak cocok di server')); return; }
+              adminPin = newPin;
+              sessionStorage.setItem(APP_CONFIG.adminSessionKey, newPin);
               state.settings.adminPinLocal = newPin;
               document.getElementById('settingNewPin').value = '';
               document.getElementById('settingNewPinConfirm').value = '';
             }
-            const setResp = await apiPost({ action: 'admin_save_settings', pin: adminPin, settings: { storeName: nextStoreName, waNumber: nextWaNumber, promoText: nextPromoText, logoUrl: nextLogoUrl } });
+            const settingsPayload = { storeName: nextStoreName, waNumber: nextWaNumber, promoText: nextPromoText, logoUrl: nextLogoUrl };
+            if (newPin && StorageAdapter.getMode() === 'SUPABASE') {
+              settingsPayload.adminPin = newPin;
+              adminPin = newPin;
+              sessionStorage.setItem(APP_CONFIG.adminSessionKey, newPin);
+              state.settings.adminPinLocal = newPin;
+              document.getElementById('settingNewPin').value = '';
+              document.getElementById('settingNewPinConfirm').value = '';
+            }
+            const setResp = await StorageAdapter.saveSettings(settingsPayload, targetUrl);
             if (!setResp || setResp.status !== 'ok') { showToast('Gagal simpan: ' + (setResp?.message || 'Akses ditolak')); return; }
             state.settings.storeName = nextStoreName; state.settings.waNumber = nextWaNumber; state.settings.promoText = nextPromoText; state.settings.logoUrl = nextLogoUrl; state.settings.apiUrl = nextApiUrl;
             saveState(); renderHeader();
-            showToast(newPin ? 'Pengaturan & PIN Admin baru tersimpan!' : (setResp?.message || 'Pengaturan tersimpan!'));
-          } catch (e) { showToast('Gagal terhubung ke server: ' + e.message); }
+            showToast(newPin ? 'Pengaturan & PIN Admin baru tersinkron!' : (setResp?.message || 'Pengaturan tersimpan!'));
+          } catch (e) {
+            showToast('Gagal terhubung ke server. Perubahan PIN dibatalkan.');
+          }
         } else {
           state.settings.storeName = nextStoreName; state.settings.waNumber = nextWaNumber; state.settings.promoText = nextPromoText; state.settings.logoUrl = nextLogoUrl; state.settings.apiUrl = nextApiUrl;
           if (newPin) {
             state.settings.adminPinLocal = newPin; adminPin = newPin;
             sessionStorage.setItem(APP_CONFIG.adminSessionKey, newPin);
-            document.getElementById('settingNewPin').value = ''; document.getElementById('settingNewPinConfirm').value = '';
+            document.getElementById('settingNewPin').value = '';
+            document.getElementById('settingNewPinConfirm').value = '';
           }
           saveState(); renderHeader();
           showToast(newPin ? 'Pengaturan & PIN Admin baru tersimpan (Mode Lokal)!' : 'Pengaturan tersimpan!');
@@ -1764,8 +2097,7 @@
       document.getElementById('exportOrdersCsvBtn').addEventListener('click', () => {
         if (!state.orders.length) { showToast('Belum ada transaksi'); return; }
         const rows = [['order_id,date,buyer,qty,total'].join(','), ...state.orders.map(o => `${o.orderId},${o.date},"${o.buyerName}",${o.totalQty},${o.grandTotal}`)];
-        downloadCsv(`rekap-transaksi-${new Date().toISOString().slice(0,10)}.csv`, rows.join('
-'));
+        downloadCsv(`rekap-transaksi-${new Date().toISOString().slice(0,10)}.csv`, rows.join('\r\n'));
         showToast('Rekap CSV diunduh!');
       });
       document.getElementById('clearOrdersBtn').addEventListener('click', () => {
@@ -1773,21 +2105,17 @@
       });
 
       async function checkPin(val, ok, err) {
-        if (getApiUrl()) {
-          try {
-            const resp = await apiPost({ action: 'admin_verify', pin: val });
-            if (resp && resp.status === 'ok') {
-              adminPin = val; state.settings.adminPinLocal = val;
-              sessionStorage.setItem(APP_CONFIG.adminSessionKey, val);
-              saveState(); ok(); return;
-            }
-            err(resp?.message || 'PIN Admin salah'); return;
-          } catch (e) { err('Gagal terhubung ke server: ' + e.message); return; }
+        try {
+          const resp = await StorageAdapter.verifyAdminPin(val);
+          if (resp && resp.status === 'ok') {
+            adminPin = val; state.settings.adminPinLocal = val;
+            sessionStorage.setItem(APP_CONFIG.adminSessionKey, val);
+            saveState(); ok(); return;
+          }
+          err(resp?.message || 'PIN Admin salah');
+        } catch (e) {
+          err('Gagal terhubung ke server database.');
         }
-        const customPin = (state.settings && state.settings.adminPinLocal) ? String(state.settings.adminPinLocal).trim() : '';
-        const expectedPin = customPin || APP_CONFIG.defaultAdminPin;
-        if (val === expectedPin) { adminPin = val; sessionStorage.setItem(APP_CONFIG.adminSessionKey, val); ok(); }
-        else err('PIN salah (Mode Lokal)');
       }
       document.getElementById('adminPinSubmitBtn').addEventListener('click', () => checkPin(document.getElementById('adminPinInput').value.trim(), () => { renderManageModal(); showToast('Mode Admin Aktif'); }, m => { const e = document.getElementById('adminPinError'); e.textContent = m; e.classList.remove('hidden'); }));
       document.getElementById('openAdminMenuBtn').addEventListener('click', () => { pendingAdminTarget = null; const u = Boolean(adminPin); document.getElementById('adminLoginFormView').classList.toggle('hidden', u); document.getElementById('adminLoggedInView').classList.toggle('hidden', !u); document.getElementById('adminLoginModal').classList.remove('hidden'); ensureCatalogVisible(); });
@@ -1834,7 +2162,9 @@
       }
       function getCashierExactVariant(model) {
         if (!model || !model.variants.length) return null;
-        return model.variants.find(v => (v.warna || '') === activeCashierColor && (v.ukuran || '') === activeCashierSize) || model.variants.find(v => (v.warna || '') === activeCashierColor) || model.variants[0];
+        return model.variants.find(v => (v.warna || '') === activeCashierColor && (v.ukuran || '') === activeCashierSize)
+          || model.variants.find(v => (v.warna || '') === activeCashierColor)
+          || model.variants[0];
       }
       function renderCashierVariantPicker() {
         const model = groupModels().find(m => m.id_model === activeCashierModelId);
@@ -1960,16 +2290,19 @@
         document.getElementById('cashierModal').classList.remove('hidden');
         setTimeout(() => document.getElementById('cashierSearchInput').focus(), 120);
       }
-      document.getElementById('openCashierBtn').addEventListener('click', (e) => { if (!adminPin) { e.preventDefault(); e.stopPropagation(); return; } openCashierModal(); });
+      document.getElementById('openCashierBtn').addEventListener('click', (e) => {
+        if (!adminPin) { e.preventDefault(); e.stopPropagation(); return; }
+        openCashierModal();
+      });
       document.getElementById('closeCashierModalBtn').addEventListener('click', () => document.getElementById('cashierModal').classList.add('hidden'));
       document.getElementById('cashierClearCartBtn').addEventListener('click', () => { cashierCart = []; renderCashierCart(); });
       document.getElementById('cashierSubmitBtn').addEventListener('click', async () => {
         const orderId = 'KSR-' + Date.now().toString().slice(-6);
         const itemsCopy = cashierCart.slice();
-        if (getApiUrl()) {
-          showToast('Mencatat transaksi...');
+        if (StorageAdapter.hasRemoteBackend()) {
+          showToast('Mencatat transaksi ke database...');
           try {
-            const resp = await apiPost({ action: 'order', orderId, buyerName: 'Kasir Toko', deliveryMethod: 'pickup', items: itemsCopy });
+            const resp = await StorageAdapter.saveOrder({ orderId, buyerName: 'Kasir Toko', deliveryMethod: 'pickup', items: itemsCopy });
             if (resp && resp.status === 'out_of_stock') { showToast(resp.message); return; }
           } catch (e) { showToast('Gagal sync server, disimpan lokal'); }
         }
@@ -2005,13 +2338,16 @@
           if (o.status === 'KEEP' && o.expiresAt && new Date(o.expiresAt).getTime() <= now) {
             o.status = 'EXPIRED';
             if (Array.isArray(o.items)) o.items.forEach(item => { const v = state.variants.find(x => x.sku === item.sku); if (v) v.stock = (Number(v.stock) || 0) + (Number(item.qty) || 0); });
+            if (StorageAdapter.getMode() === 'SUPABASE' && StorageAdapter.isSupabaseReady()) {
+              StorageAdapter.updateOrderStatus(o.orderId, 'EXPIRED').catch(() => {});
+            }
             releasedCount++; changed = true;
           }
         });
         if (changed) {
           saveState(); renderProducts(); renderHeader();
           if (!document.getElementById('manageModal').classList.contains('hidden')) { renderKeepOrders(); renderAdminProducts(); renderOrdersRecap(); }
-          if (getApiUrl() && adminPin) apiPost({ action: 'admin_release_expired', pin: adminPin }).catch(() => {});
+          if (getApiUrl() && adminPin && StorageAdapter.getMode() === 'SHEETS') apiPost({ action: 'admin_release_expired', pin: adminPin }).catch(() => {});
           showToast(`${releasedCount} pesanan KEEP lewat 24 jam — stok dikembalikan!`);
         } else if (showFeedback) showToast('Tidak ada pesanan KEEP yang kedaluwarsa saat ini.');
       }
@@ -2048,7 +2384,7 @@
           const oid = btn.getAttribute('data-keep-approve');
           const order = state.orders.find(x => x.orderId === oid); if (!order) return;
           order.status = 'LOCKED'; saveState(); renderKeepOrders(); renderOrdersRecap();
-          if (getApiUrl() && adminPin) apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId: oid, status: 'LOCKED' }).catch(() => {});
+          if (StorageAdapter.hasRemoteBackend() && adminPin) StorageAdapter.updateOrderStatus(oid, 'LOCKED').catch(() => {});
           showToast(`Pesanan ${oid} disetujui!`);
         }));
         listEl.querySelectorAll('[data-keep-cancel]').forEach(btn => btn.addEventListener('click', () => {
@@ -2057,7 +2393,7 @@
           order.status = 'CANCELLED';
           if (Array.isArray(order.items)) order.items.forEach(item => { const v = state.variants.find(x => x.sku === item.sku); if (v) v.stock = (Number(v.stock) || 0) + (Number(item.qty) || 0); });
           saveState(); renderProducts(); renderHeader(); renderKeepOrders(); renderAdminProducts(); renderOrdersRecap();
-          if (getApiUrl() && adminPin) apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId: oid, status: 'CANCELLED' }).catch(() => {});
+          if (StorageAdapter.hasRemoteBackend() && adminPin) StorageAdapter.updateOrderStatus(oid, 'CANCELLED').catch(() => {});
           showToast(`Pesanan ${oid} dibatalkan & stok kembali.`);
         }));
       }
@@ -2070,9 +2406,11 @@
       resetCatalogView();
       lucide.createIcons();
       setInterval(() => processExpiredKeepOrders(false), 60000);
-      if (getApiUrl()) syncFromSheets(true);
+      if (StorageAdapter.hasRemoteBackend()) syncFromBackend(true);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && getApiUrl() && (Date.now() - lastSyncAt > 15000)) syncFromSheets(true);
+        if (document.visibilityState === 'visible' && StorageAdapter.hasRemoteBackend() && (Date.now() - lastSyncAt > 15000)) {
+          syncFromBackend(true);
+        }
       });
 
       // === PEMICU RAHASIA SUPER ADMIN (Ketuk Nama Toko 4x Cepat) ===
@@ -2103,7 +2441,11 @@
       document.getElementById('superDbMode').addEventListener('change', toggleSuperAdminDbFields);
       document.getElementById('closeSuperPinBtn').addEventListener('click', () => document.getElementById('superPinModal').classList.add('hidden'));
       document.getElementById('closeSuperAdminBtn').addEventListener('click', () => document.getElementById('superAdminModal').classList.add('hidden'));
-      document.getElementById('superPinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('superPinSubmitBtn').click(); } });
+
+      document.getElementById('superPinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('superPinSubmitBtn').click(); }
+      });
+
       document.getElementById('superPinSubmitBtn').addEventListener('click', () => {
         const val = document.getElementById('superPinInput').value.trim();
         if (val !== APP_CONFIG.superAdminPin) {
@@ -2117,6 +2459,8 @@
         document.getElementById('superSheetsUrl').value = state.settings.apiUrl || '';
         document.getElementById('superSupabaseUrl').value = state.settings.supabaseUrl || '';
         document.getElementById('superSupabaseKey').value = state.settings.supabaseAnonKey || '';
+        document.getElementById('superSupabaseBucket').value = state.settings.supabaseBucket || APP_CONFIG.defaultSupabaseBucket;
+        document.getElementById('superPhotoStorageMode').value = state.settings.photoStorageMode || 'AUTO';
         document.getElementById('superShowDbToUsers').checked = Boolean(state.settings.showDbOptionToUsers);
         toggleSuperAdminDbFields();
         document.getElementById('superAdminModal').classList.remove('hidden');
@@ -2127,6 +2471,8 @@
         const mode = document.getElementById('superDbMode').value;
         const supaUrl = document.getElementById('superSupabaseUrl').value.trim();
         const supaKey = document.getElementById('superSupabaseKey').value.trim();
+        const supaBucket = document.getElementById('superSupabaseBucket').value.trim() || APP_CONFIG.defaultSupabaseBucket;
+        const photoMode = document.getElementById('superPhotoStorageMode').value || 'AUTO';
         if (mode === 'SUPABASE' && (!supaUrl || !supaKey)) {
           showToast('Isi Supabase URL & Anon Key dulu sebelum mengaktifkan mode Supabase.');
           return;
@@ -2135,12 +2481,14 @@
         state.settings.apiUrl = document.getElementById('superSheetsUrl').value.trim();
         state.settings.supabaseUrl = supaUrl;
         state.settings.supabaseAnonKey = supaKey;
+        state.settings.supabaseBucket = supaBucket;
+        state.settings.photoStorageMode = photoMode;
         state.settings.showDbOptionToUsers = document.getElementById('superShowDbToUsers').checked;
         saveState();
         renderHeader();
         document.getElementById('superAdminModal').classList.add('hidden');
-        showToast(`Sistem diperbarui! Mode aktif: ${mode}`);
-        if (getApiUrl()) await syncFromSheets(false);
+        showToast(`Sistem diperbarui! DB: ${mode} • Upload Foto: ${StorageAdapter.getPhotoModeLabel()}`);
+        if (StorageAdapter.hasRemoteBackend()) await syncFromBackend(false);
       });
     })();
   </script>
