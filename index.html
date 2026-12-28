@@ -1874,6 +1874,11 @@
       lucide.createIcons();
       setInterval(() => processExpiredKeepOrders(false), 60000);
       if (getApiUrl()) syncFromSheets(true);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && getApiUrl()) {
+          syncFromSheets(true);
+        }
+      });
     })();
   </script>
 </body>
