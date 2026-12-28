@@ -737,6 +737,44 @@
         return await res.json();
       }
 
+      let lastSyncAt = 0;
+
+      function compressImageFile(file, maxWidth = 800, quality = 0.8) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => resolve({
+              base64: String(reader.result || '').split(',')[1] || '',
+              dataUrl: String(reader.result || ''),
+              mimeType: file.type || 'image/jpeg',
+              fileName: file.name || `foto_${Date.now()}.jpg`
+            });
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxWidth) {
+                h = Math.round((h * maxWidth) / w);
+                w = maxWidth;
+              }
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const outMime = (file.type === 'image/png' || file.type === 'image/webp') ? 'image/jpeg' : (file.type || 'image/jpeg');
+              const dataUrl = canvas.toDataURL(outMime, quality);
+              const base64 = dataUrl.split(',')[1] || '';
+              const baseName = String(file.name || `foto_${Date.now()}`).replace(/\.[^/.]+$/, '');
+              resolve({ base64, dataUrl, mimeType: outMime, fileName: baseName + '.jpg' });
+            };
+            img.src = String(reader.result || '');
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
       async function syncFromSheets(silent = false) {
         const url = getApiUrl();
         if (!url) {
@@ -748,6 +786,7 @@
           const res = await fetch(url, { method: 'GET' });
           const data = await res.json();
           if (data && data.status === 'ok') {
+            lastSyncAt = Date.now();
             if (data.settings && typeof data.settings === 'object') {
               Object.keys(data.settings).forEach(k => {
                 if (k === 'adminPinLocal') return;
@@ -998,7 +1037,7 @@
                 </label>
                 ${exact.foto_url ? `<button type="button" data-card-photo-del="${exact.sku}" title="Hapus foto ini" class="inline-flex items-center justify-center rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-[10px] font-bold px-2 py-1 shadow">🗑</button>` : ''}
               </div>` : ''}
-              ${displayPhotoUrl ? `<img src="${formatGambarDrive(displayPhotoUrl)}" alt="${m.name}" class="w-full h-full object-contain p-2" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-12 h-12 text-stone-300"></i>`}
+              ${displayPhotoUrl ? `<img src="${formatGambarDrive(displayPhotoUrl)}" alt="${m.name}" loading="lazy" class="w-full h-full object-contain p-2" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-12 h-12 text-stone-300"></i>`}
             </div>
             <div class="p-3.5 flex-1 flex flex-col gap-2">
               <div>
@@ -1026,19 +1065,17 @@
           const file = e.target.files && e.target.files[0];
           if (!file || !sku) return;
           if (!getApiUrl()) { showToast('Isi URL Apps Script dulu untuk upload foto ke Drive'); return; }
-          showToast(`Mengunggah foto sebagai ${sku}...`);
-          const reader = new FileReader();
-          reader.onload = async () => {
-            const base64 = String(reader.result || '').split(',')[1] || '';
+          showToast(`Mengompres & mengunggah foto ${sku}...`);
+          compressImageFile(file, 800, 0.8).then(async (comp) => {
             try {
               const resp = await apiPost({
                 action: 'admin_upload_photo',
                 pin: adminPin,
                 sku,
                 applyToSameColor: true,
-                base64,
-                mimeType: file.type || 'image/jpeg',
-                fileName: file.name || `${sku}.jpg`
+                base64: comp.base64,
+                mimeType: comp.mimeType,
+                fileName: comp.fileName || `${sku}.jpg`
               });
               if (resp && resp.status === 'ok' && resp.url) {
                 const targetVar = state.variants.find(x => String(x.sku || '').toUpperCase() === sku.toUpperCase());
@@ -1060,8 +1097,7 @@
             } catch (err) {
               showToast('Error upload: ' + err.message);
             }
-          };
-          reader.readAsDataURL(file);
+          }).catch(err => showToast('Gagal kompres foto: ' + err.message));
         }));
         grid.querySelectorAll('[data-card-photo-del]').forEach(btn => btn.addEventListener('click', async () => {
           const sku = btn.getAttribute('data-card-photo-del');
@@ -1294,12 +1330,10 @@
           const file = e.target.files && e.target.files[0];
           if (!file || !sku) return;
           if (!getApiUrl()) { showToast('Isi URL Apps Script dulu untuk upload foto ke Drive'); return; }
-          showToast(`Mengunggah foto sebagai ${sku}...`);
-          const reader = new FileReader();
-          reader.onload = async () => {
-            const base64 = String(reader.result || '').split(',')[1] || '';
+          showToast(`Mengompres & mengunggah foto ${sku}...`);
+          compressImageFile(file, 800, 0.8).then(async (comp) => {
             try {
-              const resp = await apiPost({ action: 'admin_upload_photo', pin: adminPin, sku, applyToSameColor: true, base64, mimeType: file.type || 'image/jpeg', fileName: file.name || `${sku}.jpg` });
+              const resp = await apiPost({ action: 'admin_upload_photo', pin: adminPin, sku, applyToSameColor: true, base64: comp.base64, mimeType: comp.mimeType, fileName: comp.fileName || `${sku}.jpg` });
               if (resp && resp.status === 'ok' && resp.url) {
                 const targetVar = state.variants.find(x => String(x.sku || '').toUpperCase() === sku.toUpperCase());
                 if (targetVar) {
@@ -1311,8 +1345,7 @@
                 showToast(resp.message || `Foto ${sku} berhasil diunggah!`);
               } else showToast(resp?.message || 'Gagal unggah foto');
             } catch (err) { showToast('Error upload: ' + err.message); }
-          };
-          reader.readAsDataURL(file);
+          }).catch(err => showToast('Gagal kompres foto: ' + err.message));
         }));
         el.querySelectorAll('[data-qadj]').forEach(b => b.addEventListener('click', async () => {
           const [sku, dStr] = b.getAttribute('data-qadj').split('||');
@@ -1381,22 +1414,19 @@
         if (!file) return;
         const stEl = document.getElementById('afUploadStatus');
         if (!getApiUrl()) { showToast('Isi URL Apps Script dulu untuk upload ke Drive'); return; }
-        stEl.textContent = 'Mengunggah foto ke Google Drive...';
+        stEl.textContent = 'Mengompres & mengunggah foto ke Google Drive...';
         stEl.classList.remove('hidden');
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const base64 = String(reader.result || '').split(',')[1] || '';
+        compressImageFile(file, 800, 0.8).then(async (comp) => {
           try {
             const formSku = document.getElementById('afSku').value.trim().toUpperCase().replace(/\s+/g, '-');
-            const resp = await apiPost({ action: 'admin_upload_photo', pin: adminPin, sku: formSku, applyToSameColor: true, base64, mimeType: file.type || 'image/jpeg', fileName: file.name || (formSku ? `${formSku}.jpg` : `foto_${Date.now()}.jpg`) });
+            const resp = await apiPost({ action: 'admin_upload_photo', pin: adminPin, sku: formSku, applyToSameColor: true, base64: comp.base64, mimeType: comp.mimeType, fileName: comp.fileName || (formSku ? `${formSku}.jpg` : `foto_${Date.now()}.jpg`) });
             if (resp && resp.status === 'ok' && resp.url) {
               document.getElementById('afFotoUrl').value = resp.url;
-              stEl.textContent = 'Foto berhasil diunggah ke Drive!';
+              stEl.textContent = 'Foto berhasil dikompres & diunggah ke Drive!';
               showToast('Foto berhasil diunggah!');
             } else stEl.textContent = resp?.message || 'Gagal unggah foto';
           } catch (err) { stEl.textContent = 'Error upload: ' + err.message; }
-        };
-        reader.readAsDataURL(file);
+        }).catch(err => { stEl.textContent = 'Gagal kompres foto: ' + err.message; });
       });
 
       function renderManageModal() {
@@ -1875,7 +1905,7 @@
       setInterval(() => processExpiredKeepOrders(false), 60000);
       if (getApiUrl()) syncFromSheets(true);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && getApiUrl()) {
+        if (document.visibilityState === 'visible' && getApiUrl() && (Date.now() - lastSyncAt > 15000)) {
           syncFromSheets(true);
         }
       });
