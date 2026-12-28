@@ -21,6 +21,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .modal-backdrop { background: rgba(17, 24, 39, 0.56); backdrop-filter: blur(2px); }
     .toast-enter { animation: slideUp 0.25s ease-out; }
+    .pin-mask { -webkit-text-security: disc; text-security: disc; }
     @keyframes slideUp { from { transform: translate(-50%, 16px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
   </style>
 </head>
@@ -92,7 +93,7 @@
       <div class="flex gap-2">
         <div class="relative flex-1">
           <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="text" role="searchbox" inputmode="search" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" name="cari_produk_katalog_x9" placeholder="Cari nama barang, kategori, varian, atau SKU..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C] focus:bg-white" />
+          <input id="searchInput" type="text" role="searchbox" inputmode="search" autocomplete="off" aria-autocomplete="none" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="search" readonly onfocus="this.removeAttribute('readonly');" name="katalog_cari_barang_public" placeholder="Cari nama barang, kategori, varian, atau SKU..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C] focus:bg-white" />
         </div>
         <button id="clearSearchBtn" type="button" class="hidden px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-100">Reset</button>
       </div>
@@ -336,7 +337,7 @@
           <p class="text-xs text-stone-500 mt-1">Saat terhubung Sheets, PIN diverifikasi penuh ke server (<code>ADMIN_PIN</code> di Apps Script).</p>
         </div>
         <div class="max-w-[220px] mx-auto space-y-2.5">
-          <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
+          <input id="adminPinInput" type="text" inputmode="numeric" autocomplete="off" placeholder="PIN" class="pin-mask w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
           <button id="adminPinSubmitBtn" type="button" class="w-full rounded-xl bg-[#00529C] text-white text-xs font-bold py-2.5">Buka Panel Admin</button>
           <p id="adminPinError" class="hidden text-[11px] text-rose-600 font-semibold"></p>
         </div>
@@ -504,8 +505,8 @@
             <div class="bg-[#fff8f0] border border-amber-200 rounded-2xl p-3.5 space-y-2">
               <h4 class="text-xs font-extrabold text-amber-900 uppercase">Keamanan: Ganti PIN Admin</h4>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input id="settingNewPin" type="password" inputmode="numeric" placeholder="PIN Admin Baru (kosongkan jika tetap)" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
-                <input id="settingNewPinConfirm" type="password" inputmode="numeric" placeholder="Ulangi PIN Admin Baru" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+                <input id="settingNewPin" type="text" inputmode="numeric" autocomplete="off" placeholder="PIN Admin Baru (kosongkan jika tetap)" class="pin-mask w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+                <input id="settingNewPinConfirm" type="text" inputmode="numeric" autocomplete="off" placeholder="Ulangi PIN Admin Baru" class="pin-mask w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
               </div>
               <p class="text-[10px] text-amber-800">Hanya dapat diubah setelah berhasil masuk ke Menu Admin. Minimal 4 digit.</p>
             </div>
@@ -607,7 +608,7 @@
       </div>
       <div id="adminLoginFormView" class="p-6 text-center space-y-4">
         <h3 class="text-sm font-extrabold text-stone-900">Masuk sebagai Admin</h3>
-        <input id="adminMenuPinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN" class="w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
+        <input id="adminMenuPinInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN" class="pin-mask w-full text-center tracking-widest font-bold rounded-xl border border-stone-300 px-3 py-2.5 text-sm" />
         <button id="adminMenuPinSubmitBtn" type="button" class="w-full rounded-xl bg-[#00529C] text-white text-xs font-bold py-2.5">Masuk</button>
         <p id="adminMenuPinError" class="hidden text-[11px] text-rose-600 font-semibold"></p>
       </div>
