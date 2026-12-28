@@ -726,8 +726,8 @@
         return String((state && state.settings && state.settings.apiUrl) || APP_CONFIG.apiUrl || '').trim();
       }
 
-      async function apiPost(payload) {
-        const url = getApiUrl();
+      async function apiPost(payload, overrideUrl) {
+        const url = String(overrideUrl || getApiUrl() || '').trim();
         if (!url) return null;
         const res = await fetch(url, {
           method: 'POST',
@@ -1529,8 +1529,7 @@
           try {
             if (newPin) {
               showToast('Memverifikasi & mengganti PIN di Google Sheets...');
-              const pinRes = await fetch(targetUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin_change_pin', pin: prevPin, newPin }) });
-              const pinResp = await pinRes.json();
+              const pinResp = await apiPost({ action: 'admin_change_pin', pin: prevPin, newPin }, targetUrl);
               if (!pinResp || pinResp.status !== 'ok') { showToast('Gagal ganti PIN: ' + (pinResp?.message || 'PIN lama tidak cocok di server')); return; }
               adminPin = newPin;
               sessionStorage.setItem(APP_CONFIG.adminSessionKey, newPin);
@@ -1538,8 +1537,7 @@
               document.getElementById('settingNewPin').value = '';
               document.getElementById('settingNewPinConfirm').value = '';
             }
-            const setRes = await fetch(targetUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'admin_save_settings', pin: adminPin, settings: { storeName: nextStoreName, waNumber: nextWaNumber, promoText: nextPromoText, logoUrl: nextLogoUrl } }) });
-            const setResp = await setRes.json();
+            const setResp = await apiPost({ action: 'admin_save_settings', pin: adminPin, settings: { storeName: nextStoreName, waNumber: nextWaNumber, promoText: nextPromoText, logoUrl: nextLogoUrl } }, targetUrl);
             if (!setResp || setResp.status !== 'ok') { showToast('Gagal simpan ke Sheets: ' + (setResp?.message || 'Akses ditolak')); return; }
             state.settings.storeName = nextStoreName; state.settings.waNumber = nextWaNumber; state.settings.promoText = nextPromoText; state.settings.logoUrl = nextLogoUrl; state.settings.apiUrl = nextApiUrl;
             saveState(); renderHeader();
