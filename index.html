@@ -92,7 +92,7 @@
       <div class="flex gap-2">
         <div class="relative flex-1">
           <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="search" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" name="catalog_search_q" placeholder="Cari nama barang, kategori, varian, atau SKU..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C] focus:bg-white" />
+          <input id="searchInput" type="text" role="searchbox" inputmode="search" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" name="cari_produk_katalog_x9" placeholder="Cari nama barang, kategori, varian, atau SKU..." class="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C] focus:bg-white" />
         </div>
         <button id="clearSearchBtn" type="button" class="hidden px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-100">Reset</button>
       </div>
