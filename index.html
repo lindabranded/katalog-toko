@@ -23,26 +23,6 @@
     .toast-enter { animation: slideUp 0.25s ease-out; }
     .pin-mask { -webkit-text-security: disc; text-security: disc; }
     @keyframes slideUp { from { transform: translate(-50%, 16px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
-    #thermalPrintArea { display: none; }
-    @media print {
-      @page { margin: 0; size: 58mm auto; }
-      html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
-      body > *:not(#thermalPrintArea) { display: none !important; }
-      #thermalPrintArea {
-        display: block !important;
-        width: 58mm;
-        max-width: 58mm;
-        padding: 3mm 2.5mm;
-        font-family: 'Courier New', Courier, monospace;
-        font-size: 11px;
-        line-height: 1.3;
-        color: #000;
-      }
-      #thermalPrintArea .t-center { text-align: center; }
-      #thermalPrintArea .t-bold { font-weight: 700; }
-      #thermalPrintArea .t-sep { border-top: 1px dashed #000; margin: 4px 0; }
-      #thermalPrintArea .t-row { display: flex; justify-content: space-between; gap: 4px; }
-    }
   </style>
 </head>
 <body class="min-h-screen pb-28">
@@ -92,11 +72,6 @@
           <button id="openManageBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white/25 px-3 py-1.5 text-xs font-semibold text-white transition border border-white/20">
             <i data-lucide="settings" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Kelola</span>
-          </button>
-          <button id="openTrackBtn" type="button" title="Lacak Pesanan Saya" class="relative inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white/25 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-white transition border border-white/20">
-            <i data-lucide="package-search" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Lacak</span>
-            <span id="headerTrackDot" class="hidden absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-amber-300 ring-2 ring-[#00529C]"></span>
           </button>
           <button id="openCartBtn" type="button" class="relative inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-br from-[#c92438] to-[#8a1220] hover:from-[#d42b40] hover:to-[#780e1a] px-3 py-1.5 text-xs font-bold text-white transition shadow-md border border-white/20">
             <i data-lucide="shopping-bag" class="w-4 h-4"></i>
@@ -298,13 +273,9 @@
               <input id="buyerName" type="text" placeholder="Contoh: Budi" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
             </div>
             <div>
-              <label for="buyerPhone" class="block text-xs font-semibold text-stone-700 mb-1">No. WA Pembeli (untuk Struk)</label>
-              <input id="buyerPhone" type="tel" inputmode="tel" placeholder="Contoh: 081234567890" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
+              <label for="buyerAddress" class="block text-xs font-semibold text-stone-700 mb-1">Alamat / Patokan</label>
+              <input id="buyerAddress" type="text" placeholder="Contoh: Jl. Merdeka No. 10" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
             </div>
-          </div>
-          <div>
-            <label for="buyerAddress" class="block text-xs font-semibold text-stone-700 mb-1">Alamat / Patokan (wajib jika diantar)</label>
-            <input id="buyerAddress" type="text" placeholder="Contoh: Jl. Merdeka No. 10" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
           </div>
           <div>
             <label for="buyerNote" class="block text-xs font-semibold text-stone-700 mb-1">Catatan (opsional)</label>
@@ -407,11 +378,8 @@
               </div>
             </div>
             <div class="flex flex-wrap gap-1.5" id="keepFilterBar">
-              <button type="button" data-keep-filter="KEEP" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-[#00529C] text-white border-[#00529C]">Menunggu (KEEP)</button>
-              <button type="button" data-keep-filter="LOCKED" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-white text-stone-700 border-stone-200">Lunas / Diproses</button>
-              <button type="button" data-keep-filter="PREPARED" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-white text-stone-700 border-stone-200">Siap Kirim/Ambil</button>
-              <button type="button" data-keep-filter="SHIPPING" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-white text-stone-700 border-stone-200">Sedang Dikirim</button>
-              <button type="button" data-keep-filter="DELIVERED" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-white text-stone-700 border-stone-200">Selesai</button>
+              <button type="button" data-keep-filter="KEEP" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-[#00529C] text-white border-[#00529C]">Menunggu Konfirmasi</button>
+              <button type="button" data-keep-filter="LOCKED" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-white text-stone-700 border-stone-200">Terkunci / Siap Ambil</button>
               <button type="button" data-keep-filter="EXPIRED" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-white text-stone-700 border-stone-200">Batal / Expired</button>
               <button type="button" data-keep-filter="ALL" class="keep-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border transition bg-white text-stone-700 border-stone-200">Semua</button>
             </div>
@@ -792,56 +760,16 @@
           </div>
         </div>
       </div>
-      <div class="border-t border-stone-200 bg-white p-3.5 shrink-0 space-y-2">
-        <div class="grid grid-cols-2 gap-2">
-          <button id="receiptPrintBtBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold py-2.5 transition shadow-sm">
-            <i data-lucide="bluetooth" class="w-4 h-4 text-sky-300"></i> Cetak BT 58mm
-          </button>
-          <button id="receiptPrintSysBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-bold py-2.5 transition shadow-sm">
-            <i data-lucide="printer" class="w-4 h-4"></i> Cetak USB / Tab
-          </button>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <button id="receiptWaBtn" type="button" class="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2.5 transition">
-            <i data-lucide="send" class="w-3.5 h-3.5"></i> Kirim WA
-          </button>
-          <button id="receiptCopyBtn" type="button" class="inline-flex items-center justify-center gap-1 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-[11px] font-bold py-2.5 transition">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
-          </button>
-          <button id="receiptNewTxBtn" type="button" class="inline-flex items-center justify-center gap-1 rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white text-[11px] font-bold py-2.5 shadow-sm transition">
-            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Baru
-          </button>
-        </div>
-        <p id="receiptPrinterStatus" class="hidden text-center text-[10px] font-semibold text-stone-500"></p>
+      <div class="border-t border-stone-200 bg-white p-3.5 shrink-0 grid grid-cols-2 gap-2">
+        <button id="receiptCopyBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold py-3 transition">
+          <i data-lucide="copy" class="w-4 h-4"></i> Salin Struk
+        </button>
+        <button id="receiptNewTxBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white text-xs font-bold py-3 shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Transaksi Baru
+        </button>
       </div>
     </div>
   </div>
-
-  <!-- MODAL LACAK PESANAN PEMBELI (ALA SHOPEE) -->
-  <div id="trackOrderModal" class="hidden fixed inset-0 z-[90] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-stone-200">
-      <div class="bg-gradient-to-r from-[#003666] via-[#00529C] to-[#006bc2] text-white px-4 py-3 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2">
-          <i data-lucide="package-search" class="w-4 h-4 text-amber-300"></i>
-          <div>
-            <h2 class="text-sm font-bold leading-tight">Lacak Pesanan Saya</h2>
-            <p class="text-[10px] text-slate-200">Pantau posisi &amp; status pesanan Anda</p>
-          </div>
-        </div>
-        <button id="closeTrackModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-white/15 text-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div class="p-4 overflow-y-auto flex-1 space-y-3 bg-stone-50">
-        <div class="flex gap-2">
-          <input id="trackOrderInput" type="text" placeholder="Ketik Kode Pesanan (cth: WA-123456)..." class="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs uppercase focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
-          <button id="trackOrderSearchBtn" type="button" class="rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white text-xs font-bold px-3.5 py-2 shrink-0">Cari</button>
-        </div>
-        <div id="trackOrdersList" class="space-y-3"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- AREA KHUSUS CETAK PRINTER THERMAL 58MM -->
-  <div id="thermalPrintArea"></div>
 
   <!-- MODAL KONFIRMASI KELUAR APLIKASI -->
   <div id="exitConfirmModal" class="hidden fixed inset-0 z-[100] modal-backdrop flex items-center justify-center p-4">
@@ -1866,16 +1794,14 @@
         if (!cleanWa) { showToast('Nomor WA toko belum diatur'); return; }
         const orderId = 'WA-' + Date.now().toString().slice(-6);
         const buyerName = document.getElementById('buyerName').value.trim() || 'Pembeli WA';
-        const buyerPhoneEl = document.getElementById('buyerPhone');
-        const buyerPhone = buyerPhoneEl ? buyerPhoneEl.value.trim().replace(/[^0-9]/g, '') : '';
         const buyerAddress = document.getElementById('buyerAddress').value.trim();
         const buyerNote = document.getElementById('buyerNote').value.trim();
         const itemsCopy = state.cart.slice();
-        const msg = buildWaMessage() + `\nKode Pesanan: ${orderId}` + (buyerPhone ? `\nNo. WA: ${buyerPhone}` : '');
+        const msg = buildWaMessage();
         if (StorageAdapter.hasRemoteBackend()) {
           showToast('Menyimpan pesanan ke database...');
           try {
-            const resp = await StorageAdapter.saveOrder({ orderId, buyerName, buyerPhone, deliveryMethod, buyerAddress, buyerNote, items: itemsCopy });
+            const resp = await StorageAdapter.saveOrder({ orderId, buyerName, deliveryMethod, buyerAddress, buyerNote, items: itemsCopy });
             if (resp && resp.status === 'out_of_stock') { showToast(resp.message || 'Stok tidak mencukupi!'); return; }
           } catch (err) {
             showToast('Peringatan: gagal simpan ke server, tetap lanjut ke WA');
@@ -1889,14 +1815,13 @@
         const expiresAt = new Date(nowMs + 24 * 60 * 60 * 1000).toISOString();
         state.orders.unshift({
           orderId, date: new Date(nowMs).toISOString().slice(0, 10), createdAt: new Date(nowMs).toISOString(), expiresAt,
-          status: 'KEEP', buyerName, buyerPhone, deliveryMethod, buyerAddress, buyerNote,
+          status: 'KEEP', buyerName, deliveryMethod, buyerAddress, buyerNote,
           items: itemsCopy.map(c => ({ sku: c.sku, name: c.name, ukuran: c.ukuran || '', warna: c.warna || '', price: c.price, qty: c.qty })),
           totalQty: itemsCopy.reduce((s, c) => s + c.qty, 0),
           grandTotal: itemsCopy.reduce((s, c) => s + (c.price * c.qty), 0)
         });
-        saveMyTrackedOrderId(orderId);
         state.cart = []; saveState(); renderHeader(); renderProducts(); document.getElementById('cartModal').classList.add('hidden');
-        showToast(`Barang di-KEEP 24 jam (${orderId}). Pantau status di menu Lacak!`);
+        showToast(`Barang di-KEEP 24 jam (${orderId}). Lanjut konfirmasi ke WA!`);
         window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
         if (StorageAdapter.hasRemoteBackend()) syncFromBackend(true);
       });
@@ -2618,167 +2543,12 @@
         const badge = document.getElementById('adminKeepBadge');
         if (badge) { badge.textContent = String(pending); badge.classList.toggle('hidden', pending === 0); }
       }
-      const ORDER_STATUS_META = {
-        KEEP:      { label: 'Menunggu Konfirmasi', short: 'KEEP',      step: 1, cls: 'bg-amber-100 text-amber-800 border-amber-300',   icon: '⏳' },
-        LOCKED:    { label: 'Lunas / Diproses',    short: 'DIPROSES',  step: 2, cls: 'bg-sky-100 text-sky-800 border-sky-300',         icon: '✅' },
-        PREPARED:  { label: 'Siap Kirim / Ambil',  short: 'SIAP',      step: 3, cls: 'bg-indigo-100 text-indigo-800 border-indigo-300',icon: '📦' },
-        SHIPPING:  { label: 'Sedang Dikirim',      short: 'DIKIRIM',   step: 4, cls: 'bg-violet-100 text-violet-800 border-violet-300',icon: '🚚' },
-        DELIVERED: { label: 'Diterima / Selesai',  short: 'SELESAI',   step: 5, cls: 'bg-emerald-100 text-emerald-800 border-emerald-300', icon: '🎉' },
-        CANCELLED: { label: 'Dibatalkan',          short: 'BATAL',     step: 0, cls: 'bg-stone-200 text-stone-600 border-stone-300',   icon: '↩' },
-        EXPIRED:   { label: 'Kedaluwarsa',         short: 'EXPIRED',   step: 0, cls: 'bg-stone-200 text-stone-600 border-stone-300',   icon: '↩' }
-      };
-
-      function getOrderMeta(status) {
-        return ORDER_STATUS_META[status || 'LOCKED'] || ORDER_STATUS_META.LOCKED;
-      }
-
-      function normalizeWaPhone(phone) {
-        let p = String(phone || '').replace(/[^0-9]/g, '');
-        if (!p) return '';
-        if (p.startsWith('0')) p = '62' + p.slice(1);
-        else if (p.startsWith('8')) p = '62' + p;
-        return p;
-      }
-
-      function openWaReceiptForOrder(order, extraNote = '') {
-        if (!order) return;
-        const phone = normalizeWaPhone(order.buyerPhone || '');
-        const txt = buildReceiptText(order) + (extraNote ? `\n\n${extraNote}` : '');
-        if (phone) {
-          window.open(`https://wa.me/${phone}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
-        } else {
-          // Jika no. WA pembeli belum diisi, salin struk & arahkan ke wa.me tanpa nomor agar admin tinggal pilih kontak
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).catch(() => {});
-          }
-          window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
-        }
-      }
-
-      function setOrderFulfillmentStatus(oid, nextStatus, notifyWa = false) {
-        const order = state.orders.find(x => x.orderId === oid);
-        if (!order) return;
-        order.status = nextStatus;
-        order.statusUpdatedAt = new Date().toISOString();
-        saveState();
-        renderKeepOrders();
-        renderOrdersRecap();
-        updateHeaderTrackDot();
-        if (StorageAdapter.hasRemoteBackend() && adminPin) {
-          StorageAdapter.updateOrderStatus(oid, nextStatus).catch(() => {});
-        }
-        const meta = getOrderMeta(nextStatus);
-        showToast(`Status ${oid}: ${meta.label}`);
-        if (notifyWa) {
-          let note = `Update status pesanan *${oid}*: *${meta.icon} ${meta.label}*`;
-          if (nextStatus === 'PREPARED') note += order.deliveryMethod === 'cod' ? ' — barang sudah disiapkan & siap dikirim.' : ' — barang sudah siap diambil di toko.';
-          else if (nextStatus === 'SHIPPING') note += ' — barang sedang dalam perjalanan menuju alamat Anda.';
-          else if (nextStatus === 'DELIVERED') note += ' — terima kasih sudah berbelanja di ' + state.settings.storeName + '!';
-          openWaReceiptForOrder(order, note);
-        }
-      }
-
       function renderKeepOrders() {
         updateKeepBadge();
-        const activeCount = state.orders.filter(o => ['LOCKED','PREPARED','SHIPPING','DELIVERED'].includes(o.status || 'LOCKED')).length;
         document.getElementById('keepCountPending').textContent = String(state.orders.filter(o => o.status === 'KEEP').length);
-        document.getElementById('keepCountLocked').textContent = String(activeCount);
+        document.getElementById('keepCountLocked').textContent = String(state.orders.filter(o => o.status === 'LOCKED' || !o.status).length);
         document.getElementById('keepCountExpired').textContent = String(state.orders.filter(o => o.status === 'EXPIRED' || o.status === 'CANCELLED').length);
         document.querySelectorAll('.keep-filter-btn').forEach(btn => {
-          const act = btn.getAttribute('data-keep-filter') === activeKeepFilter;
-          btn.classList.toggle('bg-[#00529C]', act); btn.classList.toggle('text-white', act); btn.classList.toggle('border-[#00529C]', act);
-          btn.classList.toggle('bg-white', !act); btn.classList.toggle('text-stone-700', !act); btn.classList.toggle('border-stone-200', !act);
-        });
-        const listEl = document.getElementById('keepOrdersList');
-        const filtered = state.orders.filter(o => {
-          const st = o.status || 'LOCKED';
-          if (activeKeepFilter === 'ALL') return true;
-          if (activeKeepFilter === 'EXPIRED') return st === 'EXPIRED' || st === 'CANCELLED';
-          return st === activeKeepFilter;
-        });
-        if (!filtered.length) {
-          listEl.innerHTML = '<div class="bg-stone-50 border border-dashed border-stone-300 rounded-xl p-6 text-center text-xs text-stone-400">Belum ada pesanan pada kategori ini.</div>';
-          return;
-        }
-        listEl.innerHTML = filtered.map(o => {
-          const st = o.status || 'LOCKED';
-          const meta = getOrderMeta(st);
-          const badgeHtml = st === 'KEEP'
-            ? `<span class="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 text-[10px] font-bold">⏳ KEEP • Sisa ${formatRemainingTime(o.expiresAt)}</span>`
-            : `<span class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${meta.cls}">${meta.icon} ${meta.label}</span>`;
-          const methodBadge = o.deliveryMethod === 'cod'
-            ? '<span class="text-[10px] font-semibold text-violet-700">🚚 Diantar</span>'
-            : '<span class="text-[10px] font-semibold text-[#00529C]">🏪 Ambil di Toko</span>';
-
-          let actionsHtml = '';
-          if (st === 'KEEP') {
-            actionsHtml = `<div class="flex gap-2 pt-2 border-t border-stone-200">
-              <button type="button" data-keep-approve="${o.orderId}" class="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2">✓ Approve / Lunas</button>
-              <button type="button" data-keep-cancel="${o.orderId}" class="rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold py-2 px-3">✕ Batal</button>
-            </div>`;
-          } else if (st === 'LOCKED') {
-            actionsHtml = `<div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-200">
-              <button type="button" data-order-step="${o.orderId}||PREPARED" class="flex-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold py-2 px-2">📦 Tandai Siap ${o.deliveryMethod === 'cod' ? 'Kirim' : 'Ambil'}</button>
-              <button type="button" data-order-receipt="${o.orderId}" class="rounded-lg bg-stone-800 hover:bg-stone-700 text-white text-[11px] font-bold py-2 px-2.5">🧾 Struk</button>
-            </div>`;
-          } else if (st === 'PREPARED') {
-            actionsHtml = `<div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-200">
-              ${o.deliveryMethod === 'cod'
-                ? `<button type="button" data-order-step="${o.orderId}||SHIPPING" class="flex-1 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold py-2 px-2">🚚 Sedang Dikirim</button>`
-                : `<button type="button" data-order-step="${o.orderId}||DELIVERED" class="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2 px-2">🎉 Sudah Diambil</button>`}
-              <button type="button" data-order-receipt="${o.orderId}" class="rounded-lg bg-stone-800 hover:bg-stone-700 text-white text-[11px] font-bold py-2 px-2.5">🧾 Struk</button>
-            </div>`;
-          } else if (st === 'SHIPPING') {
-            actionsHtml = `<div class="flex flex-wrap gap-1.5 pt-2 border-t border-stone-200">
-              <button type="button" data-order-step="${o.orderId}||DELIVERED" class="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-2 px-2">🎉 Sudah Diterima</button>
-              <button type="button" data-order-receipt="${o.orderId}" class="rounded-lg bg-stone-800 hover:bg-stone-700 text-white text-[11px] font-bold py-2 px-2.5">🧾 Struk</button>
-            </div>`;
-          } else if (st === 'DELIVERED') {
-            actionsHtml = `<div class="flex justify-end pt-2 border-t border-stone-200">
-              <button type="button" data-order-receipt="${o.orderId}" class="rounded-lg bg-stone-800 hover:bg-stone-700 text-white text-[11px] font-bold py-1.5 px-3">🧾 Lihat / Cetak Struk</button>
-            </div>`;
-          }
-
-          return `<div class="bg-white border border-stone-200 rounded-2xl p-3 shadow-sm space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <p class="text-xs font-extrabold text-stone-900 truncate">${o.buyerName || 'Pembeli'} (${o.orderId})</p>
-                <p class="text-[10px] text-stone-500">${o.date || ''} &bull; ${methodBadge}${o.buyerPhone ? ' &bull; ' + o.buyerPhone : ''}</p>
-              </div>
-              ${badgeHtml}
-            </div>
-            <div class="flex justify-between text-xs font-bold">
-              <span class="text-stone-500">Total (${o.totalQty || 0} item)</span>
-              <span class="text-[#00529C]">${formatRupiah(o.grandTotal || 0)}</span>
-            </div>
-            ${actionsHtml}
-          </div>`;
-        }).join('');
-
-        listEl.querySelectorAll('[data-keep-approve]').forEach(btn => btn.addEventListener('click', () => {
-          const oid = btn.getAttribute('data-keep-approve');
-          setOrderFulfillmentStatus(oid, 'LOCKED', true);
-        }));
-        listEl.querySelectorAll('[data-order-step]').forEach(btn => btn.addEventListener('click', () => {
-          const [oid, nextSt] = btn.getAttribute('data-order-step').split('||');
-          setOrderFulfillmentStatus(oid, nextSt, true);
-        }));
-        listEl.querySelectorAll('[data-order-receipt]').forEach(btn => btn.addEventListener('click', () => {
-          const oid = btn.getAttribute('data-order-receipt');
-          const order = state.orders.find(x => x.orderId === oid);
-          if (order) showCashierReceipt(order);
-        }));
-        listEl.querySelectorAll('[data-keep-cancel]').forEach(btn => btn.addEventListener('click', () => {
-          const oid = btn.getAttribute('data-keep-cancel');
-          const order = state.orders.find(x => x.orderId === oid); if (!order) return;
-          order.status = 'CANCELLED';
-          if (Array.isArray(order.items)) order.items.forEach(item => { const v = state.variants.find(x => x.sku === item.sku); if (v) v.stock = (Number(v.stock) || 0) + (Number(item.qty) || 0); });
-          saveState(); renderProducts(); renderHeader(); renderKeepOrders(); renderAdminProducts(); renderOrdersRecap();
-          if (StorageAdapter.hasRemoteBackend() && adminPin) StorageAdapter.updateOrderStatus(oid, 'CANCELLED').catch(() => {});
-          showToast(`Pesanan ${oid} dibatalkan & stok kembali.`);
-        }));
-      }
-      document.querySelectorAll('.keep-filter-btn').forEach(btn => {
           const act = btn.getAttribute('data-keep-filter') === activeKeepFilter;
           btn.classList.toggle('bg-[#00529C]', act); btn.classList.toggle('text-white', act); btn.classList.toggle('border-[#00529C]', act);
           btn.classList.toggle('bg-white', !act); btn.classList.toggle('text-stone-700', !act); btn.classList.toggle('border-stone-200', !act);
@@ -2908,232 +2678,8 @@
         if (StorageAdapter.hasRemoteBackend()) await syncFromBackend(false);
       });
 
-      // === LACAK PESANAN PEMBELI (ALA SHOPEE) ===
-      const TRACK_STORAGE_KEY = 'lindabranded_my_orders';
-      function getMyTrackedOrderIds() {
-        try { const arr = JSON.parse(localStorage.getItem(TRACK_STORAGE_KEY) || '[]'); return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
-      }
-      function saveMyTrackedOrderId(oid) {
-        const list = getMyTrackedOrderIds().filter(x => x !== oid);
-        list.unshift(oid);
-        try { localStorage.setItem(TRACK_STORAGE_KEY, JSON.stringify(list.slice(0, 20))); } catch (e) {}
-        updateHeaderTrackDot();
-      }
-      function updateHeaderTrackDot() {
-        const dot = document.getElementById('headerTrackDot');
-        if (!dot) return;
-        const myIds = getMyTrackedOrderIds();
-        const hasActive = state.orders.some(o => myIds.includes(o.orderId) && ['KEEP','LOCKED','PREPARED','SHIPPING'].includes(o.status || 'LOCKED'));
-        dot.classList.toggle('hidden', !hasActive);
-      }
-
-      function renderTrackOrders(query = '') {
-        const q = String(query || '').trim().toUpperCase();
-        const myIds = getMyTrackedOrderIds();
-        let list = [];
-        if (q) {
-          list = state.orders.filter(o => String(o.orderId || '').toUpperCase().includes(q) || String(o.buyerPhone || '').includes(q));
-        } else {
-          list = state.orders.filter(o => myIds.includes(o.orderId));
-        }
-        const el = document.getElementById('trackOrdersList');
-        if (!list.length) {
-          el.innerHTML = `<div class="bg-white border border-dashed border-stone-300 rounded-2xl p-6 text-center text-xs text-stone-500">
-            ${q ? 'Kode pesanan tidak ditemukan. Pastikan kode benar dan coba tekan tombol Sync.' : 'Belum ada pesanan di perangkat ini. Anda juga bisa mengetik Kode Pesanan (misal: WA-123456) di atas.'}
-          </div>`;
-          return;
-        }
-        el.innerHTML = list.map(o => {
-          const st = o.status || 'LOCKED';
-          const meta = getOrderMeta(st);
-          const steps = o.deliveryMethod === 'cod'
-            ? [
-                { k: 1, t: 'Keep' },
-                { k: 2, t: 'Lunas' },
-                { k: 3, t: 'Disiapkan' },
-                { k: 4, t: 'Dikirim' },
-                { k: 5, t: 'Diterima' }
-              ]
-            : [
-                { k: 1, t: 'Keep' },
-                { k: 2, t: 'Lunas' },
-                { k: 3, t: 'Siap Ambil' },
-                { k: 5, t: 'Selesai' }
-              ];
-          const progressHtml = (st === 'CANCELLED' || st === 'EXPIRED')
-            ? `<div class="rounded-xl bg-stone-100 text-stone-600 text-[11px] font-bold px-3 py-2 text-center">${meta.icon} ${meta.label}</div>`
-            : `<div class="flex items-start justify-between gap-1 pt-1">${steps.map((s, idx) => {
-                const done = meta.step >= s.k;
-                const active = meta.step === s.k;
-                return `<div class="flex-1 flex flex-col items-center text-center relative">
-                  <div class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold ${done ? (active ? 'bg-[#00529C] text-white ring-2 ring-sky-200' : 'bg-emerald-500 text-white') : 'bg-stone-200 text-stone-400'}">${done ? '✓' : idx + 1}</div>
-                  <span class="text-[9px] mt-1 font-bold leading-tight ${done ? 'text-stone-900' : 'text-stone-400'}">${s.t}</span>
-                </div>`;
-              }).join('')}</div>`;
-          const canViewReceipt = ['LOCKED','PREPARED','SHIPPING','DELIVERED'].includes(st);
-          return `<div class="bg-white border border-stone-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-xs font-extrabold text-stone-900 font-mono">${o.orderId}</p>
-                <p class="text-[10px] text-stone-500">${o.date || ''} &bull; ${o.totalQty || 0} item &bull; ${formatRupiah(o.grandTotal || 0)}</p>
-              </div>
-              <span class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${meta.cls}">${meta.icon} ${meta.label}</span>
-            </div>
-            ${progressHtml}
-            ${canViewReceipt ? `<div class="pt-2 border-t border-stone-100 flex justify-end"><button type="button" data-track-receipt="${o.orderId}" class="rounded-lg bg-[#00529C] hover:bg-[#003f78] text-white text-[11px] font-bold px-3 py-1.5">🧾 Lihat Struk</button></div>` : ''}
-          </div>`;
-        }).join('');
-        el.querySelectorAll('[data-track-receipt]').forEach(btn => btn.addEventListener('click', () => {
-          const order = state.orders.find(x => x.orderId === btn.getAttribute('data-track-receipt'));
-          if (order) showCashierReceipt(order);
-        }));
-        if (window.lucide) lucide.createIcons();
-      }
-
-      document.getElementById('openTrackBtn').addEventListener('click', async () => {
-        document.getElementById('trackOrderModal').classList.remove('hidden');
-        renderTrackOrders(document.getElementById('trackOrderInput').value);
-        if (StorageAdapter.hasRemoteBackend()) {
-          await syncFromBackend(true);
-          renderTrackOrders(document.getElementById('trackOrderInput').value);
-        }
-      });
-      document.getElementById('closeTrackModalBtn').addEventListener('click', () => document.getElementById('trackOrderModal').classList.add('hidden'));
-      document.getElementById('trackOrderSearchBtn').addEventListener('click', () => renderTrackOrders(document.getElementById('trackOrderInput').value));
-      document.getElementById('trackOrderInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') renderTrackOrders(e.target.value); });
-
-      // === CETAK STRUK THERMAL 58MM (WEB BLUETOOTH ESC/POS + PRINT USB/TAB/LAPTOP) ===
-      let btPrinterChar = null;
-      function buildThermalEscPosText(order) {
-        const W = 32; // Lebar karakter standar kertas 58mm
-        const sep = '-'.repeat(W) + '\n';
-        const pad = (l, r) => {
-          const ls = String(l); const rs = String(r);
-          const space = Math.max(1, W - ls.length - rs.length);
-          return ls + ' '.repeat(space) + rs + '\n';
-        };
-        const center = (s) => {
-          const str = String(s).slice(0, W);
-          return ' '.repeat(Math.max(0, Math.floor((W - str.length) / 2))) + str + '\n';
-        };
-        const dt = order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : (order.date || '');
-        let out = '';
-        out += center(state.settings.storeName || 'TOKO');
-        out += center(state.settings.promoText || '');
-        out += sep;
-        out += `Kode : ${order.orderId}\n`;
-        out += `Waktu: ${dt}\n`;
-        out += `Beli : ${order.buyerName || 'Pembeli'}\n`;
-        out += sep;
-        (order.items || []).forEach(it => {
-          const v = [it.warna, it.ukuran].filter(Boolean).join('/');
-          out += `${it.name}${v ? ' (' + v + ')' : ''}\n`.slice(0, 64);
-          out += pad(` ${it.qty}x ${formatRupiah(it.price)}`, formatRupiah((Number(it.price) || 0) * (Number(it.qty) || 0)));
-        });
-        out += sep;
-        out += pad('Total Item', `${order.totalQty || 0} pcs`);
-        out += pad('TOTAL BAYAR', formatRupiah(order.grandTotal || 0));
-        out += pad('Status', getOrderMeta(order.status || 'LOCKED').short);
-        out += sep;
-        out += center('Terima Kasih Sudah Berbelanja!');
-        out += '\n\n\n';
-        return out;
-      }
-
-      async function printThermalBluetooth(order) {
-        const stEl = document.getElementById('receiptPrinterStatus');
-        const setSt = (m) => { if (stEl) { stEl.textContent = m; stEl.classList.remove('hidden'); } };
-        if (!navigator.bluetooth) {
-          setSt('Browser ini tidak mendukung Web Bluetooth — beralih ke mode Cetak USB / Tab.');
-          printThermalBrowser(order);
-          return;
-        }
-        try {
-          if (!btPrinterChar) {
-            setSt('Mencari printer thermal Bluetooth 58mm...');
-            const device = await navigator.bluetooth.requestDevice({
-              acceptAllDevices: true,
-              optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2']
-            });
-            const server = await device.gatt.connect();
-            let service = null;
-            for (const uuid of ['000018f0-0000-1000-8000-00805f9b34fb', 'e7810a71-73ae-499d-8c15-faa9aef0c3f2']) {
-              try { service = await server.getPrimaryService(uuid); break; } catch (e) {}
-            }
-            if (!service) {
-              const svcs = await server.getPrimaryServices();
-              service = svcs[0];
-            }
-            const chars = await service.getCharacteristics();
-            btPrinterChar = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
-            if (!btPrinterChar) throw new Error('Karakteristik tulis printer tidak ditemukan.');
-          }
-          const enc = new TextEncoder();
-          const initCmd = new Uint8Array([0x1B, 0x40]); // ESC @ (Init)
-          const textBytes = enc.encode(buildThermalEscPosText(order));
-          const cutCmd = new Uint8Array([0x1D, 0x56, 0x41, 0x10]); // GS V A (Feed & cut jika didukung)
-          const payload = new Uint8Array(initCmd.length + textBytes.length + cutCmd.length);
-          payload.set(initCmd, 0);
-          payload.set(textBytes, initCmd.length);
-          payload.set(cutCmd, initCmd.length + textBytes.length);
-
-          // Kirim per potongan 100 byte agar aman untuk semua printer BLE 58mm
-          const chunkSize = 100;
-          for (let i = 0; i < payload.length; i += chunkSize) {
-            const chunk = payload.slice(i, i + chunkSize);
-            if (btPrinterChar.properties.writeWithoutResponse) await btPrinterChar.writeValueWithoutResponse(chunk);
-            else await btPrinterChar.writeValue(chunk);
-          }
-          setSt('✅ Struk berhasil dicetak ke Printer Bluetooth!');
-          showToast('Struk berhasil dicetak!');
-        } catch (err) {
-          btPrinterChar = null;
-          setSt('Bluetooth batal/gagal: ' + (err.message || err));
-          showToast('Bluetooth tidak tersambung. Anda bisa pakai tombol Cetak USB / Tab.');
-        }
-      }
-
-      function printThermalBrowser(order) {
-        const area = document.getElementById('thermalPrintArea');
-        if (!area || !order) return;
-        const dt = order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : (order.date || '');
-        const itemsHtml = (order.items || []).map(it => {
-          const v = [it.warna, it.ukuran].filter(Boolean).join('/');
-          return `<div>${it.name}${v ? ' (' + v + ')' : ''}</div>
-            <div class="t-row"><span>${it.qty}x ${formatRupiah(it.price)}</span><span>${formatRupiah((Number(it.price) || 0) * (Number(it.qty) || 0))}</span></div>`;
-        }).join('');
-        area.innerHTML = `<div class="t-center t-bold">${state.settings.storeName || 'TOKO'}</div>
-          <div class="t-center">${state.settings.promoText || ''}</div>
-          <div class="t-sep"></div>
-          <div>Kode : ${order.orderId}</div>
-          <div>Waktu: ${dt}</div>
-          <div>Beli : ${order.buyerName || 'Pembeli'}</div>
-          <div class="t-sep"></div>
-          ${itemsHtml}
-          <div class="t-sep"></div>
-          <div class="t-row"><span>Total Item</span><span>${order.totalQty || 0} pcs</span></div>
-          <div class="t-row t-bold"><span>TOTAL</span><span>${formatRupiah(order.grandTotal || 0)}</span></div>
-          <div class="t-row"><span>Status</span><span>${getOrderMeta(order.status || 'LOCKED').short}</span></div>
-          <div class="t-sep"></div>
-          <div class="t-center">Terima Kasih!</div>`;
-        window.print();
-      }
-
-      document.getElementById('receiptPrintBtBtn').addEventListener('click', () => {
-        if (lastReceiptOrder) printThermalBluetooth(lastReceiptOrder);
-      });
-      document.getElementById('receiptPrintSysBtn').addEventListener('click', () => {
-        if (lastReceiptOrder) printThermalBrowser(lastReceiptOrder);
-      });
-      document.getElementById('receiptWaBtn').addEventListener('click', () => {
-        if (lastReceiptOrder) openWaReceiptForOrder(lastReceiptOrder);
-      });
-
-      updateHeaderTrackDot();
-
-      // === NAVIGASI TOMBOL BACK HP & KONFIRMASI KELUAR (FIX LANGSUNG KELUAR) ===
+      // === NAVIGASI TOMBOL BACK HP & KONFIRMASI KELUAR (LANGSUNG KELUAR) ===
       const NAV_MODALS = [
-        'trackOrderModal',
         'cashierReceiptModal',
         'superAdminModal',
         'superPinModal',
@@ -3187,22 +2733,44 @@
       const exitModal = document.getElementById('exitConfirmModal');
       document.getElementById('exitCancelBtn').addEventListener('click', () => {
         exitModal.classList.add('hidden');
+        // Kembalikan guard hanya saat pengguna membatalkan keluar
         history.pushState({ appGuard: true }, '');
       });
 
       document.getElementById('exitConfirmBtn').addEventListener('click', () => {
         exitModal.classList.add('hidden');
         isExitingApp = true;
+
+        // 1. Jika dijalankan di dalam WebView Android / Cordova / Capacitor / TWA
         try {
-          if (window.Android && typeof window.Android.exitApp === 'function') { window.Android.exitApp(); return; }
-          if (navigator.app && typeof navigator.app.exitApp === 'function') { navigator.app.exitApp(); return; }
-          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === 'function') { window.Capacitor.Plugins.App.exitApp(); return; }
+          if (window.Android && typeof window.Android.exitApp === 'function') {
+            window.Android.exitApp();
+            return;
+          }
+          if (navigator.app && typeof navigator.app.exitApp === 'function') {
+            navigator.app.exitApp();
+            return;
+          }
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === 'function') {
+            window.Capacitor.Plugins.App.exitApp();
+            return;
+          }
         } catch (e) {}
+
+        // 2. Coba tutup window/tab langsung (efektif untuk popup/PWA tertentu)
         try { window.close(); } catch (e) {}
-        if (window.history.length > 1) window.history.back();
-        else window.location.replace('about:blank');
+
+        // 3. Mundur tepat ke sebelum halaman aplikasi ini dimuat (tanpa perlu back manual lagi)
+        const stepsBack = history.length - ROOT_HISTORY_IDX;
+        if (history.length > 1) {
+          history.go(stepsBack > 0 ? -(stepsBack + 1) : -1);
+        } else {
+          // 4. Fallback terakhir jika tab dibuka langsung tanpa riwayat sebelumnya
+          window.location.replace('about:blank');
+        }
       });
 
+      // Gunakan 1 slot guard di history (replaceState saat modal dibuka) agar tidak menumpuk
       const modalObserver = new MutationObserver((mutations) => {
         for (const m of mutations) {
           if (m.type === 'attributes' && m.attributeName === 'class') {
@@ -3224,11 +2792,14 @@
 
       window.addEventListener('popstate', () => {
         if (isExitingApp) return;
+        // 1. Jika ada modal terbuka, tutup modalnya terlebih dahulu
         if (hasOpenModal()) {
           closeTopModal();
           history.pushState({ appGuard: true }, '');
           return;
         }
+        // 2. Jika sudah di halaman utama, tampilkan modal konfirmasi keluar
+        //    TANPA menambah pushState baru agar tombol "Ya, Keluar" langsung berfungsi sebagai back terakhir
         if (exitModal.classList.contains('hidden')) {
           exitModal.classList.remove('hidden');
           if (window.lucide) lucide.createIcons();
