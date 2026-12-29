@@ -2513,6 +2513,86 @@
         showToast(`Sistem diperbarui! DB: ${mode} • Upload Foto: ${StorageAdapter.getPhotoModeLabel()}`);
         if (StorageAdapter.hasRemoteBackend()) await syncFromBackend(false);
       });
+
+      // === NAVIGASI TOMBOL BACK HP & KONFIRMASI KELUAR ===
+      const NAV_MODALS = [
+        'superAdminModal',
+        'superPinModal',
+        'adminLoginModal',
+        'wizardModal',
+        'manageModal',
+        'cashierModal',
+        'cartModal'
+      ];
+      let exitGuardActive = false;
+
+      function setupExitGuard() {
+        if (!exitGuardActive) {
+          history.replaceState({ appRoot: true }, '');
+          history.pushState({ appGuard: true }, '');
+          exitGuardActive = true;
+        }
+      }
+      setupExitGuard();
+
+      function hasOpenModal() {
+        return NAV_MODALS.some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+      }
+
+      function closeTopModal() {
+        // Jika di Kasir sedang buka pilih varian, kembali ke daftar model kasir dulu
+        const cashierModal = document.getElementById('cashierModal');
+        if (cashierModal && !cashierModal.classList.contains('hidden') && activeCashierModelId) {
+          activeCashierModelId = null;
+          renderCashier();
+          return true;
+        }
+        for (const id of NAV_MODALS) {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            el.classList.add('hidden');
+            if (id === 'adminLoginModal') {
+              pendingAdminTarget = null;
+              ensureCatalogVisible();
+            }
+            return true;
+          }
+        }
+        return false;
+      }
+
+      const modalObserver = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          if (m.type === 'attributes' && m.attributeName === 'class') {
+            const el = m.target;
+            const nowHidden = el.classList.contains('hidden');
+            if (!nowHidden) {
+              history.pushState({ modalOpen: el.id }, '');
+            }
+          }
+        }
+      });
+      NAV_MODALS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) modalObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
+      });
+
+      window.addEventListener('popstate', () => {
+        if (hasOpenModal()) {
+          closeTopModal();
+          history.pushState({ appGuard: true }, '');
+          return;
+        }
+        const jadiKeluar = confirm('Apakah Anda yakin ingin keluar dari aplikasi LINDABranded?');
+        if (jadiKeluar) {
+          history.back();
+        } else {
+          history.pushState({ appGuard: true }, '');
+        }
+      });
     })();
   </script>
 </body>
