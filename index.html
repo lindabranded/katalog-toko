@@ -560,7 +560,7 @@
             </div>
             <button id="cashierSearchClearBtn" type="button" class="hidden px-2.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-100">Reset</button>
           </div>
-          <div id="cashierProductGrid" class="flex-1 p-3 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5 content-start"></div>
+          <div id="cashierProductGrid" class="flex-1 p-3 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-3 content-start items-stretch"></div>
           <div id="cashierVariantPicker" class="hidden flex-1 p-3.5 overflow-y-auto flex flex-col gap-3 bg-white">
             <div class="flex items-center gap-2 border-b border-stone-200 pb-2.5">
               <button id="cashierBackToModelsBtn" type="button" class="inline-flex items-center gap-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold px-2.5 py-1.5">
@@ -705,6 +705,25 @@
           <span class="font-semibold text-amber-900 leading-snug">Tampilkan pilihan database (Sheets / Supabase) di menu Pengaturan Admin Toko</span>
         </label>
         <button id="superSaveBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white font-bold py-2.5">Simpan &amp; Terapkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI KELUAR APLIKASI -->
+  <div id="exitConfirmModal" class="hidden fixed inset-0 z-[100] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl overflow-hidden border border-stone-200 text-center">
+      <div class="p-5 space-y-3">
+        <div class="mx-auto w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center">
+          <i data-lucide="log-out" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-extrabold text-stone-900">Keluar dari Aplikasi?</h3>
+          <p class="text-xs text-stone-500 mt-1">Apakah Anda yakin ingin keluar dari LINDABranded?</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 border-t border-stone-200">
+        <button id="exitCancelBtn" type="button" class="py-3 text-xs font-bold text-stone-700 hover:bg-stone-100 transition border-r border-stone-200">Batal</button>
+        <button id="exitConfirmBtn" type="button" class="py-3 text-xs font-extrabold text-rose-600 hover:bg-rose-50 transition">Ya, Keluar</button>
       </div>
     </div>
   </div>
@@ -2251,15 +2270,18 @@
         g.innerHTML = models.length ? models.map(m => {
           const totalStock = m.variants.reduce((a, v) => a + Math.max(0, Number(v.stock) || 0), 0);
           const minPrice = Math.min(...m.variants.map(v => Number(v.price) || 0));
-          return `<button type="button" data-cmodel="${m.id_model}" class="bg-white border border-stone-200 rounded-xl overflow-hidden text-left shadow-sm hover:border-[#00529C] transition flex flex-col">
-            <div class="relative h-28 bg-stone-50 flex items-center justify-center border-b border-stone-100 w-full">
-              <span class="absolute top-1.5 right-1.5 rounded-full ${totalStock <= 3 ? 'bg-amber-500' : 'bg-[#00529C]'} text-white px-2 py-0.5 text-[9px] font-bold">Stok ${totalStock}</span>
+          const colorCount = new Set(m.variants.map(v => v.warna).filter(Boolean)).size;
+          const sizeList = [...new Set(m.variants.map(v => v.ukuran).filter(Boolean))].slice(0, 4).join(', ');
+          return `<button type="button" data-cmodel="${m.id_model}" class="bg-white border border-stone-200 rounded-xl overflow-hidden text-left shadow-sm hover:border-[#00529C] hover:shadow-md transition flex flex-col h-full">
+            <div class="relative h-24 sm:h-28 bg-stone-50 flex items-center justify-center border-b border-stone-100 w-full shrink-0 overflow-hidden">
+              <span class="absolute top-1.5 right-1.5 z-10 rounded-full ${totalStock <= 3 ? 'bg-amber-500' : 'bg-[#00529C]'} text-white px-2 py-0.5 text-[9px] font-bold shadow-sm">Stok ${totalStock}</span>
               ${m.foto_url ? `<img src="${formatGambarDrive(m.foto_url)}" alt="${m.name}" class="w-full h-full object-contain p-1.5" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-8 h-8 text-stone-300"></i>`}
             </div>
-            <div class="p-2 w-full">
-              <p class="text-[10px] font-bold uppercase text-[#a71a2b] truncate">${m.category || 'Umum'}</p>
-              <p class="text-xs font-bold text-stone-900 leading-snug line-clamp-2">${m.name}</p>
-              <p class="text-xs font-extrabold text-[#00529C] mt-1">${formatRupiah(minPrice)}</p>
+            <div class="p-2.5 w-full flex-1 flex flex-col gap-1 min-w-0 bg-white">
+              <span class="inline-block w-fit max-w-full rounded bg-rose-50 border border-rose-200 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#a71a2b] truncate">${m.category || 'Umum'}</span>
+              <p class="text-xs font-extrabold text-stone-900 leading-snug break-words whitespace-normal">${m.name}</p>
+              ${(colorCount > 0 || sizeList) ? `<p class="text-[10px] text-stone-500 leading-tight truncate">${[colorCount ? colorCount + ' warna' : '', sizeList ? 'Uk: ' + sizeList : ''].filter(Boolean).join(' • ')}</p>` : ''}
+              <p class="text-xs font-extrabold text-[#00529C] mt-auto pt-1">${formatRupiah(minPrice)}</p>
             </div>
           </button>`;
         }).join('') : '<div class="col-span-full text-center text-xs text-stone-400 py-8">Jenis barang / kode SKU tidak ditemukan.</div>';
@@ -2525,6 +2547,7 @@
         'cartModal'
       ];
       let exitGuardActive = false;
+      let isExitingApp = false;
 
       function setupExitGuard() {
         if (!exitGuardActive) {
@@ -2543,7 +2566,6 @@
       }
 
       function closeTopModal() {
-        // Jika di Kasir sedang buka pilih varian, kembali ke daftar model kasir dulu
         const cashierModal = document.getElementById('cashierModal');
         if (cashierModal && !cashierModal.classList.contains('hidden') && activeCashierModelId) {
           activeCashierModelId = null;
@@ -2564,6 +2586,20 @@
         return false;
       }
 
+      const exitModal = document.getElementById('exitConfirmModal');
+      document.getElementById('exitCancelBtn').addEventListener('click', () => {
+        exitModal.classList.add('hidden');
+        history.pushState({ appGuard: true }, '');
+      });
+      document.getElementById('exitConfirmBtn').addEventListener('click', () => {
+        exitModal.classList.add('hidden');
+        isExitingApp = true;
+        history.back();
+        setTimeout(() => {
+          try { window.close(); } catch (e) {}
+        }, 150);
+      });
+
       const modalObserver = new MutationObserver((mutations) => {
         for (const m of mutations) {
           if (m.type === 'attributes' && m.attributeName === 'class') {
@@ -2581,15 +2617,17 @@
       });
 
       window.addEventListener('popstate', () => {
+        if (isExitingApp) return;
+        // 1. Jika ada modal terbuka, tutup modalnya terlebih dahulu
         if (hasOpenModal()) {
           closeTopModal();
           history.pushState({ appGuard: true }, '');
           return;
         }
-        const jadiKeluar = confirm('Apakah Anda yakin ingin keluar dari aplikasi LINDABranded?');
-        if (jadiKeluar) {
-          history.back();
-        } else {
+        // 2. Jika sudah di halaman utama, tampilkan modal konfirmasi keluar
+        if (exitModal.classList.contains('hidden')) {
+          exitModal.classList.remove('hidden');
+          if (window.lucide) lucide.createIcons();
           history.pushState({ appGuard: true }, '');
         }
       });
