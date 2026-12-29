@@ -1322,7 +1322,8 @@
       };
 
       function getApiUrl() {
-        return String((state && state.settings && state.settings.apiUrl) || APP_CONFIG.apiUrl || '').trim();
+        const saved = (state && state.settings && state.settings.apiUrl) ? String(state.settings.apiUrl).trim() : '';
+        return saved || String(APP_CONFIG.apiUrl || '').trim();
       }
 
       async function apiPost(payload, overrideUrl) {
@@ -1422,6 +1423,12 @@
             const p = JSON.parse(raw);
             if (p && p.settings && Array.isArray(p.variants)) {
               p.settings = Object.assign({}, DEFAULT_SETTINGS, p.settings);
+              if (!String(p.settings.apiUrl || '').trim()) {
+                p.settings.apiUrl = APP_CONFIG.apiUrl;
+              }
+              if (p.variants.length === 0) {
+                p.variants = JSON.parse(JSON.stringify(defaultPreset.samples));
+              }
               return p;
             }
           }
@@ -2694,9 +2701,13 @@
       updateKeepBadge();
       renderHeader();
       resetCatalogView();
-      lucide.createIcons();
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
       setInterval(() => processExpiredKeepOrders(false), 60000);
-      if (StorageAdapter.hasRemoteBackend()) syncFromBackend(true);
+      if (StorageAdapter.hasRemoteBackend()) {
+        syncFromBackend(true);
+      }
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && StorageAdapter.hasRemoteBackend() && (Date.now() - lastSyncAt > 15000)) {
           syncFromBackend(true);
