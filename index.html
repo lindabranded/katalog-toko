@@ -1639,7 +1639,7 @@
           if (cat !== 'Semua' && String(m.category || 'Umum').trim() !== cat) return false;
           if (mod !== 'Semua' && String(m.name || m.id_model || '').trim() !== mod) return false;
           if (tokens.length === 0) return true;
-          const hay = [m.name, m.category, m.id_model, m.bahan, ...m.variants.map(v => `${v.sku} ${v.warna} ${v.ukuran}`)].join(' ').toLowerCase();
+          const hay = [m.name, m.category, m.id_model, m.bahan, ...m.variants.map(v => `${v.sku} ${v.warna} ${v.ukuran} ${v.detail_ukuran || ''}`)].join(' ').toLowerCase();
           return tokens.every(tok => hay.includes(tok));
         });
         const grid = document.getElementById('productGrid');
@@ -2526,7 +2526,10 @@
         lines.push('------------------------------');
         lines.push(`Total Barang: ${order.totalQty} pcs`);
         lines.push(`*TOTAL BAYAR: ${formatRupiah(order.grandTotal)}*`);
-        lines.push('Status: LUNAS');
+        lines.push(`Status: ${getOrderMeta(order.status || 'LOCKED').short}`);
+        if (state.settings.waNumber) lines.push(`WA Toko: ${state.settings.waNumber}`);
+        if (state.settings.storeHours) lines.push(state.settings.storeHours);
+        lines.push('Terima kasih sudah berbelanja!');
         return lines.join('\n');
       }
 
@@ -2684,7 +2687,7 @@
         document.getElementById('keepCountPending').textContent = String(state.orders.filter(o => o.status === 'KEEP').length);
         document.getElementById('keepCountLocked').textContent = String(activeCount);
         document.getElementById('keepCountExpired').textContent = String(state.orders.filter(o => o.status === 'EXPIRED' || o.status === 'CANCELLED').length);
-  document.querySelectorAll('.keep-filter-btn').forEach(btn => btn.addEventListener('click', () => { activeKeepFilter = btn.getAttribute('data-keep-filter'); renderKeepOrders(); }));
+        document.querySelectorAll('.keep-filter-btn').forEach(btn => btn.addEventListener('click', () => { activeKeepFilter = btn.getAttribute('data-keep-filter'); renderKeepOrders(); }));
       document.getElementById('checkExpiredKeepBtn').addEventListener('click', () => processExpiredKeepOrders(true));
 
       processExpiredKeepOrders(false);
