@@ -2618,7 +2618,67 @@
             setTimeout(() => document.getElementById('superPinInput').focus(), 100);
           }
         });
- // === NAVIGASI TOMBOL BACK HP & KONFIRMASI KELUAR (LANGSUNG KELUAR) ===
+      }
+
+      function toggleSuperAdminDbFields() {
+        const mode = document.getElementById('superDbMode').value;
+        document.getElementById('superSheetsWrap').classList.toggle('hidden', mode !== 'SHEETS');
+        document.getElementById('superSupabaseWrap').classList.toggle('hidden', mode !== 'SUPABASE');
+      }
+      document.getElementById('superDbMode').addEventListener('change', toggleSuperAdminDbFields);
+      document.getElementById('closeSuperPinBtn').addEventListener('click', () => document.getElementById('superPinModal').classList.add('hidden'));
+      document.getElementById('closeSuperAdminBtn').addEventListener('click', () => document.getElementById('superAdminModal').classList.add('hidden'));
+
+      document.getElementById('superPinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('superPinSubmitBtn').click(); }
+      });
+
+      document.getElementById('superPinSubmitBtn').addEventListener('click', () => {
+        const val = document.getElementById('superPinInput').value.trim();
+        if (val !== APP_CONFIG.superAdminPin) {
+          const e = document.getElementById('superPinError');
+          e.textContent = 'PIN Super Admin salah.';
+          e.classList.remove('hidden');
+          return;
+        }
+        document.getElementById('superPinModal').classList.add('hidden');
+        document.getElementById('superDbMode').value = state.settings.dbMode || 'SHEETS';
+        document.getElementById('superSheetsUrl').value = state.settings.apiUrl || '';
+        document.getElementById('superSupabaseUrl').value = state.settings.supabaseUrl || '';
+        document.getElementById('superSupabaseKey').value = state.settings.supabaseAnonKey || '';
+        document.getElementById('superSupabaseBucket').value = state.settings.supabaseBucket || APP_CONFIG.defaultSupabaseBucket;
+        document.getElementById('superPhotoStorageMode').value = state.settings.photoStorageMode || 'AUTO';
+        document.getElementById('superShowDbToUsers').checked = Boolean(state.settings.showDbOptionToUsers);
+        toggleSuperAdminDbFields();
+        document.getElementById('superAdminModal').classList.remove('hidden');
+        lucide.createIcons();
+      });
+
+      document.getElementById('superSaveBtn').addEventListener('click', async () => {
+        const mode = document.getElementById('superDbMode').value;
+        const supaUrl = document.getElementById('superSupabaseUrl').value.trim();
+        const supaKey = document.getElementById('superSupabaseKey').value.trim();
+        const supaBucket = document.getElementById('superSupabaseBucket').value.trim() || APP_CONFIG.defaultSupabaseBucket;
+        const photoMode = document.getElementById('superPhotoStorageMode').value || 'AUTO';
+        if (mode === 'SUPABASE' && (!supaUrl || !supaKey)) {
+          showToast('Isi Supabase URL & Anon Key dulu sebelum mengaktifkan mode Supabase.');
+          return;
+        }
+        state.settings.dbMode = mode;
+        state.settings.apiUrl = document.getElementById('superSheetsUrl').value.trim();
+        state.settings.supabaseUrl = supaUrl;
+        state.settings.supabaseAnonKey = supaKey;
+        state.settings.supabaseBucket = supaBucket;
+        state.settings.photoStorageMode = photoMode;
+        state.settings.showDbOptionToUsers = document.getElementById('superShowDbToUsers').checked;
+        saveState();
+        renderHeader();
+        document.getElementById('superAdminModal').classList.add('hidden');
+        showToast(`Sistem diperbarui! DB: ${mode} • Upload Foto: ${StorageAdapter.getPhotoModeLabel()}`);
+        if (StorageAdapter.hasRemoteBackend()) await syncFromBackend(false);
+      });
+
+   // === NAVIGASI TOMBOL BACK HP & KONFIRMASI KELUAR (LANGSUNG KELUAR) ===
       const NAV_MODALS = [
         'cashierReceiptModal',
         'superAdminModal',
@@ -2699,7 +2759,7 @@
         // 2. Coba tutup window/tab langsung (efektif untuk popup/PWA/beberapa WebView)
         try { window.close(); } catch (e) {}
 
-        // 3. Mundur tepat 1 langkah (karena popstate saat membuka modal sudah berada di posisi appRoot)
+        // 3. Mundur tepat 1 langkah (karena saat modal konfirmasi tampil, history sudah berada di appRoot)
         if (window.history.length > 1) {
           window.history.back();
         } else {
@@ -2742,7 +2802,8 @@
           exitModal.classList.remove('hidden');
           if (window.lucide) lucide.createIcons();
         }
-      });  })();
+      });   
+    })();
   </script>
 </body>
 </html>
