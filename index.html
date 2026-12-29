@@ -25,16 +25,18 @@
     @keyframes slideUp { from { transform: translate(-50%, 16px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
     .proporsi-img-box {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       overflow: hidden;
+      padding: 8px;
     }
     .proporsi-img-box img {
-      max-width: 100%;
-      max-height: 100%;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
+      object-position: center bottom;
       transform-origin: center bottom;
-      transition: transform 0.25s ease;
+      transition: height 0.25s ease, transform 0.25s ease;
     }
     #thermalPrintArea { display: none; }
     @media print {
@@ -1650,14 +1652,54 @@
         return 'dewasa';
       }
 
-      function getSkalaFoto(item) {
-        if (item && item.skala_efektif !== null && item.skala_efektif !== undefined && Number(item.skala_efektif) > 0) {
-          return Number(item.skala_efektif);
+      function getPanjangCmFromDetail(detail) {
+        const s = String(detail || '').toUpperCase();
+        // Cari PC (Panjang Celana) atau PB (Panjang Baju) dalam cm
+        const m = s.match(/(?:PC|PB|PJ|P)\s*[:=]?\s*(\d{2,3}(?:[.,]\d+)?)/);
+        if (m && m[1]) {
+          return parseFloat(m[1].replace(',', '.'));
         }
-        const kat = detectKategoriProporsi(item || {});
+        return null;
+      }
+
+      function getSkalaByUkuran(ukuran) {
+        const u = String(ukuran || '').trim().toUpperCase().replace(/\s+/g, '');
+        const map = {
+          '1-2': 0.62, '2-3': 0.66, '3-4': 0.70, '4-5': 0.74, '5-6': 0.78,
+          '7-8': 0.82, '9-10': 0.87, '11-12': 0.92, '13-14': 0.96, '15-16': 1.00,
+          'XS': 0.78, 'S': 0.82, 'M': 0.87, 'L': 0.92, 'XL': 0.96, 'XXL': 1.00, '3XL': 1.00
+        };
+        if (map[u] !== undefined) return map[u];
+        return null;
+      }
+
+      function getSkalaFoto(item) {
+        if (!item) return 0.90;
+        // 1. Jika ada kolom skala_efektif eksplisit dari database
+        if (item.skala_efektif !== null && item.skala_efektif !== undefined && Number(item.skala_efektif) > 0) {
+          return Math.min(1.0, Math.max(0.55, Number(item.skala_efektif)));
+        }
+        // 2. Standarkan berdasarkan ukuran eksplisit (misal sama-sama 7-8 -> 0.82)
+        const byUk = getSkalaByUkuran(item.ukuran);
+        if (byUk !== null) return byUk;
+        // 3. Fallback: berdasarkan panjang PC/PB di detail_ukuran (misal PC 81 & 82 cm -> skala hampir identik)
+        const cm = getPanjangCmFromDetail(item.detail_ukuran);
+        if (cm && cm > 30 && cm < 140) {
+          // Normalisasi terhadap panjang acuan 100 cm (dibatasi 0.60 - 1.00)
+          return Math.min(1.0, Math.max(0.60, Number((cm / 100).toFixed(2))));
+        }
+        // 4. Fallback kategori
+        const kat = detectKategoriProporsi(item);
         if (kat === 'balita') return 0.68;
         if (kat === 'anak') return 0.84;
         return 1.00;
+      }
+
+      function getImageBoxStyle(item) {
+        const skala = getSkalaFoto(item);
+        // Gunakan height persentase langsung di dalam container flex-end/center
+        // sehingga semua gambar dengan ukuran sejenis (misal 7-8) memiliki tinggi tampil SAMA PERSIS
+        return `height: ${Math.round(skala * 100)}%; width: auto; max-width: 100%; object-fit: contain;`;
       }
 
       function renderProducts() {
@@ -1697,7 +1739,7 @@
                 </label>
                 ${exact.foto_url ? `<button type="button" data-card-photo-del="${exact.sku}" title="Hapus foto ini" class="inline-flex items-center justify-center rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-[10px] font-bold px-2 py-1 shadow">🗑</button>` : ''}
               </div>` : ''}
-              ${displayPhotoUrl ? `<img src="${formatGambarDrive(displayPhotoUrl)}" alt="${m.name}" loading="lazy" class="w-full h-full object-contain p-2" style="transform: scale(${getSkalaFoto(exact)});" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-12 h-12 text-stone-300"></i>`}
+              ${displayPhotoUrl ? `<img src="${formatGambarDrive(displayPhotoUrl)}" alt="${m.name}" loading="lazy" style="${getImageBoxStyle(exact)}" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-12 h-12 text-stone-300"></i>`}
             </div>
             <div class="p-3.5 flex-1 flex flex-col gap-2">
               <div>
@@ -2379,7 +2421,7 @@
         document.getElementById('cashierPickerName').textContent = model.name;
         const colorPhotoVar = model.variants.find(v => (v.warna || '') === activeCashierColor && v.foto_url) || null;
         const imgUrl = (exact && exact.foto_url) || (colorPhotoVar && colorPhotoVar.foto_url) || model.foto_url || '';
-        document.getElementById('cashierPickerImgWrap').innerHTML = imgUrl ? `<img src="${formatGambarDrive(imgUrl)}" alt="${model.name}" class="w-full h-full object-contain p-1" style="transform: scale(${getSkalaFoto(exact)});" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-8 h-8 text-stone-300"></i>`;
+        document.getElementById('cashierPickerImgWrap').innerHTML = imgUrl ? `<img src="${formatGambarDrive(imgUrl)}" alt="${model.name}" style="${getImageBoxStyle(exact)}" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-8 h-8 text-stone-300"></i>`;
         document.getElementById('cashierPickerSku').textContent = exact ? `SKU: ${exact.sku}` : '';
         document.getElementById('cashierPickerPrice').textContent = exact ? formatRupiah(exact.price) : 'Rp0';
         document.getElementById('cashierPickerStock').textContent = exact ? `Sisa stok: ${exact.stock}` : '';
@@ -2441,7 +2483,7 @@
           return `<button type="button" data-cmodel="${m.id_model}" class="bg-white border border-stone-200 rounded-xl overflow-hidden text-left shadow-sm hover:border-[#00529C] hover:shadow-md transition flex flex-col h-full">
             <div class="relative h-24 sm:h-28 bg-stone-50 proporsi-img-box border-b border-stone-100 w-full shrink-0">
               <span class="absolute top-1.5 right-1.5 z-10 rounded-full ${totalStock <= 3 ? 'bg-amber-500' : 'bg-[#00529C]'} text-white px-2 py-0.5 text-[9px] font-bold shadow-sm">Stok ${totalStock}</span>
-              ${m.foto_url ? `<img src="${formatGambarDrive(m.foto_url)}" alt="${m.name}" class="w-full h-full object-contain p-1.5" style="transform: scale(${getSkalaFoto(m.variants[0])});" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-8 h-8 text-stone-300"></i>`}
+              ${m.foto_url ? `<img src="${formatGambarDrive(m.foto_url)}" alt="${m.name}" style="${getImageBoxStyle(m.variants[0])}" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-8 h-8 text-stone-300"></i>`}
             </div>
             <div class="p-2.5 w-full flex-1 flex flex-col gap-1 min-w-0 bg-white">
               <span class="inline-block w-fit max-w-full rounded bg-rose-50 border border-rose-200 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#a71a2b] truncate">${m.category || 'Umum'}</span>
