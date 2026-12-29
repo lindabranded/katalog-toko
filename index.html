@@ -2678,7 +2678,7 @@
         if (StorageAdapter.hasRemoteBackend()) await syncFromBackend(false);
       });
 
-      // === NAVIGASI TOMBOL BACK HP & KONFIRMASI KELUAR (FIX LANGSUNG KELUAR) ===
+      // === NAVIGASI TOMBOL BACK HP & KONFIRMASI KELUAR (LANGSUNG KELUAR) ===
       const NAV_MODALS = [
         'cashierReceiptModal',
         'superAdminModal',
@@ -2733,6 +2733,7 @@
       const exitModal = document.getElementById('exitConfirmModal');
       document.getElementById('exitCancelBtn').addEventListener('click', () => {
         exitModal.classList.add('hidden');
+        // Kembalikan guard hanya saat pengguna membatalkan keluar
         history.pushState({ appGuard: true }, '');
       });
 
@@ -2759,10 +2760,10 @@
         // 2. Coba tutup window/tab langsung (efektif untuk popup/PWA tertentu)
         try { window.close(); } catch (e) {}
 
-        // 3. Mundur tepat ke sebelum halaman aplikasi ini dimuat dalam riwayat browser
-        const delta = -(history.length - ROOT_HISTORY_IDX + 1);
+        // 3. Mundur tepat ke sebelum halaman aplikasi ini dimuat (tanpa perlu back manual lagi)
+        const stepsBack = history.length - ROOT_HISTORY_IDX;
         if (history.length > 1) {
-          history.go(delta < 0 ? delta : -2);
+          history.go(stepsBack > 0 ? -(stepsBack + 1) : -1);
         } else {
           // 4. Fallback terakhir jika tab dibuka langsung tanpa riwayat sebelumnya
           window.location.replace('about:blank');
@@ -2798,10 +2799,10 @@
           return;
         }
         // 2. Jika sudah di halaman utama, tampilkan modal konfirmasi keluar
+        //    TANPA menambah pushState baru agar tombol "Ya, Keluar" langsung berfungsi sebagai back terakhir
         if (exitModal.classList.contains('hidden')) {
           exitModal.classList.remove('hidden');
           if (window.lucide) lucide.createIcons();
-          history.pushState({ appGuard: true }, '');
         }
       });
     })();
