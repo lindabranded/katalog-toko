@@ -2691,17 +2691,12 @@
       ];
       let exitGuardActive = false;
       let isExitingApp = false;
-      let historyDepth = 0; // melacak berapa kali kita pushState
-
-      function pushGuard(stateObj) {
-        history.pushState(stateObj, '');
-        historyDepth++;
-      }
+      const ROOT_HISTORY_IDX = history.length;
 
       function setupExitGuard() {
         if (!exitGuardActive) {
           history.replaceState({ appRoot: true }, '');
-          pushGuard({ appGuard: true });
+          history.pushState({ appGuard: true }, '');
           exitGuardActive = true;
         }
       }
@@ -2738,26 +2733,53 @@
       const exitModal = document.getElementById('exitConfirmModal');
       document.getElementById('exitCancelBtn').addEventListener('click', () => {
         exitModal.classList.add('hidden');
-        pushGuard({ appGuard: true });
+        history.pushState({ appGuard: true }, '');
       });
 
       document.getElementById('exitConfirmBtn').addEventListener('click', () => {
         exitModal.classList.add('hidden');
         isExitingApp = true;
-        // Mundur sekaligus melewati semua state guard/modal + 1 langkah keluar dari appRoot
-        const stepsBack = Math.max(2, historyDepth + 1);
-        history.go(-stepsBack);
-        setTimeout(() => {
-          try { window.close(); } catch (e) {}
-        }, 150);
+
+        // 1. Jika dijalankan di dalam WebView Android / Cordova / Capacitor / TWA
+        try {
+          if (window.Android && typeof window.Android.exitApp === 'function') {
+            window.Android.exitApp();
+            return;
+          }
+          if (navigator.app && typeof navigator.app.exitApp === 'function') {
+            navigator.app.exitApp();
+            return;
+          }
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === 'function') {
+            window.Capacitor.Plugins.App.exitApp();
+            return;
+          }
+        } catch (e) {}
+
+        // 2. Coba tutup window/tab langsung (efektif untuk popup/PWA tertentu)
+        try { window.close(); } catch (e) {}
+
+        // 3. Mundur tepat ke sebelum halaman aplikasi ini dimuat dalam riwayat browser
+        const delta = -(history.length - ROOT_HISTORY_IDX + 1);
+        if (history.length > 1) {
+          history.go(delta < 0 ? delta : -2);
+        } else {
+          // 4. Fallback terakhir jika tab dibuka langsung tanpa riwayat sebelumnya
+          window.location.replace('about:blank');
+        }
       });
 
+      // Gunakan 1 slot guard di history (replaceState saat modal dibuka) agar tidak menumpuk
       const modalObserver = new MutationObserver((mutations) => {
         for (const m of mutations) {
           if (m.type === 'attributes' && m.attributeName === 'class') {
             const el = m.target;
             if (!el.classList.contains('hidden')) {
-              pushGuard({ modalOpen: el.id });
+              if (!history.state || !history.state.appGuard) {
+                history.pushState({ appGuard: true, modalOpen: el.id }, '');
+              } else {
+                history.replaceState({ appGuard: true, modalOpen: el.id }, '');
+              }
             }
           }
         }
@@ -2769,18 +2791,17 @@
 
       window.addEventListener('popstate', () => {
         if (isExitingApp) return;
-        historyDepth = Math.max(0, historyDepth - 1);
         // 1. Jika ada modal terbuka, tutup modalnya terlebih dahulu
         if (hasOpenModal()) {
           closeTopModal();
-          pushGuard({ appGuard: true });
+          history.pushState({ appGuard: true }, '');
           return;
         }
         // 2. Jika sudah di halaman utama, tampilkan modal konfirmasi keluar
         if (exitModal.classList.contains('hidden')) {
           exitModal.classList.remove('hidden');
           if (window.lucide) lucide.createIcons();
-          pushGuard({ appGuard: true });
+          history.pushState({ appGuard: true }, '');
         }
       });
     })();
