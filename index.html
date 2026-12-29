@@ -2678,7 +2678,7 @@
         if (StorageAdapter.hasRemoteBackend()) await syncFromBackend(false);
       });
 
-      // === NAVIGASI TOMBOL BACK HP & KONFIRMASI KELUAR ===
+      // === NAVIGASI TOMBOL BACK HP & KONFIRMASI KELUAR (FIX LANGSUNG KELUAR) ===
       const NAV_MODALS = [
         'cashierReceiptModal',
         'superAdminModal',
@@ -2691,11 +2691,17 @@
       ];
       let exitGuardActive = false;
       let isExitingApp = false;
+      let historyDepth = 0; // melacak berapa kali kita pushState
+
+      function pushGuard(stateObj) {
+        history.pushState(stateObj, '');
+        historyDepth++;
+      }
 
       function setupExitGuard() {
         if (!exitGuardActive) {
           history.replaceState({ appRoot: true }, '');
-          history.pushState({ appGuard: true }, '');
+          pushGuard({ appGuard: true });
           exitGuardActive = true;
         }
       }
@@ -2732,12 +2738,15 @@
       const exitModal = document.getElementById('exitConfirmModal');
       document.getElementById('exitCancelBtn').addEventListener('click', () => {
         exitModal.classList.add('hidden');
-        history.pushState({ appGuard: true }, '');
+        pushGuard({ appGuard: true });
       });
+
       document.getElementById('exitConfirmBtn').addEventListener('click', () => {
         exitModal.classList.add('hidden');
         isExitingApp = true;
-        history.back();
+        // Mundur sekaligus melewati semua state guard/modal + 1 langkah keluar dari appRoot
+        const stepsBack = Math.max(2, historyDepth + 1);
+        history.go(-stepsBack);
         setTimeout(() => {
           try { window.close(); } catch (e) {}
         }, 150);
@@ -2747,9 +2756,8 @@
         for (const m of mutations) {
           if (m.type === 'attributes' && m.attributeName === 'class') {
             const el = m.target;
-            const nowHidden = el.classList.contains('hidden');
-            if (!nowHidden) {
-              history.pushState({ modalOpen: el.id }, '');
+            if (!el.classList.contains('hidden')) {
+              pushGuard({ modalOpen: el.id });
             }
           }
         }
@@ -2761,17 +2769,18 @@
 
       window.addEventListener('popstate', () => {
         if (isExitingApp) return;
+        historyDepth = Math.max(0, historyDepth - 1);
         // 1. Jika ada modal terbuka, tutup modalnya terlebih dahulu
         if (hasOpenModal()) {
           closeTopModal();
-          history.pushState({ appGuard: true }, '');
+          pushGuard({ appGuard: true });
           return;
         }
         // 2. Jika sudah di halaman utama, tampilkan modal konfirmasi keluar
         if (exitModal.classList.contains('hidden')) {
           exitModal.classList.remove('hidden');
           if (window.lucide) lucide.createIcons();
-          history.pushState({ appGuard: true }, '');
+          pushGuard({ appGuard: true });
         }
       });
     })();
