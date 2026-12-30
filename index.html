@@ -908,6 +908,79 @@
   <!-- AREA CETAK THERMAL 58MM (USB / WI-FI / PRINT SISTEM) -->
   <div id="thermalPrintArea"></div>
 
+  <!-- MODAL TAMBAH VARIAN CEPAT (WARNA / UKURAN, HARGA & UPLOAD FOTO) -->
+  <div id="quickVariantModal" class="hidden fixed inset-0 z-[95] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="bg-[#00529C] text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <h2 class="text-sm font-bold">+ Tambah Warna / Ukuran Baru</h2>
+        <button id="closeQuickVarBtn" type="button" class="p-1 rounded-lg hover:bg-white/15 text-slate-200"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3 text-xs overflow-y-auto flex-1">
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 space-y-0.5">
+          <p id="qvProductName" class="font-extrabold text-stone-900"></p>
+          <p id="qvProductMeta" class="text-[10px] text-stone-500"></p>
+          <p class="text-[10px] text-emerald-700 font-semibold">Nama, kategori, bahan, berat &amp; detail ukuran otomatis sama dengan produk induk.</p>
+        </div>
+        <div>
+          <label for="qvWarna" class="block font-bold text-stone-700 mb-1">Warna Baru (atau ketik yang sudah ada)</label>
+          <input id="qvWarna" type="text" placeholder="Contoh: Sage Green" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="qvUkuran" class="block font-bold text-stone-700 mb-1">Ukuran</label>
+            <input id="qvUkuran" type="text" placeholder="Contoh: L" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
+          </div>
+          <div>
+            <label for="qvStock" class="block font-bold text-stone-700 mb-1">Stok Awal</label>
+            <input id="qvStock" type="number" min="0" value="1" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
+          </div>
+        </div>
+        <div>
+          <label for="qvPrice" class="block font-bold text-stone-700 mb-1">Harga Varian Ini (Rp)</label>
+          <input id="qvPrice" type="number" min="0" placeholder="Otomatis ikut harga induk" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold text-[#00529C] focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
+          <p class="text-[10px] text-stone-500 mt-0.5">Boleh diubah jika warna/ukuran ini harganya berbeda.</p>
+        </div>
+        <div class="space-y-1.5 pt-1">
+          <label class="block font-bold text-stone-700">Foto Varian Ini (opsional)</label>
+          <div class="flex items-center gap-2">
+            <div id="qvPhotoPreviewWrap" class="w-12 h-12 rounded-lg border border-stone-200 bg-stone-50 flex items-center justify-center overflow-hidden shrink-0">
+              <i data-lucide="image" class="w-5 h-5 text-stone-300"></i>
+            </div>
+            <div class="flex-1 min-w-0 space-y-1">
+              <label class="inline-flex items-center gap-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-900 font-bold text-[11px] px-3 py-1.5 cursor-pointer transition">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i> Pilih / Upload Foto
+                <input id="qvPhotoFile" type="file" accept="image/*" class="hidden" />
+              </label>
+              <p id="qvPhotoStatus" class="text-[10px] text-stone-500 truncate">Kosong = otomatis pakai foto induk</p>
+            </div>
+          </div>
+        </div>
+        <button id="qvSaveBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white font-bold py-2.5 shadow-sm transition">Simpan Varian Baru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL UBAH HARGA VARIAN (WARNA / UKURAN) -->
+  <div id="quickPriceModal" class="hidden fixed inset-0 z-[95] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-xs rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between">
+        <h2 class="text-sm font-bold">Ubah Harga Varian</h2>
+        <button id="closeQuickPriceBtn" type="button" class="p-1 rounded-lg hover:bg-stone-800 text-stone-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 space-y-0.5">
+          <p id="qpProductName" class="font-extrabold text-stone-900"></p>
+          <p id="qpVariantInfo" class="text-[11px] text-[#00529C] font-bold"></p>
+        </div>
+        <div>
+          <label for="qpPriceInput" class="block font-bold text-stone-700 mb-1">Harga Baru (Rp)</label>
+          <input id="qpPriceInput" type="number" min="0" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm font-extrabold text-[#00529C] focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
+        </div>
+        <button id="qpSaveBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white font-bold py-2.5 shadow-sm transition">Simpan Harga</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[90] toast-enter bg-stone-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap max-w-[92vw] truncate"></div>
 
   <script>
@@ -1790,7 +1863,7 @@
               ${s.fitur_ukuran && sizes.length > 0 ? `<div><p class="text-[10px] font-semibold uppercase text-stone-400 mb-1">${s.label_ukuran}:</p><div class="flex flex-wrap gap-1">${sizes.map(sz => `<button type="button" data-psize="${m.id_model}||${sz}" class="px-2 py-1 rounded-md border text-[10px] font-bold ${sel.ukuran === sz ? 'bg-[#00529C] border-[#00529C] text-white' : 'bg-white border-stone-200 text-stone-700'}">${sz}</button>`).join('')}</div></div>` : ''}
               <div class="mt-auto pt-2 border-t border-stone-100 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-extrabold text-[#00529C]">${formatRupiah(exact.price)}</span>
+                  ${adminPin ? `<button type="button" data-card-edit-price="${exact.sku}" title="Klik untuk ubah harga varian ${exact.warna || '-'} / ${exact.ukuran || '-'}" class="inline-flex items-center gap-1 text-sm font-extrabold text-[#00529C] hover:bg-[#eaf2fa] rounded-lg px-1.5 py-0.5 -ml-1.5 transition">${formatRupiah(exact.price)} <span class="text-[10px] text-amber-600 font-bold">✎</span></button>` : `<span class="text-sm font-extrabold text-[#00529C]">${formatRupiah(exact.price)}</span>`}
                   ${adminPin ? `
                   <div class="inline-flex items-center gap-1 bg-stone-100 border border-stone-200 rounded-lg px-1 py-0.5">
                     <button type="button" data-card-stock-adj="${exact.sku}||-1" title="Kurangi stok varian ini" class="w-6 h-6 rounded bg-white border border-stone-300 hover:bg-rose-50 hover:text-rose-700 text-stone-800 font-extrabold text-xs leading-none">-</button>
@@ -1883,24 +1956,14 @@
           const modelId = btn.getAttribute('data-card-add-variant');
           const base = state.variants.find(x => (x.id_model || x.sku) === modelId);
           if (!base) return;
-          activeAdminTab = 'produk';
-          renderManageModal();
-          document.getElementById('manageModal').classList.remove('hidden');
-          openAdminForm('');
-          document.getElementById('afIdModel').value = base.id_model || '';
-          document.getElementById('afCategory').value = base.category || '';
-          document.getElementById('afName').value = base.name || '';
-          document.getElementById('afBahan').value = base.bahan || '';
-          document.getElementById('afPrice').value = base.price || 0;
-          document.getElementById('afBerat').value = base.berat_gram || 0;
-          document.getElementById('afDetailUkuran').value = base.detail_ukuran || '';
-          document.getElementById('afWarna').value = base.warna || '';
-          document.getElementById('afUkuran').value = '';
-          document.getElementById('afStock').value = '1';
-          document.getElementById('afFotoUrl').value = base.foto_url || '';
-          document.getElementById('adminFormTitle').textContent = `Tambah Warna/Ukuran: ${base.name}`;
-          showToast('Silakan isi warna/ukuran & stok baru, lalu Simpan Produk');
-          setTimeout(() => document.getElementById('afUkuran').focus(), 120);
+          openQuickVariantModal(base);
+        }));
+
+        grid.querySelectorAll('[data-card-edit-price]').forEach(btn => btn.addEventListener('click', () => {
+          const sku = btn.getAttribute('data-card-edit-price');
+          const v = state.variants.find(x => x.sku === sku);
+          if (!v) return;
+          openQuickPriceModal(v);
         }));
 
         grid.querySelectorAll('[data-card-del-variant]').forEach(btn => btn.addEventListener('click', async () => {
@@ -3238,6 +3301,8 @@
 
       // === NAVIGASI TOMBOL BACK HP & KONFIRMASI KELUAR (LANGSUNG KELUAR) ===
       const NAV_MODALS = [
+        'quickPriceModal',
+        'quickVariantModal',
         'checkoutSuccessModal',
         'trackOrderModal',
         'cashierReceiptModal',
@@ -3370,6 +3435,156 @@
           exitModal.classList.remove('hidden');
           if (window.lucide) lucide.createIcons();
         }
+      });
+
+      // === MODAL TAMBAH VARIAN CEPAT (WARNA/UKURAN, HARGA & UPLOAD FOTO) ===
+      let quickVarBaseProduct = null;
+      let quickVarUploadedUrl = '';
+      let quickVarPendingFile = null;
+      let quickPriceTargetSku = '';
+
+      function openQuickVariantModal(base) {
+        quickVarBaseProduct = base;
+        quickVarUploadedUrl = base.foto_url || '';
+        quickVarPendingFile = null;
+        document.getElementById('qvProductName').textContent = base.name;
+        document.getElementById('qvProductMeta').textContent = `${base.category || 'Umum'} • ${base.bahan || '-'} • ${formatRupiah(base.price)}`;
+        document.getElementById('qvWarna').value = '';
+        document.getElementById('qvUkuran').value = base.ukuran || '';
+        document.getElementById('qvStock').value = '1';
+        document.getElementById('qvPrice').value = base.price || 0;
+        const previewWrap = document.getElementById('qvPhotoPreviewWrap');
+        if (base.foto_url) {
+          previewWrap.innerHTML = `<img src="${formatGambarDrive(base.foto_url)}" class="w-full h-full object-contain" />`;
+        } else {
+          previewWrap.innerHTML = `<i data-lucide="image" class="w-5 h-5 text-stone-300"></i>`;
+        }
+        document.getElementById('qvPhotoStatus').textContent = 'Kosong = otomatis pakai foto induk';
+        document.getElementById('qvPhotoFile').value = '';
+        document.getElementById('quickVariantModal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+        setTimeout(() => document.getElementById('qvWarna').focus(), 100);
+      }
+
+      document.getElementById('closeQuickVarBtn')?.addEventListener('click', () => {
+        document.getElementById('quickVariantModal').classList.add('hidden');
+      });
+
+      document.getElementById('qvPhotoFile')?.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        quickVarPendingFile = file;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById('qvPhotoPreviewWrap').innerHTML = `<img src="${reader.result}" class="w-full h-full object-contain" />`;
+          document.getElementById('qvPhotoStatus').textContent = `Siap diunggah: ${file.name}`;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('qvSaveBtn')?.addEventListener('click', async () => {
+        if (!quickVarBaseProduct) return;
+        const b = quickVarBaseProduct;
+        const warna = document.getElementById('qvWarna').value.trim();
+        const ukuran = document.getElementById('qvUkuran').value.trim();
+        const stock = Math.max(0, Number(document.getElementById('qvStock').value) || 0);
+        const price = Math.max(0, Number(document.getElementById('qvPrice').value) || Number(b.price) || 0);
+        if (!warna && !ukuran) { showToast('Isi minimal warna atau ukuran baru'); return; }
+
+        const catCode = slugCode(b.category, 3) || 'PRD';
+        const nameCode = slugCode(b.name, 3) || 'ITM';
+        const wrCode = getColorCodeDetailedFe(warna);
+        const ukCode = String(ukuran).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+        let baseSku = [catCode, nameCode, wrCode, ukCode].filter(Boolean).join('-');
+        let finalSku = baseSku, n = 1;
+        while (state.variants.some(v => String(v.sku || '').toUpperCase() === finalSku)) {
+          finalSku = `${baseSku}-${String(n++).padStart(2, '0')}`;
+        }
+
+        let finalFotoUrl = quickVarUploadedUrl || b.foto_url || '';
+        const saveBtn = document.getElementById('qvSaveBtn');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Menyimpan...';
+
+        try {
+          if (quickVarPendingFile) {
+            showToast(`Mengompres & mengunggah foto ${finalSku}...`);
+            const comp = await compressImageFile(quickVarPendingFile, 800, 0.8);
+            const upResp = await StorageAdapter.uploadPhoto({
+              sku: finalSku, applyToSameColor: true,
+              base64: comp.base64, mimeType: comp.mimeType, fileName: comp.fileName || `${finalSku}.jpg`
+            });
+            if (upResp && upResp.status === 'ok' && upResp.url) {
+              finalFotoUrl = upResp.url;
+            } else {
+              showToast(upResp?.message || 'Peringatan: foto gagal diunggah, lanjut simpan varian');
+            }
+          }
+
+          const prod = {
+            sku: finalSku, id_model: b.id_model || finalSku.toLowerCase(),
+            category: b.category || 'Umum', name: b.name, bahan: b.bahan || '',
+            price, berat_gram: Number(b.berat_gram) || 0,
+            detail_ukuran: b.detail_ukuran || '', foto_url: finalFotoUrl,
+            warna, ukuran, stock, sync_stok_fisik: true
+          };
+
+          if (StorageAdapter.hasRemoteBackend()) {
+            const resp = await StorageAdapter.saveProduct(prod);
+            if (!resp || resp.status !== 'ok') {
+              showToast(resp?.message || 'Gagal simpan varian ke database');
+              return;
+            }
+          }
+          state.variants.push(prod);
+          if (cardSelections[prod.id_model]) {
+            cardSelections[prod.id_model].warna = warna;
+            cardSelections[prod.id_model].ukuran = ukuran;
+          }
+          saveState(); renderCategories(); renderProducts();
+          if (!document.getElementById('manageModal').classList.contains('hidden')) renderAdminProducts();
+          document.getElementById('quickVariantModal').classList.add('hidden');
+          showToast(`Varian ${[warna, ukuran].filter(Boolean).join(' / ')} (${finalSku}) ditambahkan!`);
+        } catch (err) {
+          showToast('Error: ' + err.message);
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Simpan Varian Baru';
+        }
+      });
+
+      function openQuickPriceModal(v) {
+        quickPriceTargetSku = v.sku;
+        document.getElementById('qpProductName').textContent = v.name;
+        const label = [v.warna, v.ukuran].filter(Boolean).join(' / ') || 'Standar';
+        document.getElementById('qpVariantInfo').textContent = `${label} (${v.sku})`;
+        document.getElementById('qpPriceInput').value = v.price || 0;
+        document.getElementById('quickPriceModal').classList.remove('hidden');
+        setTimeout(() => {
+          const inp = document.getElementById('qpPriceInput');
+          inp.focus(); inp.select();
+        }, 100);
+      }
+
+      document.getElementById('closeQuickPriceBtn')?.addEventListener('click', () => {
+        document.getElementById('quickPriceModal').classList.add('hidden');
+      });
+
+      document.getElementById('qpSaveBtn')?.addEventListener('click', async () => {
+        const v = state.variants.find(x => x.sku === quickPriceTargetSku);
+        if (!v) return;
+        const nextPrice = Math.max(0, Number(document.getElementById('qpPriceInput').value) || 0);
+        const updated = Object.assign({}, v, { price: nextPrice, sync_stok_fisik: true });
+        if (StorageAdapter.hasRemoteBackend()) {
+          showToast('Menyimpan harga baru...');
+          const resp = await StorageAdapter.saveProduct(updated);
+          if (!resp || resp.status !== 'ok') { showToast(resp?.message || 'Gagal simpan harga ke database'); return; }
+        }
+        v.price = nextPrice;
+        saveState(); renderProducts();
+        if (!document.getElementById('manageModal').classList.contains('hidden')) renderAdminProducts();
+        document.getElementById('quickPriceModal').classList.add('hidden');
+        showToast(`Harga ${v.sku} diperbarui jadi ${formatRupiah(nextPrice)}`);
       });
 
       // === INISIALISASI KEEP FILTER & CEK KEDALUWARSA ===
