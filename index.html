@@ -3293,6 +3293,55 @@
           if (window.lucide) lucide.createIcons();
         }
       });
+
+      // === INISIALISASI KEEP FILTER & CEK KEDALUWARSA ===
+      const checkExpBtn = document.getElementById('checkExpiredKeepBtn');
+      if (checkExpBtn) {
+        checkExpBtn.addEventListener('click', () => processExpiredKeepOrders(true));
+      }
+      document.querySelectorAll('.keep-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeKeepFilter = btn.getAttribute('data-keep-filter') || 'KEEP';
+          renderKeepOrders();
+        });
+      });
+
+      // === AKSES RAHASIA SUPER ADMIN (Ketuk logo / nama toko 4x cepat) ===
+      let superTapCount = 0;
+      let superTapTimer = null;
+      const storeTitleEl = document.getElementById('storeNameDisplay');
+      const storeLogoWrap = document.getElementById('storeLogoFallback')?.parentElement;
+      function handleSuperTap() {
+        superTapCount++;
+        if (superTapTimer) clearTimeout(superTapTimer);
+        if (superTapCount >= 4) {
+          superTapCount = 0;
+          const pinInput = document.getElementById('superPinInput');
+          const pinErr = document.getElementById('superPinError');
+          if (pinInput) pinInput.value = '';
+          if (pinErr) pinErr.classList.add('hidden');
+          document.getElementById('superPinModal').classList.remove('hidden');
+          if (pinInput) setTimeout(() => pinInput.focus(), 100);
+          return;
+        }
+        superTapTimer = setTimeout(() => { superTapCount = 0; }, 1200);
+      }
+      if (storeTitleEl) storeTitleEl.addEventListener('click', handleSuperTap);
+      if (storeLogoWrap) storeLogoWrap.addEventListener('click', handleSuperTap);
+
+      // === RENDER AWAL SAAT HALAMAN DIMUAT ===
+      processExpiredKeepOrders(false);
+      renderHeader();
+      renderCategories();
+      renderProducts();
+      updateKeepBadge();
+      if (adminPin) {
+        renderManageModal();
+      }
+      if (StorageAdapter.hasRemoteBackend()) {
+        syncFromBackend(true);
+      }
+      if (window.lucide) lucide.createIcons();
     })();
   </script>
 </body>
