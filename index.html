@@ -340,9 +340,10 @@
               <span id="summaryGrandTotal">Rp0</span>
             </div>
           </div>
-          <div class="bg-[#f4f8fd] border border-[#c8dcf0] rounded-xl p-3">
-            <p class="text-[11px] font-bold text-[#00529C] mb-1">Pratinjau Pesan WhatsApp:</p>
-            <pre id="waPreviewText" class="text-[11px] text-[#00529C] whitespace-pre-wrap font-sans max-h-32 overflow-y-auto"></pre>
+          <div id="waPreviewBox" class="hidden bg-[#f4f8fd] border border-[#c8dcf0] rounded-xl p-3 space-y-1.5">
+            <p class="text-[11px] font-bold text-[#00529C]">Pratinjau Pesan WhatsApp:</p>
+            <pre id="waPreviewText" class="text-[11px] text-[#00529C] whitespace-pre-wrap font-sans max-h-40 overflow-y-auto"></pre>
+            <p id="waPendingHint" class="hidden text-[10px] font-semibold text-emerald-700 pt-1 border-t border-[#d8e6f4]">Pesanan berhasil dicatat. Saat Anda keluar dari aplikasi, rincian ini akan otomatis diarahkan ke WhatsApp.</p>
           </div>
         </div>
       </div>
@@ -995,6 +996,7 @@
       let searchQuery = '';
       let cashierSearchQuery = '';
       let deliveryMethod = 'pickup';
+      let pendingWaUrl = '';
       let adminPin = sessionStorage.getItem(APP_CONFIG.adminSessionKey) || '';
       let pendingAdminTarget = null;
       let activeAdminTab = 'pengaturan';
@@ -1935,6 +1937,10 @@
       }
       function renderCartModal() {
         const empty = state.cart.length === 0;
+        const previewBox = document.getElementById('waPreviewBox');
+        const pendingHint = document.getElementById('waPendingHint');
+        if (previewBox) previewBox.classList.add('hidden');
+        if (pendingHint) pendingHint.classList.add('hidden');
         document.getElementById('checkoutFormSection').classList.toggle('hidden', empty);
         document.getElementById('cartFooterActions').classList.toggle('hidden', empty);
         const cEl = document.getElementById('cartItemsContainer');
@@ -1996,12 +2002,16 @@
           totalQty: itemsCopy.reduce((s, c) => s + c.qty, 0),
           grandTotal: itemsCopy.reduce((s, c) => s + (c.price * c.qty), 0)
         });
-        state.cart = []; saveState(); renderHeader(); renderProducts(); document.getElementById('cartModal').classList.add('hidden');
+        state.cart = []; saveState(); renderHeader(); renderProducts();
         const targetWa = buyerPhone || cleanWa;
-        document.getElementById('checkoutSuccessOrderId').textContent = `Kode Pesanan: ${orderId}`;
-        document.getElementById('checkoutSuccessModal').classList.remove('hidden');
-        if (window.lucide) lucide.createIcons();
-        window.open(`https://wa.me/${targetWa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+        pendingWaUrl = `https://wa.me/${targetWa}?text=${encodeURIComponent(msg)}`;
+        document.getElementById('waPreviewText').textContent = msg;
+        const previewBox = document.getElementById('waPreviewBox');
+        const pendingHint = document.getElementById('waPendingHint');
+        if (previewBox) previewBox.classList.remove('hidden');
+        if (pendingHint) pendingHint.classList.remove('hidden');
+        document.getElementById('cartFooterActions').classList.add('hidden');
+        if (previewBox) previewBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
         if (StorageAdapter.hasRemoteBackend()) syncFromBackend(true);
       });
       document.getElementById('closeCheckoutSuccessBtn').addEventListener('click', () => {
@@ -3163,6 +3173,12 @@
 
       document.getElementById('exitConfirmBtn').addEventListener('click', () => {
         exitModal.classList.add('hidden');
+        if (pendingWaUrl) {
+          const urlToOpen = pendingWaUrl;
+          pendingWaUrl = '';
+          window.location.href = urlToOpen;
+          return;
+        }
         isExitingApp = true;
 
         // 1. Jika dijalankan di dalam WebView Android / Cordova / Capacitor / TWA
