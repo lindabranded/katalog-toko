@@ -173,7 +173,7 @@
         <div class="space-y-1">
           <p class="font-bold">Cara Pesan:</p>
           <p>1. Pilih produk &amp; varian yang tersedia, lalu tekan <strong>+ Tambah ke Keranjang</strong>.</p>
-          <p>2. Buka Keranjang dan tekan <strong>Kirim Pesanan ke WhatsApp</strong>.</p>
+          <p>2. Buka Keranjang dan tekan <strong>Checkout</strong>.</p>
           <p id="returnPolicyDisplay" class="text-[#00529C] font-medium pt-0.5"></p>
         </div>
       </div>
@@ -346,18 +346,18 @@
           </div>
         </div>
       </div>
-      <div id="cartFooterActions" class="border-t border-stone-200 bg-white p-3.5 shrink-0 space-y-2">
-        <button id="sendWaBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c92438] to-[#84111f] text-white font-bold text-sm py-3 shadow-md">
-          <i data-lucide="message-circle" class="w-4 h-4"></i> Kirim Pesanan ke WhatsApp
-        </button>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="copyOrderBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 text-stone-700 font-semibold text-xs py-2">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks
+      <div id="cartFooterActions" class="border-t border-stone-200 bg-white p-3 shrink-0 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="copyOrderBtn" type="button" title="Salin Teks" class="inline-flex items-center justify-center gap-1 rounded-xl border border-stone-300 text-stone-700 font-semibold text-xs px-3 py-2.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Salin Teks</span>
           </button>
-          <button id="clearCartBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 text-rose-700 font-semibold text-xs py-2">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Kosongkan
+          <button id="clearCartBtn" type="button" title="Kosongkan" class="inline-flex items-center justify-center gap-1 rounded-xl border border-rose-200 text-rose-700 font-semibold text-xs px-3 py-2.5">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Kosongkan</span>
           </button>
         </div>
+        <button id="sendWaBtn" type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#c92438] to-[#84111f] hover:from-[#d42b40] hover:to-[#780e1a] text-white font-bold text-sm px-6 py-2.5 shadow-md shrink-0">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i> Checkout
+        </button>
       </div>
     </div>
   </div>
@@ -867,6 +867,27 @@
           <button id="trackOrderSearchBtn" type="button" class="rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white text-xs font-bold px-4 py-2 shrink-0">Cari</button>
         </div>
         <div id="trackOrderResult" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NOTIFIKASI CHECKOUT BERHASIL -->
+  <div id="checkoutSuccessModal" class="hidden fixed inset-0 z-[92] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden border border-stone-200 text-center">
+      <div class="p-5 space-y-3">
+        <div class="mx-auto w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-base font-extrabold text-stone-900">Pesanan Anda Berhasil Dibuat! 🎉</h3>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            Pesanan sedang segera kami siapkan. Mohon selesaikan pembayaran atau pengambilan barang di toko maksimal <strong>1×24 jam</strong> agar pesanan tidak dibatalkan otomatis oleh sistem. Rincian pesanan juga telah dikirim ke WhatsApp Anda.
+          </p>
+        </div>
+        <div id="checkoutSuccessOrderId" class="inline-flex items-center gap-1.5 rounded-full bg-[#eaf2fa] border border-[#c5daf0] px-3 py-1 text-[11px] font-bold text-[#00529C] font-mono"></div>
+      </div>
+      <div class="border-t border-stone-200 p-3 bg-stone-50">
+        <button id="closeCheckoutSuccessBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white text-xs font-bold py-2.5 transition">Mengerti, Tutup</button>
       </div>
     </div>
   </div>
@@ -1892,15 +1913,24 @@
 
       // === KERANJANG & WA ===
       function buildWaMessage() {
-        const name = document.getElementById('buyerName').value.trim() || '-';
-        const addr = document.getElementById('buyerAddress').value.trim() || '-';
-        const note = document.getElementById('buyerNote').value.trim();
         const subtotal = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
-        const lines = [`Halo ${state.settings.storeName}, saya mau pesan:`, ''];
-        state.cart.forEach((c, i) => lines.push(`${i + 1}. [${c.sku}] ${c.name} ${[c.ukuran, c.warna].filter(Boolean).join(', ')} (${c.qty}x ${formatRupiah(c.price)}) = ${formatRupiah(c.price * c.qty)}`));
-        lines.push('', `*Total: ${formatRupiah(subtotal)}*`, `Metode: ${deliveryMethod === 'cod' ? 'Minta Diantar' : 'Ambil di Toko'}`, `Nama: ${name}`);
-        if (deliveryMethod === 'cod') lines.push(`Alamat: ${addr}`);
-        if (note) lines.push(`Catatan: ${note}`);
+        const lines = [
+          'Halo Kak, terima kasih sudah berbelanja! 😊',
+          '',
+          'Pesanan Anda sedang segera kami siapkan. Mohon lakukan pembayaran atau pengambilan barang di toko dalam waktu *1×24 jam*, karena pesanan akan dibatalkan otomatis jika melewati batas waktu tersebut.',
+          '',
+          '*Rincian Pesanan:*'
+        ];
+        state.cart.forEach(c => {
+          const varian = [c.warna, c.ukuran].filter(Boolean).join(', ');
+          lines.push(`- ${c.name}${varian ? ' (' + varian + ')' : ''} × ${c.qty} — ${formatRupiah(c.price * c.qty)}`);
+        });
+        lines.push(
+          '',
+          `*Total Pembayaran: ${formatRupiah(subtotal)}*`,
+          '',
+          'Silakan balas pesan ini jika ada pertanyaan atau untuk konfirmasi pengambilan/pembayaran. Terima kasih! 🙏'
+        );
         return lines.join('\n');
       }
       function renderCartModal() {
@@ -1967,9 +1997,15 @@
           grandTotal: itemsCopy.reduce((s, c) => s + (c.price * c.qty), 0)
         });
         state.cart = []; saveState(); renderHeader(); renderProducts(); document.getElementById('cartModal').classList.add('hidden');
-        showToast(`Barang di-KEEP 24 jam (${orderId}). Lanjut konfirmasi ke WA!`);
-        window.open(`https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+        const targetWa = buyerPhone || cleanWa;
+        document.getElementById('checkoutSuccessOrderId').textContent = `Kode Pesanan: ${orderId}`;
+        document.getElementById('checkoutSuccessModal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+        window.open(`https://wa.me/${targetWa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
         if (StorageAdapter.hasRemoteBackend()) syncFromBackend(true);
+      });
+      document.getElementById('closeCheckoutSuccessBtn').addEventListener('click', () => {
+        document.getElementById('checkoutSuccessModal').classList.add('hidden');
       });
 
       // === PENCARIAN KATALOG PELANGGAN ===
@@ -3066,6 +3102,7 @@
 
       // === NAVIGASI TOMBOL BACK HP & KONFIRMASI KELUAR (LANGSUNG KELUAR) ===
       const NAV_MODALS = [
+        'checkoutSuccessModal',
         'trackOrderModal',
         'cashierReceiptModal',
         'superAdminModal',
