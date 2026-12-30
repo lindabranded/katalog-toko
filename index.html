@@ -99,7 +99,7 @@
 
     <div class="bg-gradient-to-r from-[#003a70] via-[#00529C] to-[#006bc2] border-t border-white/15 shadow-inner">
       <div class="max-w-5xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2">
-        <button id="openWizardBtn" type="button" class="inline-flex items-center gap-1 rounded-lg bg-amber-400 hover:bg-amber-300 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-extrabold text-stone-950 transition shadow-sm whitespace-nowrap shrink-0">
+        <button id="openWizardBtn" type="button" class="hidden inline-flex items-center gap-1 rounded-lg bg-amber-400 hover:bg-amber-300 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-extrabold text-stone-950 transition shadow-sm whitespace-nowrap shrink-0">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Setup Toko</span>
         </button>
@@ -2041,6 +2041,10 @@
         lucide.createIcons();
       }
       function openWizardModal() {
+        if (!adminPin) {
+          showToast('Silakan login sebagai Admin terlebih dahulu untuk membuka Setup Toko.');
+          return;
+        }
         const s = state.settings;
         selectedPresetId = s.businessType || 'fashion';
         document.getElementById('wizStoreName').value = s.storeName; document.getElementById('wizWaNumber').value = s.waNumber;
@@ -2053,8 +2057,15 @@
         renderWizardPresets(); updateWizardColsPreview();
         document.getElementById('wizardModal').classList.remove('hidden');
       }
-      document.getElementById('openWizardBtn').addEventListener('click', openWizardModal);
-      document.getElementById('openWizardFromSettingsBtn').addEventListener('click', () => { document.getElementById('manageModal').classList.add('hidden'); openWizardModal(); });
+      document.getElementById('openWizardBtn').addEventListener('click', (e) => {
+        if (!adminPin) { e.preventDefault(); e.stopPropagation(); showToast('Akses ditolak: silakan login Admin dulu.'); return; }
+        openWizardModal();
+      });
+      document.getElementById('openWizardFromSettingsBtn').addEventListener('click', (e) => {
+        if (!adminPin) { e.preventDefault(); e.stopPropagation(); showToast('Akses ditolak: silakan login Admin dulu.'); return; }
+        document.getElementById('manageModal').classList.add('hidden');
+        openWizardModal();
+      });
       document.getElementById('closeWizardBtn').addEventListener('click', () => document.getElementById('wizardModal').classList.add('hidden'));
       document.getElementById('wizCancelBtn').addEventListener('click', () => document.getElementById('wizardModal').classList.add('hidden'));
       ['wizColUkuran','wizColWarna','wizColBahan','wizColDetail','wizColBerat','wizColGrosir'].forEach(id => document.getElementById(id).addEventListener('change', updateWizardColsPreview));
@@ -2068,6 +2079,11 @@
         showToast('Template CSV berhasil diunduh!');
       });
       document.getElementById('wizApplyBtn').addEventListener('click', async () => {
+        if (!adminPin) {
+          showToast('Akses ditolak: silakan login Admin dulu.');
+          document.getElementById('wizardModal').classList.add('hidden');
+          return;
+        }
         const s = state.settings;
         s.businessType = selectedPresetId;
         s.storeName = document.getElementById('wizStoreName').value.trim() || APP_CONFIG.storeName;
@@ -2397,6 +2413,8 @@
         document.getElementById('adminPanelContent').classList.toggle('hidden', !unlocked);
         document.getElementById('adminLogoutBtn').classList.toggle('hidden', !unlocked);
         document.getElementById('adminLiveBar').classList.toggle('hidden', !unlocked);
+        const wizBtnEl = document.getElementById('openWizardBtn');
+        if (wizBtnEl) wizBtnEl.classList.toggle('hidden', !unlocked);
         document.getElementById('adminMenuBtnLabel').textContent = unlocked ? 'Admin ✓' : 'Admin';
         document.getElementById('settingStoreName').value = state.settings.storeName;
         document.getElementById('settingWaNumber').value = state.settings.waNumber;
@@ -2636,6 +2654,7 @@
         document.getElementById('cashierModal').classList.add('hidden');
         document.getElementById('manageModal').classList.add('hidden');
         document.getElementById('adminLoginModal').classList.add('hidden');
+        document.getElementById('wizardModal').classList.add('hidden');
         renderManageModal(); renderProducts(); ensureCatalogVisible();
         showToast('Sesi Admin dikunci');
       }
