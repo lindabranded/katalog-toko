@@ -2402,7 +2402,7 @@
           if (resp && resp.status === 'ok') {
             adminPin = val; state.settings.adminPinLocal = val;
             sessionStorage.setItem(APP_CONFIG.adminSessionKey, val);
-            saveState(); ok(); return;
+            saveState(); startAdminAutoSync(); ok(); return;
           }
           err(resp?.message || 'PIN Admin salah');
         } catch (e) {
@@ -2423,6 +2423,7 @@
       }, m => { const e = document.getElementById('adminMenuPinError'); e.textContent = m; e.classList.remove('hidden'); }));
       function doLogout() {
         adminPin = ''; pendingAdminTarget = null; sessionStorage.removeItem(APP_CONFIG.adminSessionKey);
+        stopAdminAutoSync();
         document.getElementById('cashierModal').classList.add('hidden');
         document.getElementById('manageModal').classList.add('hidden');
         document.getElementById('adminLoginModal').classList.add('hidden');
@@ -3328,6 +3329,82 @@
       }
       if (storeTitleEl) storeTitleEl.addEventListener('click', handleSuperTap);
       if (storeLogoWrap) storeLogoWrap.addEventListener('click', handleSuperTap);
+
+
+      // === AUTO-SYNC RINGAN & NOTIFIKASI PESANAN KEEP BARU (KHUSUS ADMIN) ===
+      const AUTO_SYNC_INTERVAL_MS = 45000; // 45 detik (aman untuk kuota Apps Script)
+      let autoSyncTimer = null;
+      let knownKeepOrderIds = new Set(
+        (state.orders || []).filter(o => o.status === 'KEEP').map(o => o.orderId)
+      );
+
+      function playNewOrderChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        } catch (e) {}
+      }
+
+      async function runAdminAutoSyncTick() {
+        if (!adminPin || document.hidden || !StorageAdapter.hasRemoteBackend()) return;
+        const prevKeepIds = new Set(knownKeepOrderIds);
+        await syncFromBackend(true);
+
+        const currentKeepOrders = (state.orders || []).filter(o => o.status === 'KEEP');
+        const newlyArrived = currentKeepOrders.filter(o => !prevKeepIds.has(o.orderId));
+
+        if (newlyArrived.length > 0) {
+          const firstOrder = newlyArrived[0];
+          const label = newlyArrived.length === 1
+            ? `🔔 Pesanan KEEP baru: ${firstOrder.buyerName || 'Pembeli'} (${firstOrder.orderId})`
+            : `🔔 Ada ${newlyArrived.length} pesanan KEEP baru masuk!`;
+          showToast(label);
+          playNewOrderChime();
+          updateKeepBadge();
+          if (!document.getElementById('manageModal').classList.contains('hidden')) {
+            renderKeepOrders();
+          }
+        }
+        knownKeepOrderIds = new Set(currentKeepOrders.map(o => o.orderId));
+      }
+
+      function startAdminAutoSync() {
+        stopAdminAutoSync();
+        knownKeepOrderIds = new Set(
+          (state.orders || []).filter(o => o.status === 'KEEP').map(o => o.orderId)
+        );
+        autoSyncTimer = setInterval(runAdminAutoSyncTick, AUTO_SYNC_INTERVAL_MS);
+      }
+
+      function stopAdminAutoSync() {
+        if (autoSyncTimer) {
+          clearInterval(autoSyncTimer);
+          autoSyncTimer = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && adminPin && StorageAdapter.hasRemoteBackend()) {
+          runAdminAutoSyncTick();
+        }
+      });
+
+      // Jalankan otomatis jika sesi Admin sudah aktif saat halaman dibuka
+      if (adminPin && StorageAdapter.hasRemoteBackend()) {
+        startAdminAutoSync();
+      }
 
       // === RENDER AWAL SAAT HALAMAN DIMUAT ===
       processExpiredKeepOrders(false);
