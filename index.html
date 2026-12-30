@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LINDABranded — Katalog &amp; Kasir (Pro Dual-Mode v5)</title>
+  <title>LINDABranded — Katalog &amp; Kasir (Pro Dual-Mode v5.1)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -340,10 +340,14 @@
               <span id="summaryGrandTotal">Rp0</span>
             </div>
           </div>
-          <div id="waPreviewBox" class="hidden bg-[#f4f8fd] border border-[#c8dcf0] rounded-xl p-3 space-y-1.5">
+          <div id="waPreviewBox" class="hidden bg-[#f4f8fd] border border-[#c8dcf0] rounded-xl p-3 space-y-2.5">
             <p class="text-[11px] font-bold text-[#00529C]">Pratinjau Pesan WhatsApp:</p>
             <pre id="waPreviewText" class="text-[11px] text-[#00529C] whitespace-pre-wrap font-sans max-h-40 overflow-y-auto"></pre>
-            <p id="waPendingHint" class="hidden text-[10px] font-semibold text-emerald-700 pt-1 border-t border-[#d8e6f4]">Pesanan berhasil dicatat. Saat Anda keluar dari aplikasi, rincian ini akan otomatis diarahkan ke WhatsApp.</p>
+            <p id="waPendingHint" class="hidden text-[10px] font-semibold text-emerald-700 pt-1.5 border-t border-[#d8e6f4]">Pesanan berhasil dicatat. Tekan tombol hijau di bawah untuk langsung menuju WhatsApp, atau otomatis diarahkan saat keluar.</p>
+            <a id="directSendWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-xs py-3 px-4 shadow-md transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>Kirim ke WA Sekarang</span>
+            </a>
           </div>
         </div>
       </div>
@@ -1388,44 +1392,37 @@
           }
           return await apiPost({ action: 'admin_adjust_stock', pin: adminPin, sku, delta });
         },
-        // [FIX #2] Ambil stok terbaru dari server Supabase sebelum PATCH agar tidak tertimpa race condition
+        // [ATOMIC RPC] Gunakan PostgreSQL Database Function (process_order_atomic) di Supabase
+        // untuk memproses order sekaligus memotong stok dalam 1 transaksi atomik (anti-overselling / race condition).
         async saveOrder(orderPayload) {
           if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
-            const nowIso = new Date().toISOString();
-            const isKeep = String(orderPayload.orderId || '').startsWith('WA-');
-            const expiresIso = isKeep ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : null;
-            const body = {
-              order_id: orderPayload.orderId,
-              date: nowIso.slice(0, 10),
-              created_at: nowIso,
-              expires_at: expiresIso,
-              status: isKeep ? 'KEEP' : 'LOCKED',
-              buyer_name: orderPayload.buyerName || 'Pembeli',
-              delivery_method: orderPayload.deliveryMethod || 'pickup',
-              buyer_address: orderPayload.buyerAddress || '',
-              buyer_note: orderPayload.buyerNote || '',
-              items: orderPayload.items || [],
-              total_qty: (orderPayload.items || []).reduce((s, c) => s + (Number(c.qty) || 0), 0),
-              grand_total: (orderPayload.items || []).reduce((s, c) => s + ((Number(c.price) || 0) * (Number(c.qty) || 0)), 0)
+            const rpcPayload = {
+              p_order_id: orderPayload.orderId,
+              p_buyer_name: orderPayload.buyerName || 'Pembeli',
+              p_buyer_phone: orderPayload.buyerPhone || '',
+              p_delivery_method: orderPayload.deliveryMethod || 'pickup',
+              p_buyer_address: orderPayload.buyerAddress || '',
+              p_buyer_note: orderPayload.buyerNote || '',
+              p_items: (orderPayload.items || []).map(c => ({
+                sku: c.sku,
+                name: c.name || '',
+                ukuran: c.ukuran || '',
+                warna: c.warna || '',
+                price: Number(c.price) || 0,
+                qty: Number(c.qty) || 0
+              }))
             };
-            const res = await fetch(`${this.getSupaBase()}/rest/v1/orders`, {
-              method: 'POST', headers: this.getSupaHeaders('return=minimal'), body: JSON.stringify(body)
+            const res = await fetch(`${this.getSupaBase()}/rest/v1/rpc/process_order_atomic`, {
+              method: 'POST',
+              headers: this.getSupaHeaders(),
+              body: JSON.stringify(rpcPayload)
             });
-            if (!res.ok) return { status: 'error', message: 'Gagal simpan order ke Supabase' };
-            for (const item of (orderPayload.items || [])) {
-              const curRes = await fetch(
-                `${this.getSupaBase()}/rest/v1/products?sku=eq.${encodeURIComponent(item.sku)}&select=stock`,
-                { headers: this.getSupaHeaders() }
-              );
-              const curRows = curRes.ok ? await curRes.json() : [];
-              const serverStock = curRows[0] ? Number(curRows[0].stock) || 0 : (Number(state.variants.find(x => x.sku === item.sku)?.stock) || 0);
-              const nextStock = Math.max(0, serverStock - (Number(item.qty) || 0));
-              await fetch(`${this.getSupaBase()}/rest/v1/products?sku=eq.${encodeURIComponent(item.sku)}`, {
-                method: 'PATCH', headers: this.getSupaHeaders(),
-                body: JSON.stringify({ stock: nextStock, updated_at: new Date().toISOString() })
-              });
+            if (!res.ok) {
+              const errBody = await res.json().catch(() => ({}));
+              return { status: 'error', message: errBody.message || 'Gagal menjalankan transaksi atomik Supabase' };
             }
-            return { status: 'ok' };
+            const result = await res.json();
+            return result || { status: 'ok' };
           }
           return await apiPost(Object.assign({ action: 'order' }, orderPayload));
         },
@@ -2116,8 +2113,10 @@
         const empty = state.cart.length === 0;
         const previewBox = document.getElementById('waPreviewBox');
         const pendingHint = document.getElementById('waPendingHint');
+        const directWaBtn = document.getElementById('directSendWaBtn');
         if (previewBox) previewBox.classList.add('hidden');
         if (pendingHint) pendingHint.classList.add('hidden');
+        if (directWaBtn) directWaBtn.classList.add('hidden');
         document.getElementById('checkoutFormSection').classList.toggle('hidden', empty);
         document.getElementById('cartFooterActions').classList.toggle('hidden', empty);
         const cEl = document.getElementById('cartItemsContainer');
@@ -2160,7 +2159,7 @@
         if (StorageAdapter.hasRemoteBackend()) {
           showToast('Menyimpan pesanan ke database...');
           try {
-            const resp = await StorageAdapter.saveOrder({ orderId, buyerName, deliveryMethod, buyerAddress, buyerNote, items: itemsCopy });
+            const resp = await StorageAdapter.saveOrder({ orderId, buyerName, buyerPhone, deliveryMethod, buyerAddress, buyerNote, items: itemsCopy });
             if (resp && resp.status === 'out_of_stock') { showToast(resp.message || 'Stok tidak mencukupi!'); return; }
           } catch (err) {
             showToast('Peringatan: gagal simpan ke server, tetap lanjut ke WA');
@@ -2185,8 +2184,15 @@
         document.getElementById('waPreviewText').textContent = msg;
         const previewBox = document.getElementById('waPreviewBox');
         const pendingHint = document.getElementById('waPendingHint');
+        const directWaBtn = document.getElementById('directSendWaBtn');
         if (previewBox) previewBox.classList.remove('hidden');
         if (pendingHint) pendingHint.classList.remove('hidden');
+        if (directWaBtn) {
+          directWaBtn.href = pendingWaUrl;
+          directWaBtn.classList.remove('hidden');
+          directWaBtn.onclick = () => { pendingWaUrl = ''; };
+        }
+        if (window.lucide) lucide.createIcons();
         document.getElementById('cartFooterActions').classList.add('hidden');
         if (previewBox) previewBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
         if (StorageAdapter.hasRemoteBackend()) syncFromBackend(true);
