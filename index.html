@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -1504,7 +1504,11 @@
               return pinVal === serverPin ? { status: 'ok' } : { status: 'error', message: 'PIN Admin salah (Supabase)' };
             }
           }
-          if (getApiUrl()) return await apiPost({ action: 'admin_verify', pin: pinVal });
+          if (getApiUrl()) {
+  const url = `${getApiUrl()}?action=admin_verify&pin=${encodeURIComponent(pinVal)}`;
+  const res = await fetch(url, { method: 'GET' });
+  return await res.json();
+}
           const customPin = (state.settings && state.settings.adminPinLocal) ? String(state.settings.adminPinLocal).trim() : '';
           const expectedPin = customPin || APP_CONFIG.defaultAdminPin;
           return pinVal === expectedPin ? { status: 'ok' } : { status: 'error', message: 'PIN salah (Mode Lokal)' };
@@ -3721,7 +3725,9 @@
         let verified = false;
         if (StorageAdapter.getMode() === 'SHEETS' && getApiUrl()) {
           try {
-            const resp = await apiPost({ action: 'super_admin_verify', pin: val });
+            const url = `${getApiUrl()}?action=super_admin_verify&pin=${encodeURIComponent(val)}`;
+const res = await fetch(url, { method: 'GET' });
+const resp = await res.json();
             if (resp && resp.status === 'ok') verified = true;
             else { errEl.textContent = resp?.message || 'PIN Super Admin salah!'; errEl.classList.remove('hidden'); return; }
           } catch (e) {
