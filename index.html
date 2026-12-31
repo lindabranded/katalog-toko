@@ -572,7 +572,7 @@
                 <input id="settingEnableDelivery" type="checkbox" class="mt-0.5 rounded border-stone-300 text-[#00529C] focus:ring-[#00529C]" />
                 <div class="space-y-0.5">
                   <span class="block text-xs font-bold text-stone-800">Tampilkan menu "Minta Diantar"</span>
-                  <span class="block text-[10px] text-stone-500">Jika tidak dicentang, pembeli hanya melihat opsi <strong>Ambil di Toko</strong> di keranjang belanja.</span>
+                  <span class="block text-[10px] text-stone-500">Jika tidak dicentang, tombol <strong>Minta Diantar</strong> tetap tampil tetapi tidak dapat dipilih oleh pembeli.</span>
                 </div>
               </label>
             </div>
@@ -2178,18 +2178,23 @@
         document.getElementById('waPreviewText').textContent = buildWaMessage();
         const allowDelivery = state.settings.fitur_diantar === true;
         const codBtn = document.querySelector('.delivery-opt[data-delivery="cod"]');
-        const deliveryGrid = document.getElementById('deliveryMethodGrid');
         if (!allowDelivery && deliveryMethod === 'cod') {
           deliveryMethod = 'pickup';
         }
-        if (codBtn) codBtn.classList.toggle('hidden', !allowDelivery);
-        if (deliveryGrid) {
-          deliveryGrid.classList.toggle('grid-cols-2', allowDelivery);
-          deliveryGrid.classList.toggle('grid-cols-1', !allowDelivery);
+        if (codBtn) {
+          codBtn.disabled = !allowDelivery;
+          codBtn.classList.remove('hidden');
+          codBtn.classList.toggle('opacity-50', !allowDelivery);
+          codBtn.classList.toggle('cursor-not-allowed', !allowDelivery);
+          codBtn.classList.toggle('bg-stone-100', !allowDelivery);
+          codBtn.setAttribute('title', allowDelivery ? '' : 'Dinonaktifkan oleh admin');
         }
         document.querySelectorAll('.delivery-opt').forEach(btn => {
-          const sel = btn.getAttribute('data-delivery') === deliveryMethod;
-          btn.classList.toggle('border-[#00529C]', sel); btn.classList.toggle('bg-[#eaf2fa]', sel); btn.classList.toggle('border-stone-200', !sel);
+          const isCodDisabled = btn.getAttribute('data-delivery') === 'cod' && !allowDelivery;
+          const sel = !isCodDisabled && btn.getAttribute('data-delivery') === deliveryMethod;
+          btn.classList.toggle('border-[#00529C]', sel);
+          btn.classList.toggle('bg-[#eaf2fa]', sel);
+          btn.classList.toggle('border-stone-200', !sel);
         });
         const extraFields = document.getElementById('deliveryExtraFields');
         if (extraFields) {
@@ -2204,7 +2209,15 @@
       document.getElementById('openCartBtn').addEventListener('click', () => { renderCartModal(); document.getElementById('cartModal').classList.remove('hidden'); });
       document.getElementById('floatingCartBtn').addEventListener('click', () => { renderCartModal(); document.getElementById('cartModal').classList.remove('hidden'); });
       document.getElementById('closeCartModalBtn').addEventListener('click', () => document.getElementById('cartModal').classList.add('hidden'));
-      document.querySelectorAll('.delivery-opt').forEach(b => b.addEventListener('click', () => { deliveryMethod = b.getAttribute('data-delivery'); renderCartModal(); }));
+      document.querySelectorAll('.delivery-opt').forEach(b => b.addEventListener('click', () => {
+        const val = b.getAttribute('data-delivery');
+        if (val === 'cod' && state.settings.fitur_diantar !== true) {
+          showToast('Menu "Minta Diantar" saat ini belum diaktifkan oleh admin.');
+          return;
+        }
+        deliveryMethod = val;
+        renderCartModal();
+      }));
       ['buyerName','buyerAddress','buyerNote'].forEach(id => document.getElementById(id).addEventListener('input', () => { document.getElementById('waPreviewText').textContent = buildWaMessage(); }));
       document.getElementById('clearCartBtn').addEventListener('click', () => { state.cart = []; saveState(); renderHeader(); renderCartModal(); });
       document.getElementById('copyOrderBtn').addEventListener('click', () => navigator.clipboard?.writeText(buildWaMessage()).then(() => showToast('Teks pesanan disalin!')));
