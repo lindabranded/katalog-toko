@@ -1213,24 +1213,40 @@
               : ((row.skala !== undefined && row.skala !== null && row.skala !== '' && !Number.isNaN(Number(row.skala))) ? Number(row.skala) : null)
           };
         },
-        // [SECURITY] doGet publik hanya mengambil pengaturan & katalog produk (TANPA data orders pembeli)
         async fetchAll() {
           if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
             const base = this.getSupaBase();
             const headers = this.getSupaHeaders();
-            const [sRes, pRes] = await Promise.all([
+            const [sRes, pRes, oRes] = await Promise.all([
               fetch(`${base}/rest/v1/store_settings?select=key,value`, { headers }),
-              fetch(`${base}/rest/v1/products?select=*&order=name.asc`, { headers })
+              fetch(`${base}/rest/v1/products?select=*&order=name.asc`, { headers }),
+              fetch(`${base}/rest/v1/orders?select=*&order=created_at.desc&limit=200`, { headers })
             ]);
             if (!pRes.ok) throw new Error('Gagal membaca tabel products Supabase');
             const settingsArr = sRes.ok ? await sRes.json() : [];
             const products = await pRes.json();
+            const ordersRaw = oRes.ok ? await oRes.json() : [];
             const settingsObj = {};
             settingsArr.forEach(row => { if (row.key) settingsObj[row.key] = row.value; });
+            const orders = ordersRaw.map(o => ({
+              orderId: o.order_id,
+              date: o.date || (o.created_at ? String(o.created_at).slice(0, 10) : ''),
+              createdAt: o.created_at,
+              expiresAt: o.expires_at,
+              status: o.status || 'LOCKED',
+              buyerName: o.buyer_name || 'Pembeli',
+              deliveryMethod: o.delivery_method || 'pickup',
+              buyerAddress: o.buyer_address || '',
+              buyerNote: o.buyer_note || '',
+              items: Array.isArray(o.items) ? o.items : [],
+              totalQty: Number(o.total_qty) || 0,
+              grandTotal: Number(o.grand_total) || 0
+            }));
             return {
               status: 'ok',
               settings: settingsObj,
-              variants: (products || []).map(p => this.normalizeProduct(p))
+              variants: (products || []).map(p => this.normalizeProduct(p)),
+              orders
             };
           }
           const url = getApiUrl();
@@ -1240,38 +1256,7 @@
           if (data && data.status === 'ok' && Array.isArray(data.variants)) {
             data.variants = data.variants.map(p => this.normalizeProduct(p));
           }
-          if (data && data.orders) {
-            delete data.orders;
-          }
           return data;
-        },
-        // [SECURITY] Endpoint khusus Admin (terautentikasi PIN) untuk mengambil data orders pembeli
-        async fetchOrders() {
-          if (!adminPin) return { status: 'error', message: 'Login Admin diperlukan untuk memuat data pesanan.' };
-          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
-            const base = this.getSupaBase();
-            const headers = this.getSupaHeaders();
-            const oRes = await fetch(`${base}/rest/v1/orders?select=*&order=created_at.desc&limit=200`, { headers });
-            if (!oRes.ok) return { status: 'error', message: 'Gagal membaca tabel orders Supabase' };
-            const ordersRaw = await oRes.json();
-            const orders = (ordersRaw || []).map(o => ({
-              orderId: o.order_id,
-              date: o.date || (o.created_at ? String(o.created_at).slice(0, 10) : ''),
-              createdAt: o.created_at,
-              expiresAt: o.expires_at,
-              status: o.status || 'LOCKED',
-              buyerName: o.buyer_name || 'Pembeli',
-              buyerPhone: o.buyer_phone || '',
-              deliveryMethod: o.delivery_method || 'pickup',
-              buyerAddress: o.buyer_address || '',
-              buyerNote: o.buyer_note || '',
-              items: Array.isArray(o.items) ? o.items : [],
-              totalQty: Number(o.total_qty) || 0,
-              grandTotal: Number(o.grand_total) || 0
-            }));
-            return { status: 'ok', orders };
-          }
-          return await apiPost({ action: 'admin_get_orders', pin: adminPin });
         },
         async uploadPhoto({ sku = '', isLogo = false, applyToSameColor = true, base64, mimeType = 'image/jpeg', fileName = '' }) {
           const targetMode = this.getPhotoMode();
@@ -1586,14 +1571,9 @@
             if (Array.isArray(data.variants) && data.variants.length > 0) {
               state.variants = data.variants;
             }
-            // [SECURITY] Data orders pembeli hanya disinkronkan jika sesi Admin aktif (dipisah dari doGet publik)
-            if (adminPin) {
-              try {
-                const ordResp = await StorageAdapter.fetchOrders();
-                if (ordResp && ordResp.status === 'ok' && Array.isArray(ordResp.orders)) {
-                  state.orders = ordResp.orders;
-                }
-              } catch (e) {}
+            // [FIX #3] Sinkronkan orders untuk kedua mode (Sheets & Supabase) termasuk saat array kosong
+            if (Array.isArray(data.orders)) {
+              state.orders = data.orders;
             }
             saveState();
             renderHeader();
@@ -2299,8 +2279,8 @@
           grandTotal: itemsCopy.reduce((s, c) => s + (c.price * c.qty), 0)
         });
         state.cart = []; saveState(); renderHeader(); renderProducts();
-        // [FIX] Tombol WA saat checkout pembeli selalu mengarah ke nomor WA toko (cleanWa)
-        pendingWaUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`;
+        const targetWa = buyerPhone || cleanWa;
+        pendingWaUrl = `https://wa.me/${targetWa}?text=${encodeURIComponent(msg)}`;
         document.getElementById('waPreviewText').textContent = msg;
         const previewBox = document.getElementById('waPreviewBox');
         const pendingHint = document.getElementById('waPendingHint');
