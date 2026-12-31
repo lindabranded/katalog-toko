@@ -781,7 +781,11 @@
           <input id="superShowDbToUsers" type="checkbox" class="mt-0.5 rounded border-amber-400 text-amber-600" />
           <span class="font-semibold text-amber-900 leading-snug">Tampilkan pilihan database (Sheets / Supabase) di menu Pengaturan Admin Toko</span>
         </label>
-        <button id="superSaveBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white font-bold py-2.5">Simpan &amp; Terapkan</button>
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-700 mt-3">
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Ganti PIN Super Admin (Opsional)</label>
+            <input type="password" id="superNewPin" placeholder="Kosongkan jika tidak ingin mengganti PIN" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+          </div>
+          <button id="superSaveBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white font-bold py-2.5">Simpan &amp; Terapkan</button>
       </div>
     </div>
   </div>
@@ -2484,6 +2488,7 @@
         const name = document.getElementById('afName').value.trim();
         if (!name) { showToast('Nama Produk wajib diisi'); return; }
         const finalSku = sku || generateAutoSku();
+        const existing = state.variants.find(x => x.sku === finalSku);
         const prod = {
           sku: finalSku, id_model: document.getElementById('afIdModel').value.trim() || finalSku.toLowerCase(),
           category: document.getElementById('afCategory').value.trim() || 'Umum', name,
@@ -2491,6 +2496,8 @@
           warna: document.getElementById('afWarna').value.trim(), price: Number(document.getElementById('afPrice').value) || 0,
           stock: Number(document.getElementById('afStock').value) || 0, berat_gram: Number(document.getElementById('afBerat').value) || 0,
           detail_ukuran: document.getElementById('afDetailUkuran').value.trim(), foto_url: document.getElementById('afFotoUrl').value.trim(),
+          skala_efektif: (existing && existing.skala_efektif !== null && existing.skala_efektif !== undefined) ? existing.skala_efektif : '',
+          aktif: existing ? existing.aktif !== false : true,
           sync_stok_fisik: true
         };
         if (StorageAdapter.hasRemoteBackend()) {
@@ -3674,11 +3681,29 @@
       document.getElementById('storeLogoFallback').addEventListener('click', handleSecretSuperTap);
       document.getElementById('closeSuperPinBtn').addEventListener('click', () => document.getElementById('superPinModal').classList.add('hidden'));
       document.getElementById('superPinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('superPinSubmitBtn').click(); } });
-      document.getElementById('superPinSubmitBtn').addEventListener('click', () => {
+      document.getElementById('superPinSubmitBtn').addEventListener('click', async () => {
         const val = document.getElementById('superPinInput').value.trim();
-        if (val !== APP_CONFIG.superAdminPin) {
-          const e = document.getElementById('superPinError'); e.textContent = 'PIN Super Admin salah!'; e.classList.remove('hidden'); return;
+        const errEl = document.getElementById('superPinError');
+        errEl.classList.add('hidden');
+        if (!val) { errEl.textContent = 'Masukkan PIN Super Admin!'; errEl.classList.remove('hidden'); return; }
+        let verified = false;
+        if (StorageAdapter.getMode() === 'SHEETS' && getApiUrl()) {
+          try {
+            const resp = await apiPost({ action: 'super_admin_verify', pin: val });
+            if (resp && resp.status === 'ok') verified = true;
+            else { errEl.textContent = resp?.message || 'PIN Super Admin salah!'; errEl.classList.remove('hidden'); return; }
+          } catch (e) {
+            errEl.textContent = 'Gagal memverifikasi ke server.'; errEl.classList.remove('hidden'); return;
+          }
+        } else {
+          verified = (val === APP_CONFIG.superAdminPin);
         }
+        if (!verified) {
+          errEl.textContent = 'PIN Super Admin salah!';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        state.superAdminPin = val;
         document.getElementById('superPinModal').classList.add('hidden');
         document.getElementById('superDbMode').value = state.settings.dbMode || 'SHEETS';
         document.getElementById('superSheetsUrl').value = state.settings.apiUrl || '';
