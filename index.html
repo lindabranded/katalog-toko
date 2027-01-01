@@ -99,11 +99,11 @@
 
     <div class="bg-gradient-to-r from-[#003a70] via-[#00529C] to-[#006bc2] border-t border-white/15 shadow-inner">
       <div class="max-w-5xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2">
-        <button id="openWizardBtn" type="button" class="inline-flex items-center gap-1 rounded-lg bg-amber-400 hover:bg-amber-300 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-extrabold text-stone-950 transition shadow-sm whitespace-nowrap shrink-0">
+        <button id="openWizardBtn" type="button" class="hidden inline-flex items-center gap-1 rounded-lg bg-amber-400 hover:bg-amber-300 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-extrabold text-stone-950 transition shadow-sm whitespace-nowrap shrink-0">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Setup Toko</span>
         </button>
-        <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
           <button id="openCashierBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-br from-[#0a6ec2] to-[#004585] hover:from-[#127ad1] hover:to-[#003b73] px-3 py-1.5 text-xs font-bold text-white transition border border-white/25 shadow-sm">
             <i data-lucide="calculator" class="w-4 h-4 text-[#f5cbd0]"></i>
             <span class="hidden sm:inline">Kasir</span>
@@ -296,7 +296,7 @@
       <div class="p-4 overflow-y-auto flex-1 space-y-4">
         <div id="cartItemsContainer" class="space-y-2.5"></div>
         <div id="checkoutFormSection" class="space-y-3 border-t border-stone-200 pt-3">
-          <div class="grid grid-cols-2 gap-2">
+          <div id="deliveryMethodGrid" class="grid grid-cols-2 gap-2">
             <button type="button" data-delivery="pickup" class="delivery-opt rounded-xl border-2 p-2.5 text-left transition">
               <p class="text-xs font-bold">Ambil di Toko</p>
               <p class="text-[11px] text-stone-500">Keep maks. 1×24 jam</p>
@@ -312,7 +312,7 @@
               <input id="buyerName" type="text" required placeholder="Contoh: Budi" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
             </div>
             <div>
-              <label for="buyerPhone" class="block text-xs font-semibold text-stone-700 mb-1">No. WhatsApp Pembeli <span class="text-[10px] font-normal text-stone-500">(otomatis tersimpan)</span></label>
+              <label for="buyerPhone" class="block text-xs font-semibold text-stone-700 mb-1">No. WhatsApp Pembeli <span class="text-[10px] font-normal text-stone-500">(opsional)</span></label>
               <input id="buyerPhone" type="tel" inputmode="tel" placeholder="Contoh: 081234567890" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
             </div>
           </div>
@@ -322,7 +322,7 @@
               <input id="buyerAddress" type="text" placeholder="Contoh: Jl. Merdeka No. 10, RT 02/01" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
             </div>
             <div>
-              <label for="buyerNote" class="block text-xs font-semibold text-stone-700 mb-1">Catatan / Patokan (opsional)</label>
+              <label for="buyerNote" class="block text-xs font-semibold text-stone-700 mb-1">Catatan / Patokan <span class="text-[10px] font-normal text-stone-500">(opsional)</span></label>
               <input id="buyerNote" type="text" placeholder="Contoh: Depan warung, pagar hijau" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
             </div>
           </div>
@@ -563,6 +563,18 @@
                 </div>
                 <p id="settingLogoStatus" class="hidden text-[10px] text-[#00529C] font-semibold"></p>
               </div>
+            </div>
+
+            <!-- OPSI PENGIRIMAN / MINTA DIANTAR (ADMIN TOKO) -->
+            <div class="bg-[#f4f8fc] border border-[#cfe0f0] rounded-2xl p-3.5 space-y-2">
+              <h4 class="text-xs font-extrabold text-[#00529C] uppercase">Opsi Pengiriman Keranjang Belanja</h4>
+              <label class="flex items-start gap-2.5 bg-white border border-stone-200 rounded-xl p-3 cursor-pointer">
+                <input id="settingEnableDelivery" type="checkbox" class="mt-0.5 rounded border-stone-300 text-[#00529C] focus:ring-[#00529C]" />
+                <div class="space-y-0.5">
+                  <span class="block text-xs font-bold text-stone-800">Tampilkan menu "Minta Diantar"</span>
+                  <span class="block text-[10px] text-stone-500">Jika tidak dicentang, pembeli hanya melihat opsi <strong>Ambil di Toko</strong> di keranjang belanja.</span>
+                </div>
+              </label>
             </div>
 
             <!-- METODE UPLOAD FOTO (ADMIN TOKO) -->
@@ -1110,6 +1122,7 @@
         supabaseUrl: '',
         supabaseAnonKey: '',
         supabaseBucket: APP_CONFIG.defaultSupabaseBucket,
+        fitur_diantar: false,
         showDbOptionToUsers: false
       };
 
@@ -2041,6 +2054,10 @@
         lucide.createIcons();
       }
       function openWizardModal() {
+        if (!adminPin) {
+          showToast('Silakan login sebagai Admin terlebih dahulu untuk membuka Setup Toko.');
+          return;
+        }
         const s = state.settings;
         selectedPresetId = s.businessType || 'fashion';
         document.getElementById('wizStoreName').value = s.storeName; document.getElementById('wizWaNumber').value = s.waNumber;
@@ -2053,8 +2070,15 @@
         renderWizardPresets(); updateWizardColsPreview();
         document.getElementById('wizardModal').classList.remove('hidden');
       }
-      document.getElementById('openWizardBtn').addEventListener('click', openWizardModal);
-      document.getElementById('openWizardFromSettingsBtn').addEventListener('click', () => { document.getElementById('manageModal').classList.add('hidden'); openWizardModal(); });
+      document.getElementById('openWizardBtn').addEventListener('click', (e) => {
+        if (!adminPin) { e.preventDefault(); e.stopPropagation(); showToast('Akses ditolak: silakan login Admin dulu.'); return; }
+        openWizardModal();
+      });
+      document.getElementById('openWizardFromSettingsBtn').addEventListener('click', (e) => {
+        if (!adminPin) { e.preventDefault(); e.stopPropagation(); showToast('Akses ditolak: silakan login Admin dulu.'); return; }
+        document.getElementById('manageModal').classList.add('hidden');
+        openWizardModal();
+      });
       document.getElementById('closeWizardBtn').addEventListener('click', () => document.getElementById('wizardModal').classList.add('hidden'));
       document.getElementById('wizCancelBtn').addEventListener('click', () => document.getElementById('wizardModal').classList.add('hidden'));
       ['wizColUkuran','wizColWarna','wizColBahan','wizColDetail','wizColBerat','wizColGrosir'].forEach(id => document.getElementById(id).addEventListener('change', updateWizardColsPreview));
@@ -2068,6 +2092,11 @@
         showToast('Template CSV berhasil diunduh!');
       });
       document.getElementById('wizApplyBtn').addEventListener('click', async () => {
+        if (!adminPin) {
+          showToast('Akses ditolak: silakan login Admin dulu.');
+          document.getElementById('wizardModal').classList.add('hidden');
+          return;
+        }
         const s = state.settings;
         s.businessType = selectedPresetId;
         s.storeName = document.getElementById('wizStoreName').value.trim() || APP_CONFIG.storeName;
@@ -2147,18 +2176,24 @@
         document.getElementById('summaryWeight').textContent = `${weight} gram`;
         document.getElementById('summaryGrandTotal').textContent = formatRupiah(subtotal);
         document.getElementById('waPreviewText').textContent = buildWaMessage();
+        const allowDelivery = state.settings.fitur_diantar === true;
+        const codBtn = document.querySelector('.delivery-opt[data-delivery="cod"]');
+        const deliveryGrid = document.getElementById('deliveryMethodGrid');
+        if (!allowDelivery && deliveryMethod === 'cod') {
+          deliveryMethod = 'pickup';
+        }
+        if (codBtn) codBtn.classList.toggle('hidden', !allowDelivery);
+        if (deliveryGrid) {
+          deliveryGrid.classList.toggle('grid-cols-2', allowDelivery);
+          deliveryGrid.classList.toggle('grid-cols-1', !allowDelivery);
+        }
         document.querySelectorAll('.delivery-opt').forEach(btn => {
           const sel = btn.getAttribute('data-delivery') === deliveryMethod;
           btn.classList.toggle('border-[#00529C]', sel); btn.classList.toggle('bg-[#eaf2fa]', sel); btn.classList.toggle('border-stone-200', !sel);
         });
         const extraFields = document.getElementById('deliveryExtraFields');
         if (extraFields) {
-          extraFields.classList.toggle('hidden', deliveryMethod !== 'cod');
-        }
-        const savedPhone = localStorage.getItem('lb_buyer_phone') || '';
-        const phoneInput = document.getElementById('buyerPhone');
-        if (phoneInput && !phoneInput.value && savedPhone) {
-          phoneInput.value = savedPhone;
+          extraFields.classList.toggle('hidden', !allowDelivery || deliveryMethod !== 'cod');
         }
         const savedName = localStorage.getItem('lb_buyer_name') || '';
         const nameInput = document.getElementById('buyerName');
@@ -2191,11 +2226,13 @@
           return;
         }
         const orderId = 'WA-' + Date.now().toString().slice(-6);
-        const buyerPhoneRaw = (document.getElementById('buyerPhone')?.value || '').trim().replace(/[^0-9]/g, '');
+        const typedPhoneRaw = (document.getElementById('buyerPhone')?.value || '').trim().replace(/[^0-9]/g, '');
+        const savedPhoneRaw = (localStorage.getItem('lb_buyer_phone') || '').trim().replace(/[^0-9]/g, '');
+        const buyerPhoneRaw = typedPhoneRaw || savedPhoneRaw;
         const buyerPhone = buyerPhoneRaw.startsWith('0') ? '62' + buyerPhoneRaw.slice(1) : buyerPhoneRaw;
         const buyerNote = deliveryMethod === 'cod' ? (document.getElementById('buyerNote')?.value || '').trim() : '';
         localStorage.setItem('lb_buyer_name', buyerName);
-        if (buyerPhoneRaw) localStorage.setItem('lb_buyer_phone', buyerPhoneRaw);
+        if (typedPhoneRaw) localStorage.setItem('lb_buyer_phone', typedPhoneRaw);
         const itemsCopy = state.cart.slice();
         const msg = buildWaMessage();
         if (StorageAdapter.hasRemoteBackend()) {
@@ -2397,12 +2434,15 @@
         document.getElementById('adminPanelContent').classList.toggle('hidden', !unlocked);
         document.getElementById('adminLogoutBtn').classList.toggle('hidden', !unlocked);
         document.getElementById('adminLiveBar').classList.toggle('hidden', !unlocked);
+        const wizBtnEl = document.getElementById('openWizardBtn');
+        if (wizBtnEl) wizBtnEl.classList.toggle('hidden', !unlocked);
         document.getElementById('adminMenuBtnLabel').textContent = unlocked ? 'Admin ✓' : 'Admin';
         document.getElementById('settingStoreName').value = state.settings.storeName;
         document.getElementById('settingWaNumber').value = state.settings.waNumber;
         document.getElementById('settingPromoText').value = state.settings.promoText;
         document.getElementById('settingLogoUrl').value = state.settings.logoUrl || '';
         document.getElementById('settingApiUrl').value = state.settings.apiUrl || '';
+        document.getElementById('settingEnableDelivery').checked = state.settings.fitur_diantar === true;
         document.getElementById('settingPhotoStorageMode').value = state.settings.photoStorageMode || 'AUTO';
         document.getElementById('userDbSwitchWrap').classList.toggle('hidden', !state.settings.showDbOptionToUsers);
         document.getElementById('settingDbModeUser').value = state.settings.dbMode || 'SHEETS';
@@ -2476,6 +2516,11 @@
         saveState();
         updateUploadTargetLabels();
       });
+      document.getElementById('settingEnableDelivery').addEventListener('change', (e) => {
+        state.settings.fitur_diantar = e.target.checked;
+        if (!e.target.checked && deliveryMethod === 'cod') deliveryMethod = 'pickup';
+        saveState();
+      });
       document.getElementById('settingLogoClearBtn').addEventListener('click', () => {
         document.getElementById('settingLogoUrl').value = '';
         document.getElementById('settingLogoStatus').classList.add('hidden');
@@ -2542,7 +2587,9 @@
         const nextPromoText = document.getElementById('settingPromoText').value.trim();
         const nextLogoUrl = document.getElementById('settingLogoUrl').value.trim();
         const nextApiUrl = document.getElementById('settingApiUrl').value.trim();
+        const nextEnableDelivery = document.getElementById('settingEnableDelivery').checked;
         const nextPhotoMode = document.getElementById('settingPhotoStorageMode').value || 'AUTO';
+        state.settings.fitur_diantar = nextEnableDelivery;
         state.settings.photoStorageMode = nextPhotoMode;
         if (state.settings.showDbOptionToUsers) {
           const chosenDb = document.getElementById('settingDbModeUser').value;
@@ -2565,7 +2612,7 @@
               document.getElementById('settingNewPin').value = '';
               document.getElementById('settingNewPinConfirm').value = '';
             }
-            const settingsPayload = { storeName: nextStoreName, waNumber: nextWaNumber, promoText: nextPromoText, logoUrl: nextLogoUrl };
+            const settingsPayload = { storeName: nextStoreName, waNumber: nextWaNumber, promoText: nextPromoText, logoUrl: nextLogoUrl, fitur_diantar: nextEnableDelivery ? 'TRUE' : 'FALSE' };
             if (newPin && StorageAdapter.getMode() === 'SUPABASE') {
               settingsPayload.adminPin = newPin;
               adminPin = newPin;
@@ -2636,6 +2683,7 @@
         document.getElementById('cashierModal').classList.add('hidden');
         document.getElementById('manageModal').classList.add('hidden');
         document.getElementById('adminLoginModal').classList.add('hidden');
+        document.getElementById('wizardModal').classList.add('hidden');
         renderManageModal(); renderProducts(); ensureCatalogVisible();
         showToast('Sesi Admin dikunci');
       }
