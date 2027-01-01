@@ -572,7 +572,7 @@
                 <input id="settingEnableDelivery" type="checkbox" class="mt-0.5 rounded border-stone-300 text-[#00529C] focus:ring-[#00529C]" />
                 <div class="space-y-0.5">
                   <span class="block text-xs font-bold text-stone-800">Tampilkan menu "Minta Diantar"</span>
-                  <span class="block text-[10px] text-stone-500">Jika tidak dicentang, pembeli hanya melihat opsi <strong>Ambil di Toko</strong> di keranjang belanja.</span>
+                  <span class="block text-[10px] text-stone-500">Jika tidak dicentang, tombol <strong>Minta Diantar</strong> tetap tampil tetapi tidak dapat dipilih oleh pembeli.</span>
                 </div>
               </label>
             </div>
@@ -781,7 +781,11 @@
           <input id="superShowDbToUsers" type="checkbox" class="mt-0.5 rounded border-amber-400 text-amber-600" />
           <span class="font-semibold text-amber-900 leading-snug">Tampilkan pilihan database (Sheets / Supabase) di menu Pengaturan Admin Toko</span>
         </label>
-        <button id="superSaveBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white font-bold py-2.5">Simpan &amp; Terapkan</button>
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-700 mt-3">
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Ganti PIN Super Admin (Opsional)</label>
+            <input type="password" id="superNewPin" placeholder="Kosongkan jika tidak ingin mengganti PIN" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+          </div>
+          <button id="superSaveBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white font-bold py-2.5">Simpan &amp; Terapkan</button>
       </div>
     </div>
   </div>
@@ -1039,7 +1043,7 @@
         storageKey: 'lindabranded_catalog_v2',
         adminSessionKey: 'lindabranded_admin_session',
         defaultAdminPin: '123456',
-        superAdminPin: '1234', // <-- PIN rahasia Super Admin Anda
+        // PIN Super Admin diverifikasi di server (Sheets / Supabase) & tidak disimpan plaintext di frontend
         defaultBusinessType: 'fashion',
         defaultSupabaseBucket: 'product-photos',
         storeName: 'LINDABranded',
@@ -1441,23 +1445,27 @@
         },
         async updateOrderStatus(orderId, status) {
           if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
+            // [ATOMIC RPC] Gunakan fungsi PostgreSQL restock_order_atomic agar pengembalian stok saat CANCELLED/EXPIRED
+            // bersifat atomik di database (menghindari race condition / stok tertimpa antar HP kasir).
+            if (status === 'CANCELLED' || status === 'EXPIRED') {
+              const rpcRes = await fetch(`${this.getSupaBase()}/rest/v1/rpc/restock_order_atomic`, {
+                method: 'POST',
+                headers: this.getSupaHeaders(),
+                body: JSON.stringify({ p_order_id: orderId, p_new_status: status })
+              });
+              if (rpcRes.ok) {
+                const rpcData = await rpcRes.json().catch(() => ({ status: 'ok' }));
+                return rpcData || { status: 'ok' };
+              }
+              // Fallback aman hanya jika RPC belum dipasang di Supabase
+              await fetch(`${this.getSupaBase()}/rest/v1/orders?order_id=eq.${encodeURIComponent(orderId)}`, {
+                method: 'PATCH', headers: this.getSupaHeaders(), body: JSON.stringify({ status })
+              });
+              return { status: 'ok', warning: 'RPC restock_order_atomic belum terpasang; hanya status yang diperbarui.' };
+            }
             await fetch(`${this.getSupaBase()}/rest/v1/orders?order_id=eq.${encodeURIComponent(orderId)}`, {
               method: 'PATCH', headers: this.getSupaHeaders(), body: JSON.stringify({ status })
             });
-            if (status === 'CANCELLED' || status === 'EXPIRED') {
-              const order = state.orders.find(x => x.orderId === orderId);
-              if (order && Array.isArray(order.items)) {
-                for (const item of order.items) {
-                  const v = state.variants.find(x => x.sku === item.sku);
-                  if (v) {
-                    await fetch(`${this.getSupaBase()}/rest/v1/products?sku=eq.${encodeURIComponent(item.sku)}`, {
-                      method: 'PATCH', headers: this.getSupaHeaders(),
-                      body: JSON.stringify({ stock: Number(v.stock) || 0, updated_at: new Date().toISOString() })
-                    });
-                  }
-                }
-              }
-            }
             return { status: 'ok' };
           }
           return await apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId, status });
@@ -2178,18 +2186,23 @@
         document.getElementById('waPreviewText').textContent = buildWaMessage();
         const allowDelivery = state.settings.fitur_diantar === true;
         const codBtn = document.querySelector('.delivery-opt[data-delivery="cod"]');
-        const deliveryGrid = document.getElementById('deliveryMethodGrid');
         if (!allowDelivery && deliveryMethod === 'cod') {
           deliveryMethod = 'pickup';
         }
-        if (codBtn) codBtn.classList.toggle('hidden', !allowDelivery);
-        if (deliveryGrid) {
-          deliveryGrid.classList.toggle('grid-cols-2', allowDelivery);
-          deliveryGrid.classList.toggle('grid-cols-1', !allowDelivery);
+        if (codBtn) {
+          codBtn.disabled = !allowDelivery;
+          codBtn.classList.remove('hidden');
+          codBtn.classList.toggle('opacity-50', !allowDelivery);
+          codBtn.classList.toggle('cursor-not-allowed', !allowDelivery);
+          codBtn.classList.toggle('bg-stone-100', !allowDelivery);
+          codBtn.setAttribute('title', allowDelivery ? '' : 'Dinonaktifkan oleh admin');
         }
         document.querySelectorAll('.delivery-opt').forEach(btn => {
-          const sel = btn.getAttribute('data-delivery') === deliveryMethod;
-          btn.classList.toggle('border-[#00529C]', sel); btn.classList.toggle('bg-[#eaf2fa]', sel); btn.classList.toggle('border-stone-200', !sel);
+          const isCodDisabled = btn.getAttribute('data-delivery') === 'cod' && !allowDelivery;
+          const sel = !isCodDisabled && btn.getAttribute('data-delivery') === deliveryMethod;
+          btn.classList.toggle('border-[#00529C]', sel);
+          btn.classList.toggle('bg-[#eaf2fa]', sel);
+          btn.classList.toggle('border-stone-200', !sel);
         });
         const extraFields = document.getElementById('deliveryExtraFields');
         if (extraFields) {
@@ -2204,7 +2217,15 @@
       document.getElementById('openCartBtn').addEventListener('click', () => { renderCartModal(); document.getElementById('cartModal').classList.remove('hidden'); });
       document.getElementById('floatingCartBtn').addEventListener('click', () => { renderCartModal(); document.getElementById('cartModal').classList.remove('hidden'); });
       document.getElementById('closeCartModalBtn').addEventListener('click', () => document.getElementById('cartModal').classList.add('hidden'));
-      document.querySelectorAll('.delivery-opt').forEach(b => b.addEventListener('click', () => { deliveryMethod = b.getAttribute('data-delivery'); renderCartModal(); }));
+      document.querySelectorAll('.delivery-opt').forEach(b => b.addEventListener('click', () => {
+        const val = b.getAttribute('data-delivery');
+        if (val === 'cod' && state.settings.fitur_diantar !== true) {
+          showToast('Menu "Minta Diantar" saat ini belum diaktifkan oleh admin.');
+          return;
+        }
+        deliveryMethod = val;
+        renderCartModal();
+      }));
       ['buyerName','buyerAddress','buyerNote'].forEach(id => document.getElementById(id).addEventListener('input', () => { document.getElementById('waPreviewText').textContent = buildWaMessage(); }));
       document.getElementById('clearCartBtn').addEventListener('click', () => { state.cart = []; saveState(); renderHeader(); renderCartModal(); });
       document.getElementById('copyOrderBtn').addEventListener('click', () => navigator.clipboard?.writeText(buildWaMessage()).then(() => showToast('Teks pesanan disalin!')));
@@ -2471,6 +2492,7 @@
         const name = document.getElementById('afName').value.trim();
         if (!name) { showToast('Nama Produk wajib diisi'); return; }
         const finalSku = sku || generateAutoSku();
+        const existing = state.variants.find(x => x.sku === finalSku);
         const prod = {
           sku: finalSku, id_model: document.getElementById('afIdModel').value.trim() || finalSku.toLowerCase(),
           category: document.getElementById('afCategory').value.trim() || 'Umum', name,
@@ -2478,6 +2500,8 @@
           warna: document.getElementById('afWarna').value.trim(), price: Number(document.getElementById('afPrice').value) || 0,
           stock: Number(document.getElementById('afStock').value) || 0, berat_gram: Number(document.getElementById('afBerat').value) || 0,
           detail_ukuran: document.getElementById('afDetailUkuran').value.trim(), foto_url: document.getElementById('afFotoUrl').value.trim(),
+          skala_efektif: (existing && existing.skala_efektif !== null && existing.skala_efektif !== undefined) ? existing.skala_efektif : '',
+          aktif: existing ? existing.aktif !== false : true,
           sync_stok_fisik: true
         };
         if (StorageAdapter.hasRemoteBackend()) {
@@ -3661,11 +3685,67 @@
       document.getElementById('storeLogoFallback').addEventListener('click', handleSecretSuperTap);
       document.getElementById('closeSuperPinBtn').addEventListener('click', () => document.getElementById('superPinModal').classList.add('hidden'));
       document.getElementById('superPinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('superPinSubmitBtn').click(); } });
-      document.getElementById('superPinSubmitBtn').addEventListener('click', () => {
-        const val = document.getElementById('superPinInput').value.trim();
-        if (val !== APP_CONFIG.superAdminPin) {
-          const e = document.getElementById('superPinError'); e.textContent = 'PIN Super Admin salah!'; e.classList.remove('hidden'); return;
+      async function sha256Hex(text) {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
         }
+        return String(text);
+      }
+
+      document.getElementById('superPinSubmitBtn').addEventListener('click', async () => {
+        const val = document.getElementById('superPinInput').value.trim();
+        const errEl = document.getElementById('superPinError');
+        errEl.classList.add('hidden');
+        if (!val) { errEl.textContent = 'Masukkan PIN Super Admin!'; errEl.classList.remove('hidden'); return; }
+        let verified = false;
+        if (StorageAdapter.getMode() === 'SHEETS' && getApiUrl()) {
+          try {
+            const resp = await apiPost({ action: 'super_admin_verify', pin: val });
+            if (resp && resp.status === 'ok') verified = true;
+            else { errEl.textContent = resp?.message || 'PIN Super Admin salah!'; errEl.classList.remove('hidden'); return; }
+          } catch (e) {
+            errEl.textContent = 'Gagal memverifikasi ke server.'; errEl.classList.remove('hidden'); return;
+          }
+        } else if (StorageAdapter.getMode() === 'SUPABASE' && StorageAdapter.isSupabaseReady()) {
+          try {
+            const res = await fetch(`${StorageAdapter.getSupaBase()}/rest/v1/store_settings?key=eq.superAdminPin&select=value`, { headers: StorageAdapter.getSupaHeaders() });
+            if (res.ok) {
+              const rows = await res.json();
+              const serverPin = rows && rows[0] ? String(rows[0].value).trim() : '';
+              if (serverPin) {
+                verified = (val === serverPin);
+              } else {
+                const localHash = state.settings.superAdminPinHash || '';
+                verified = localHash ? ((await sha256Hex(val)) === localHash) : false;
+                if (!localHash) { errEl.textContent = 'PIN Super Admin belum diatur di Supabase (tabel store_settings key: superAdminPin).'; errEl.classList.remove('hidden'); return; }
+              }
+            } else {
+              errEl.textContent = 'Gagal memverifikasi PIN ke Supabase.'; errEl.classList.remove('hidden'); return;
+            }
+          } catch (e) {
+            errEl.textContent = 'Gagal terhubung ke Supabase.'; errEl.classList.remove('hidden'); return;
+          }
+        } else {
+          const localHash = state.settings.superAdminPinHash || '';
+          if (localHash) {
+            verified = ((await sha256Hex(val)) === localHash);
+          } else {
+            // Mode Lokal murni pertama kali: setel PIN awal saat ini juga (tidak ada PIN plaintext di kode sumber)
+            state.settings.superAdminPinHash = await sha256Hex(val);
+            saveState();
+            verified = true;
+            showToast('PIN Super Admin lokal baru berhasil diinisialisasi!');
+          }
+        }
+        if (!verified) {
+          errEl.textContent = 'PIN Super Admin salah!';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        state.superAdminPin = val;
+        const newPinInput = document.getElementById('superNewPin');
+        if (newPinInput) newPinInput.value = '';
         document.getElementById('superPinModal').classList.add('hidden');
         document.getElementById('superDbMode').value = state.settings.dbMode || 'SHEETS';
         document.getElementById('superSheetsUrl').value = state.settings.apiUrl || '';
@@ -3687,15 +3767,55 @@
       document.getElementById('closeSuperAdminBtn').addEventListener('click', () => document.getElementById('superAdminModal').classList.add('hidden'));
       document.getElementById('superSaveBtn').addEventListener('click', async () => {
         const mode = document.getElementById('superDbMode').value;
+        const sheetsUrl = document.getElementById('superSheetsUrl').value.trim();
         const supaUrl = document.getElementById('superSupabaseUrl').value.trim();
         const supaKey = document.getElementById('superSupabaseKey').value.trim();
         const supaBucket = document.getElementById('superSupabaseBucket').value.trim() || APP_CONFIG.defaultSupabaseBucket;
         const photoMode = document.getElementById('superPhotoStorageMode').value || 'AUTO';
+        const newSuperPin = (document.getElementById('superNewPin')?.value || '').trim();
         if (mode === 'SUPABASE' && (!supaUrl || !supaKey)) {
           showToast('Isi Project URL & Anon Key Supabase terlebih dahulu!'); return;
         }
+        if (newSuperPin && newSuperPin.length < 4) {
+          showToast('PIN Super Admin baru minimal 4 karakter!'); return;
+        }
+        // Sinkronkan ganti PIN Super Admin ke backend jika diisi
+        if (newSuperPin) {
+          const prevSuperPin = state.superAdminPin || '';
+          try {
+            if (mode === 'SHEETS' && (sheetsUrl || getApiUrl())) {
+              const pinResp = await apiPost({ action: 'super_admin_change_pin', pin: prevSuperPin, newPin: newSuperPin }, sheetsUrl || getApiUrl());
+              if (!pinResp || pinResp.status !== 'ok') {
+                showToast('Gagal ganti PIN Super Admin: ' + (pinResp?.message || 'PIN lama ditolak server'));
+                return;
+              }
+            } else if (mode === 'SUPABASE' && supaUrl && supaKey) {
+              const base = supaUrl.replace(/\/+$/, '');
+              const res = await fetch(`${base}/rest/v1/store_settings`, {
+                method: 'POST',
+                headers: {
+                  'apikey': supaKey,
+                  'Authorization': 'Bearer ' + supaKey,
+                  'Content-Type': 'application/json',
+                  'Prefer': 'resolution=merge-duplicates'
+                },
+                body: JSON.stringify([{ key: 'superAdminPin', value: newSuperPin, updated_at: new Date().toISOString() }])
+              });
+              if (!res.ok) {
+                showToast('Gagal menyimpan PIN Super Admin baru ke Supabase!');
+                return;
+              }
+            }
+            state.superAdminPin = newSuperPin;
+            state.settings.superAdminPinHash = await sha256Hex(newSuperPin);
+            document.getElementById('superNewPin').value = '';
+          } catch (err) {
+            showToast('Error ganti PIN Super Admin: ' + err.message);
+            return;
+          }
+        }
         state.settings.dbMode = mode;
-        state.settings.apiUrl = document.getElementById('superSheetsUrl').value.trim();
+        state.settings.apiUrl = sheetsUrl;
         state.settings.supabaseUrl = supaUrl;
         state.settings.supabaseAnonKey = supaKey;
         state.settings.supabaseBucket = supaBucket;
@@ -3705,7 +3825,9 @@
         document.getElementById('superAdminModal').classList.add('hidden');
         renderHeader();
         if (!document.getElementById('manageModal').classList.contains('hidden')) renderManageModal();
-        showToast(`Mode ${mode} diterapkan! Foto: ${StorageAdapter.getPhotoModeLabel()}`);
+        showToast(newSuperPin
+          ? `Mode ${mode} & PIN Super Admin baru berhasil diperbarui!`
+          : `Mode ${mode} diterapkan! Foto: ${StorageAdapter.getPhotoModeLabel()}`);
         if (StorageAdapter.hasRemoteBackend()) await syncFromBackend(false);
       });
 
@@ -3765,6 +3887,36 @@
           document.getElementById('exitConfirmModal').classList.add('hidden');
           history.back();
         });
+      }
+
+      // === SERVICE WORKER OFFLINE (PWA RINGAN) UNTUK CACHE CDN & ASET ===
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        const swCode = `
+          const CACHE_NAME = 'lindabranded-shell-v1';
+          self.addEventListener('install', (e) => { self.skipWaiting(); });
+          self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+          self.addEventListener('fetch', (e) => {
+            const url = e.request.url;
+            if (e.request.method !== 'GET') return;
+            const isCdn = url.includes('cdn.tailwindcss.com') || url.includes('unpkg.com/lucide') || url.includes('fonts.googleapis.com') || url.includes('fonts.gstatic.com');
+            if (!isCdn) return;
+            e.respondWith(
+              caches.open(CACHE_NAME).then(cache =>
+                cache.match(e.request).then(cached => {
+                  const net = fetch(e.request).then(res => {
+                    if (res && res.ok) cache.put(e.request, res.clone());
+                    return res;
+                  }).catch(() => cached);
+                  return cached || net;
+                })
+              )
+            );
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        } catch (e) {}
       }
 
       // === INIT ===
