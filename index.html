@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -1905,7 +1905,7 @@
             || m.variants.find(v => (v.warna || '') === sel.warna)
             || m.variants[0];
           const colorPhotoVariant = m.variants.find(v => (v.warna || '') === sel.warna && v.foto_url) || null;
-          const displayPhotoUrl = (exact && exact.foto_url) || (colorPhotoVariant && colorPhotoVariant.foto_url) || m.foto_url || '';
+          const displayPhotoUrl = (exact && exact.foto_url) || (colorPhotoVariant && colorPhotoVariant.foto_url)  || '';
           const sizes = [...new Set(m.variants.map(v => v.ukuran).filter(Boolean))];
           const colors = [...new Set(m.variants.map(v => v.warna).filter(Boolean))];
           const totalStock = m.variants.reduce((a, v) => a + Math.max(0, Number(v.stock) || 0), 0);
@@ -2780,7 +2780,7 @@
         document.getElementById('cashierPickerCategory').textContent = model.category || 'Umum';
         document.getElementById('cashierPickerName').textContent = model.name;
         const colorPhotoVar = model.variants.find(v => (v.warna || '') === activeCashierColor && v.foto_url) || null;
-        const imgUrl = (exact && exact.foto_url) || (colorPhotoVar && colorPhotoVar.foto_url) || model.foto_url || '';
+        const imgUrl = (exact && exact.foto_url) || (colorPhotoVar && colorPhotoVar.foto_url)  || '';
         document.getElementById('cashierPickerImgWrap').innerHTML = imgUrl ? `<img src="${formatGambarDrive(imgUrl)}" alt="${model.name}" style="${getImageBoxStyle(exact)}" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-8 h-8 text-stone-300"></i>`;
         document.getElementById('cashierPickerSku').textContent = exact ? `SKU: ${exact.sku}` : '';
         document.getElementById('cashierPickerPrice').textContent = exact ? formatRupiah(exact.price) : 'Rp0';
