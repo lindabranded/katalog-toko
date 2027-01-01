@@ -99,11 +99,11 @@
 
     <div class="bg-gradient-to-r from-[#003a70] via-[#00529C] to-[#006bc2] border-t border-white/15 shadow-inner">
       <div class="max-w-5xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2">
-        <button id="openWizardBtn" type="button" class="hidden inline-flex items-center gap-1 rounded-lg bg-amber-400 hover:bg-amber-300 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-extrabold text-stone-950 transition shadow-sm whitespace-nowrap shrink-0">
+        <button id="openWizardBtn" type="button" class="inline-flex items-center gap-1 rounded-lg bg-amber-400 hover:bg-amber-300 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-extrabold text-stone-950 transition shadow-sm whitespace-nowrap shrink-0">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span>Setup Toko</span>
         </button>
-        <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
+        <div class="flex items-center gap-1.5 sm:gap-2">
           <button id="openCashierBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-br from-[#0a6ec2] to-[#004585] hover:from-[#127ad1] hover:to-[#003b73] px-3 py-1.5 text-xs font-bold text-white transition border border-white/25 shadow-sm">
             <i data-lucide="calculator" class="w-4 h-4 text-[#f5cbd0]"></i>
             <span class="hidden sm:inline">Kasir</span>
@@ -312,7 +312,7 @@
               <input id="buyerName" type="text" required placeholder="Contoh: Budi" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
             </div>
             <div>
-              <label for="buyerPhone" class="block text-xs font-semibold text-stone-700 mb-1">No. WhatsApp Pembeli <span class="text-[10px] font-normal text-stone-500">(opsional)</span></label>
+              <label for="buyerPhone" class="block text-xs font-semibold text-stone-700 mb-1">No. WhatsApp Pembeli <span class="text-[10px] font-normal text-stone-500">(otomatis tersimpan)</span></label>
               <input id="buyerPhone" type="tel" inputmode="tel" placeholder="Contoh: 081234567890" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#00529C]" />
             </div>
           </div>
@@ -2041,10 +2041,6 @@
         lucide.createIcons();
       }
       function openWizardModal() {
-        if (!adminPin) {
-          showToast('Silakan login sebagai Admin terlebih dahulu untuk membuka Setup Toko.');
-          return;
-        }
         const s = state.settings;
         selectedPresetId = s.businessType || 'fashion';
         document.getElementById('wizStoreName').value = s.storeName; document.getElementById('wizWaNumber').value = s.waNumber;
@@ -2057,15 +2053,8 @@
         renderWizardPresets(); updateWizardColsPreview();
         document.getElementById('wizardModal').classList.remove('hidden');
       }
-      document.getElementById('openWizardBtn').addEventListener('click', (e) => {
-        if (!adminPin) { e.preventDefault(); e.stopPropagation(); showToast('Akses ditolak: silakan login Admin dulu.'); return; }
-        openWizardModal();
-      });
-      document.getElementById('openWizardFromSettingsBtn').addEventListener('click', (e) => {
-        if (!adminPin) { e.preventDefault(); e.stopPropagation(); showToast('Akses ditolak: silakan login Admin dulu.'); return; }
-        document.getElementById('manageModal').classList.add('hidden');
-        openWizardModal();
-      });
+      document.getElementById('openWizardBtn').addEventListener('click', openWizardModal);
+      document.getElementById('openWizardFromSettingsBtn').addEventListener('click', () => { document.getElementById('manageModal').classList.add('hidden'); openWizardModal(); });
       document.getElementById('closeWizardBtn').addEventListener('click', () => document.getElementById('wizardModal').classList.add('hidden'));
       document.getElementById('wizCancelBtn').addEventListener('click', () => document.getElementById('wizardModal').classList.add('hidden'));
       ['wizColUkuran','wizColWarna','wizColBahan','wizColDetail','wizColBerat','wizColGrosir'].forEach(id => document.getElementById(id).addEventListener('change', updateWizardColsPreview));
@@ -2079,11 +2068,6 @@
         showToast('Template CSV berhasil diunduh!');
       });
       document.getElementById('wizApplyBtn').addEventListener('click', async () => {
-        if (!adminPin) {
-          showToast('Akses ditolak: silakan login Admin dulu.');
-          document.getElementById('wizardModal').classList.add('hidden');
-          return;
-        }
         const s = state.settings;
         s.businessType = selectedPresetId;
         s.storeName = document.getElementById('wizStoreName').value.trim() || APP_CONFIG.storeName;
@@ -2171,6 +2155,11 @@
         if (extraFields) {
           extraFields.classList.toggle('hidden', deliveryMethod !== 'cod');
         }
+        const savedPhone = localStorage.getItem('lb_buyer_phone') || '';
+        const phoneInput = document.getElementById('buyerPhone');
+        if (phoneInput && !phoneInput.value && savedPhone) {
+          phoneInput.value = savedPhone;
+        }
         const savedName = localStorage.getItem('lb_buyer_name') || '';
         const nameInput = document.getElementById('buyerName');
         if (nameInput && !nameInput.value && savedName) {
@@ -2202,13 +2191,11 @@
           return;
         }
         const orderId = 'WA-' + Date.now().toString().slice(-6);
-        const typedPhoneRaw = (document.getElementById('buyerPhone')?.value || '').trim().replace(/[^0-9]/g, '');
-        const savedPhoneRaw = (localStorage.getItem('lb_buyer_phone') || '').trim().replace(/[^0-9]/g, '');
-        const buyerPhoneRaw = typedPhoneRaw || savedPhoneRaw;
+        const buyerPhoneRaw = (document.getElementById('buyerPhone')?.value || '').trim().replace(/[^0-9]/g, '');
         const buyerPhone = buyerPhoneRaw.startsWith('0') ? '62' + buyerPhoneRaw.slice(1) : buyerPhoneRaw;
         const buyerNote = deliveryMethod === 'cod' ? (document.getElementById('buyerNote')?.value || '').trim() : '';
         localStorage.setItem('lb_buyer_name', buyerName);
-        if (typedPhoneRaw) localStorage.setItem('lb_buyer_phone', typedPhoneRaw);
+        if (buyerPhoneRaw) localStorage.setItem('lb_buyer_phone', buyerPhoneRaw);
         const itemsCopy = state.cart.slice();
         const msg = buildWaMessage();
         if (StorageAdapter.hasRemoteBackend()) {
@@ -2410,8 +2397,6 @@
         document.getElementById('adminPanelContent').classList.toggle('hidden', !unlocked);
         document.getElementById('adminLogoutBtn').classList.toggle('hidden', !unlocked);
         document.getElementById('adminLiveBar').classList.toggle('hidden', !unlocked);
-        const wizBtnEl = document.getElementById('openWizardBtn');
-        if (wizBtnEl) wizBtnEl.classList.toggle('hidden', !unlocked);
         document.getElementById('adminMenuBtnLabel').textContent = unlocked ? 'Admin ✓' : 'Admin';
         document.getElementById('settingStoreName').value = state.settings.storeName;
         document.getElementById('settingWaNumber').value = state.settings.waNumber;
@@ -2651,7 +2636,6 @@
         document.getElementById('cashierModal').classList.add('hidden');
         document.getElementById('manageModal').classList.add('hidden');
         document.getElementById('adminLoginModal').classList.add('hidden');
-        document.getElementById('wizardModal').classList.add('hidden');
         renderManageModal(); renderProducts(); ensureCatalogVisible();
         showToast('Sesi Admin dikunci');
       }
