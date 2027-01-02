@@ -530,76 +530,6 @@
     </div>
   </div>
 
-  <!-- MODAL PIN SUPER ADMIN -->
-  <div id="superPinModal" class="hidden fixed inset-0 z-[90] modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl overflow-hidden border border-stone-200">
-      <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between">
-        <h2 class="text-sm font-bold">Super Admin</h2>
-        <button id="closeSuperPinBtn" type="button" class="p-1 rounded-lg hover:bg-stone-800 text-stone-300"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="p-4 space-y-3 text-xs">
-        <input id="superPinInput" type="password" inputmode="numeric" placeholder="PIN Super Admin" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-center tracking-widest" />
-        <p id="superPinError" class="hidden text-[11px] font-bold text-rose-600"></p>
-        <button id="superPinSubmitBtn" type="button" class="w-full rounded-xl bg-stone-900 text-white font-bold py-2.5">Verifikasi</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL PENGATURAN SISTEM (SUPER ADMIN) -->
-  <div id="superAdminModal" class="hidden fixed inset-0 z-[91] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2"><i data-lucide="shield-alert" class="w-4 h-4 text-amber-300"></i><h2 class="text-sm font-bold">Pengaturan Sistem (Super Admin)</h2></div>
-        <button id="closeSuperAdminBtn" type="button" class="p-1.5 rounded-lg hover:bg-stone-800 text-stone-300"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div class="p-4 space-y-3 text-xs overflow-y-auto flex-1">
-        <div>
-          <label class="block font-bold text-stone-700 mb-1">Sumber Database Aktif</label>
-          <select id="superDbMode" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold">
-            <option value="SHEETS">Google Sheets (Mode Hemat / Beli Putus)</option>
-            <option value="SUPABASE">Supabase (Mode Cepat / Skala Besar)</option>
-          </select>
-        </div>
-        <div id="superSheetsWrap" class="space-y-1">
-          <label class="block font-semibold text-stone-700">URL Web App Google Apps Script (/exec)</label>
-          <input id="superSheetsUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" />
-        </div>
-        <div id="superSupabaseWrap" class="hidden space-y-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
-          <div>
-            <label class="block font-semibold text-stone-700 mb-1">Supabase Project URL</label>
-            <input id="superSupabaseUrl" type="url" placeholder="https://xxxx.supabase.co" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
-          </div>
-          <div>
-            <label class="block font-semibold text-stone-700 mb-1">Supabase Anon Key</label>
-            <input id="superSupabaseKey" type="text" placeholder="eyJhbGciOi..." class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
-          </div>
-          <div>
-            <label class="block font-semibold text-stone-700 mb-1">Nama Bucket Supabase Storage (untuk foto)</label>
-            <input id="superSupabaseBucket" type="text" placeholder="product-photos" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
-            <p class="text-[10px] text-emerald-800 mt-0.5">Buat bucket publik di Supabase Storage (default: <code>product-photos</code>).</p>
-          </div>
-        </div>
-        <div>
-          <label class="block font-bold text-stone-700 mb-1">Metode Upload Foto (Produk &amp; Logo)</label>
-          <select id="superPhotoStorageMode" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold">
-            <option value="AUTO">Otomatis (Sheets→Drive / Supabase→Storage)</option>
-            <option value="DRIVE">Selalu Google Drive (Apps Script)</option>
-            <option value="SUPABASE_STORAGE">Selalu Supabase Storage</option>
-          </select>
-        </div>
-        <label class="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3 cursor-pointer">
-          <input id="superShowDbToUsers" type="checkbox" class="mt-0.5 rounded border-amber-400 text-amber-600" />
-          <span class="font-semibold text-amber-900 leading-snug">Tampilkan pilihan database (Sheets / Supabase) di menu Pengaturan Admin Toko</span>
-        </label>
-        <div class="pt-3 border-t border-slate-200 mt-3">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Ganti PIN Super Admin (Opsional)</label>
-          <input type="password" id="superNewPin" placeholder="Kosongkan jika tidak ingin mengganti PIN" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white" />
-        </div>
-        <button id="superSaveBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white font-bold py-2.5">Simpan &amp; Terapkan</button>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL RINCIAN TRANSAKSI / STRUK KASIR -->
   <div id="cashierReceiptModal" class="hidden fixed inset-0 z-[95] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-stone-200">
@@ -647,20 +577,6 @@
     </div>
   </div>
 
-  <!-- MODAL KONFIRMASI KELUAR -->
-  <div id="exitConfirmModal" class="hidden fixed inset-0 z-[100] modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl overflow-hidden border border-stone-200 text-center">
-      <div class="p-5 space-y-3">
-        <div class="mx-auto w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center"><i data-lucide="log-out" class="w-6 h-6"></i></div>
-        <div><h3 class="text-sm font-extrabold text-stone-900">Keluar dari Aplikasi?</h3><p class="text-xs text-stone-500 mt-1">Apakah Anda yakin ingin keluar dari LINDABranded?</p></div>
-      </div>
-      <div class="grid grid-cols-2 border-t border-stone-200">
-        <button id="exitCancelBtn" type="button" class="py-3 text-xs font-bold text-stone-700 hover:bg-stone-100 border-r border-stone-200">Batal</button>
-        <button id="exitConfirmBtn" type="button" class="py-3 text-xs font-extrabold text-rose-600 hover:bg-rose-50">Ya, Keluar</button>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL LACAK PESANAN -->
   <div id="trackOrderModal" class="hidden fixed inset-0 z-[85] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
@@ -697,82 +613,6 @@
 
   <!-- AREA CETAK THERMAL 58MM -->
   <div id="thermalPrintArea"></div>
-
-  <!-- MODAL TAMBAH VARIAN CEPAT -->
-  <div id="quickVariantModal" class="hidden fixed inset-0 z-[95] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="bg-[#00529C] text-white px-4 py-3 flex items-center justify-between shrink-0">
-        <h2 class="text-sm font-bold">+ Tambah Warna / Ukuran Baru</h2>
-        <button id="closeQuickVarBtn" type="button" class="p-1 rounded-lg hover:bg-white/15 text-slate-200"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="p-4 space-y-3 text-xs overflow-y-auto flex-1">
-        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 space-y-0.5">
-          <p id="qvProductName" class="font-extrabold text-stone-900"></p>
-          <p id="qvProductMeta" class="text-[10px] text-stone-500"></p>
-        </div>
-        <div><label for="qvWarna" class="block font-bold text-stone-700 mb-1">Warna Baru</label><input id="qvWarna" type="text" placeholder="Contoh: Sage Green" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" /></div>
-        <div class="grid grid-cols-2 gap-2">
-          <div><label for="qvUkuran" class="block font-bold text-stone-700 mb-1">Ukuran</label><input id="qvUkuran" type="text" placeholder="Contoh: L" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" /></div>
-          <div><label for="qvStock" class="block font-bold text-stone-700 mb-1">Stok Awal</label><input id="qvStock" type="number" min="0" value="1" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs" /></div>
-        </div>
-        <div><label for="qvPrice" class="block font-bold text-stone-700 mb-1">Harga Varian Ini (Rp)</label><input id="qvPrice" type="number" min="0" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold text-[#00529C]" /></div>
-        <div class="flex items-center gap-2">
-          <div id="qvPhotoPreviewWrap" class="w-12 h-12 rounded-lg border border-stone-200 bg-stone-50 flex items-center justify-center overflow-hidden shrink-0"><i data-lucide="image" class="w-5 h-5 text-stone-300"></i></div>
-          <div class="flex-1 min-w-0 space-y-1">
-            <label class="inline-flex items-center gap-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-900 font-bold text-[11px] px-3 py-1.5 cursor-pointer">
-              <i data-lucide="camera" class="w-3.5 h-3.5"></i> Pilih Foto <input id="qvPhotoFile" type="file" accept="image/*" class="hidden" />
-            </label>
-            <p id="qvPhotoStatus" class="text-[10px] text-stone-500 truncate">Kosong = otomatis pakai foto induk</p>
-          </div>
-        </div>
-        <button id="qvSaveBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white font-bold py-2.5">Simpan Varian Baru</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL HAPUS VARIAN -->
-  <div id="deleteVariantModal" class="hidden fixed inset-0 z-[96] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="bg-rose-700 text-white px-4 py-3 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2"><i data-lucide="trash-2" class="w-4 h-4"></i><h2 class="text-sm font-bold">Hapus Varian Produk</h2></div>
-        <button id="closeDelVarBtn" type="button" class="p-1 rounded-lg hover:bg-white/15 text-rose-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="p-4 space-y-3 text-xs overflow-y-auto flex-1">
-        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 space-y-0.5">
-          <p id="dvProductName" class="font-extrabold text-stone-900"></p>
-          <p id="dvSelectedInfo" class="text-[11px] text-rose-700 font-bold"></p>
-          <p id="dvSkuInfo" class="text-[10px] text-stone-500 font-mono"></p>
-        </div>
-        <button id="dvDeleteSingleBtn" type="button" class="w-full text-left rounded-xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 p-3 space-y-1">
-          <p class="text-xs font-extrabold text-amber-900">1. Hapus Jenis Ukuran Ini Saja</p>
-          <p id="dvDeleteSingleDesc" class="text-[11px] text-amber-800"></p>
-        </button>
-        <button id="dvDeleteColorBtn" type="button" class="w-full text-left rounded-xl border-2 border-rose-300 bg-rose-50 hover:bg-rose-100 p-3 space-y-1">
-          <p class="text-xs font-extrabold text-rose-900">2. Hapus Warna &amp; Semua Ukurannya</p>
-          <p id="dvDeleteColorDesc" class="text-[11px] text-rose-800"></p>
-        </button>
-        <button id="dvCancelBtn" type="button" class="w-full rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold py-2.5">Batal</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL UBAH HARGA VARIAN -->
-  <div id="quickPriceModal" class="hidden fixed inset-0 z-[95] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-xs rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
-      <div class="bg-stone-900 text-white px-4 py-3 flex items-center justify-between">
-        <h2 class="text-sm font-bold">Ubah Harga Varian</h2>
-        <button id="closeQuickPriceBtn" type="button" class="p-1 rounded-lg hover:bg-stone-800 text-stone-300"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="p-4 space-y-3 text-xs">
-        <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 space-y-0.5">
-          <p id="qpProductName" class="font-extrabold text-stone-900"></p>
-          <p id="qpVariantInfo" class="text-[11px] text-[#00529C] font-bold"></p>
-        </div>
-        <div><label for="qpPriceInput" class="block font-bold text-stone-700 mb-1">Harga Baru (Rp)</label><input id="qpPriceInput" type="number" min="0" class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm font-extrabold text-[#00529C]" /></div>
-        <button id="qpSaveBtn" type="button" class="w-full rounded-xl bg-[#00529C] hover:bg-[#003f78] text-white font-bold py-2.5">Simpan Harga</button>
-      </div>
-    </div>
-  </div>
 
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[90] toast-enter bg-stone-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap max-w-[92vw] truncate"></div>
 
@@ -818,11 +658,10 @@
       let state = loadState();
       let activeCategory = 'Semua', activeModel = 'Semua', searchQuery = '', cashierSearchQuery = '';
       let deliveryMethod = 'pickup', pendingWaUrl = '', adminPin = sessionStorage.getItem(APP_CONFIG.adminSessionKey) || '';
-      let pendingAdminTarget = null, activeAdminTab = 'pengaturan', cashierCart = [];
+      let activeAdminTab = 'pengaturan', activeKeepFilter = 'KEEP', cashierCart = [];
       let activeCashierModelId = null, activeCashierColor = '', activeCashierSize = '';
-      let selectedPresetId = state.settings.businessType || 'fashion';
+      let editingSku = null, lastCashierReceipt = null, toastTimer = null;
       const cardSelections = {};
-      let toastTimer = null, lastSyncAt = 0;
 
       const StorageAdapter = {
         getMode() { return (state && state.settings && state.settings.dbMode) || 'SHEETS'; },
@@ -838,116 +677,56 @@
         getSupaHeaders(prefer) { const h = { 'apikey': state.settings.supabaseAnonKey, 'Authorization': 'Bearer ' + state.settings.supabaseAnonKey, 'Content-Type': 'application/json' }; if (prefer) h['Prefer'] = prefer; return h; },
         getSupaBase() { return String(state.settings.supabaseUrl || '').replace(/\/+$/, ''); },
         hasRemoteBackend() { return (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) || Boolean(getApiUrl()); },
-        base64ToBlob(base64, mimeType) { const byteChars = atob(base64); const byteNums = new Array(byteChars.length); for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i); return new Blob([new Uint8Array(byteNums)], { type: mimeType || 'image/jpeg' }); },
         normalizeProduct(row) {
-          return { sku: String(row.sku || '').trim(), id_model: String(row.id_model || row.sku || '').trim(), category: String(row.category || 'Umum').trim(), name: String(row.name || '').trim(), ukuran: String(row.ukuran || '').trim(), warna: String(row.warna || '').trim(), bahan: String(row.bahan || '').trim(), detail_ukuran: String(row.detail_ukuran || '').trim(), price: Number(row.price) || 0, stock: Math.max(0, Number(row.stock) || 0), berat_gram: Number(row.berat_gram) || 0, foto_url: String(row.foto_url || '').trim(), skala_efektif: (row.skala_efektif !== undefined && row.skala_efektif !== null && row.skala_efektif !== '' && !Number.isNaN(Number(row.skala_efektif))) ? Number(row.skala_efektif) : null };
+          return { sku: String(row.sku || '').trim(), id_model: String(row.id_model || row.sku || '').trim(), category: String(row.category || 'Umum').trim(), name: String(row.name || '').trim(), ukuran: String(row.ukuran || '').trim(), warna: String(row.warna || '').trim(), bahan: String(row.bahan || '').trim(), detail_ukuran: String(row.detail_ukuran || '').trim(), price: Number(row.price) || 0, stock: Math.max(0, Number(row.stock) || 0), berat_gram: Number(row.berat_gram) || 0, foto_url: String(row.foto_url || '').trim() };
         },
         async fetchAll() {
           if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
             const base = this.getSupaBase(), headers = this.getSupaHeaders();
             const [sRes, pRes] = await Promise.all([ fetch(`${base}/rest/v1/store_settings?select=key,value`, { headers }), fetch(`${base}/rest/v1/products?select=*&order=name.asc`, { headers }) ]);
-            if (!pRes.ok) throw new Error('Gagal membaca tabel products Supabase');
-            const settingsArr = sRes.ok ? await sRes.json() : [], products = await pRes.json();
+            const settingsArr = sRes.ok ? await sRes.json() : [], products = pRes.ok ? await pRes.json() : [];
             const settingsObj = {}; settingsArr.forEach(row => { if (row.key) settingsObj[row.key] = row.value; });
             return { status: 'ok', settings: settingsObj, variants: (products || []).map(p => this.normalizeProduct(p)) };
           }
           const url = getApiUrl(); if (!url) return null;
           const res = await fetch(url, { method: 'GET' }); const data = await res.json();
           if (data && data.status === 'ok' && Array.isArray(data.variants)) data.variants = data.variants.map(p => this.normalizeProduct(p));
-          if (data && data.orders) delete data.orders;
           return data;
         },
         async fetchOrders() {
           if (!adminPin) return { status: 'error', message: 'Login Admin diperlukan.' };
           if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
             const oRes = await fetch(`${this.getSupaBase()}/rest/v1/orders?select=*&order=created_at.desc&limit=200`, { headers: this.getSupaHeaders() });
-            if (!oRes.ok) return { status: 'error', message: 'Gagal membaca orders Supabase' };
-            const ordersRaw = await oRes.json();
-            return { status: 'ok', orders: (ordersRaw || []).map(o => ({ orderId: o.order_id, date: o.date || (o.created_at ? String(o.created_at).slice(0, 10) : ''), createdAt: o.created_at, expiresAt: o.expires_at, status: o.status || 'LOCKED', buyerName: o.buyer_name || 'Pembeli', buyerPhone: o.buyer_phone || '', deliveryMethod: o.delivery_method || 'pickup', buyerAddress: o.buyer_address || '', buyerNote: o.buyer_note || '', items: Array.isArray(o.items) ? o.items : [], totalQty: Number(o.total_qty) || 0, grandTotal: Number(o.grand_total) || 0 })) };
+            const ordersRaw = oRes.ok ? await oRes.json() : [];
+            return { status: 'ok', orders: (ordersRaw || []).map(o => ({ orderId: o.order_id, date: o.date || '', createdAt: o.created_at, status: o.status || 'KEEP', buyerName: o.buyer_name || 'Pembeli', buyerPhone: o.buyer_phone || '', deliveryMethod: o.delivery_method || 'pickup', buyerAddress: o.buyer_address || '', buyerNote: o.buyer_note || '', items: Array.isArray(o.items) ? o.items : [], totalQty: Number(o.total_qty) || 0, grandTotal: Number(o.grand_total) || 0 })) };
           }
           return await apiPost({ action: 'admin_get_orders', pin: adminPin });
         },
-        async uploadPhoto({ sku = '', isLogo = false, applyToSameColor = true, base64, mimeType = 'image/jpeg', fileName = '' }) {
-          const targetMode = this.getPhotoMode();
-          const ext = mimeType.includes('png') ? 'png' : (mimeType.includes('webp') ? 'webp' : 'jpg');
-          const cleanSku = String(sku || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-          if (targetMode === 'SUPABASE_STORAGE') {
-            if (!this.isSupabaseReady()) return { status: 'error', message: 'Supabase belum diatur.' };
-            const bucket = this.getSupabaseBucket(), objectPath = isLogo ? `logo/store-logo-${Date.now()}.${ext}` : `products/${cleanSku || ('item-' + Date.now())}.${ext}`;
-            const res = await fetch(`${this.getSupaBase()}/storage/v1/object/${encodeURIComponent(bucket)}/${objectPath}`, { method: 'POST', headers: { 'apikey': state.settings.supabaseAnonKey, 'Authorization': 'Bearer ' + state.settings.supabaseAnonKey, 'Content-Type': mimeType, 'x-upsert': 'true' }, body: this.base64ToBlob(base64, mimeType) });
-            if (!res.ok) return { status: 'error', message: `Gagal upload ke Supabase Storage (${res.status})` };
-            const publicUrl = `${this.getSupaBase()}/storage/v1/object/public/${encodeURIComponent(bucket)}/${objectPath}?v=${Date.now()}`;
-            if (!isLogo && sku) await this.syncProductPhotoUrl(sku, publicUrl, applyToSameColor);
-            if (isLogo) await this.saveSettings({ logoUrl: publicUrl });
-            return { status: 'ok', url: publicUrl, storage: 'SUPABASE_STORAGE', message: `Foto diunggah ke Supabase Storage!` };
-          }
-          if (!getApiUrl()) return { status: 'error', message: 'URL Apps Script belum diisi.' };
-          const resp = await apiPost({ action: 'admin_upload_photo', pin: adminPin, sku, applyToSameColor, base64, mimeType, fileName: fileName || (cleanSku ? `${cleanSku}.${ext}` : `foto_${Date.now()}.${ext}`) });
-          if (resp && resp.status === 'ok') resp.storage = 'DRIVE';
-          return resp;
-        },
-        async deletePhoto({ sku, applyToSameColor = true }) {
-          if (this.getPhotoMode() === 'SUPABASE_STORAGE' && this.isSupabaseReady()) { await this.syncProductPhotoUrl(sku, '', applyToSameColor); return { status: 'ok', message: `Foto ${sku} dihapus dari Supabase!` }; }
-          if (getApiUrl() && adminPin) return await apiPost({ action: 'admin_delete_photo', pin: adminPin, sku, applyToSameColor });
-          return { status: 'ok', message: `Foto ${sku} dihapus (lokal).` };
-        },
-        async syncProductPhotoUrl(sku, fotoUrl, applyToSameColor = true) {
-          if (this.getMode() !== 'SUPABASE' || !this.isSupabaseReady()) return;
-          const targetVar = state.variants.find(x => String(x.sku || '').toUpperCase() === String(sku || '').toUpperCase()); if (!targetVar) return;
-          const q = (applyToSameColor && targetVar.id_model && targetVar.warna) ? `id_model=eq.${encodeURIComponent(targetVar.id_model)}&warna=eq.${encodeURIComponent(targetVar.warna)}` : `sku=eq.${encodeURIComponent(targetVar.sku)}`;
-          await fetch(`${this.getSupaBase()}/rest/v1/products?${q}`, { method: 'PATCH', headers: this.getSupaHeaders(), body: JSON.stringify({ foto_url: fotoUrl, updated_at: new Date().toISOString() }) });
-        },
         async saveProduct(prod) {
-          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
-            const res = await fetch(`${this.getSupaBase()}/rest/v1/products`, { method: 'POST', headers: this.getSupaHeaders('resolution=merge-duplicates,return=representation'), body: JSON.stringify({ sku: prod.sku, id_model: prod.id_model, category: prod.category, name: prod.name, ukuran: prod.ukuran || '', warna: prod.warna || '', bahan: prod.bahan || '', detail_ukuran: prod.detail_ukuran || '', price: Number(prod.price) || 0, stock: Number(prod.stock) || 0, berat_gram: Number(prod.berat_gram) || 0, foto_url: prod.foto_url || '', updated_at: new Date().toISOString() }) });
-            return res.ok ? { status: 'ok' } : { status: 'error', message: 'Gagal simpan ke Supabase' };
-          }
-          return await apiPost({ action: 'admin_save_product', pin: adminPin, product: prod });
+          if (getApiUrl()) return await apiPost({ action: 'admin_save_product', pin: adminPin, product: prod });
+          return { status: 'ok' };
         },
         async deleteProduct(sku) {
-          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) { const res = await fetch(`${this.getSupaBase()}/rest/v1/products?sku=eq.${encodeURIComponent(sku)}`, { method: 'DELETE', headers: this.getSupaHeaders() }); return res.ok ? { status: 'ok' } : { status: 'error', message: 'Gagal hapus di Supabase' }; }
-          return await apiPost({ action: 'admin_delete_product', pin: adminPin, sku });
+          if (getApiUrl()) return await apiPost({ action: 'admin_delete_product', pin: adminPin, sku });
+          return { status: 'ok' };
         },
         async adjustStock(sku, delta) {
-          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
-            const v = state.variants.find(x => x.sku === sku); const nextStock = Math.max(0, (Number(v?.stock) || 0) + delta);
-            const res = await fetch(`${this.getSupaBase()}/rest/v1/products?sku=eq.${encodeURIComponent(sku)}`, { method: 'PATCH', headers: this.getSupaHeaders('return=representation'), body: JSON.stringify({ stock: nextStock, updated_at: new Date().toISOString() }) });
-            return res.ok ? { status: 'ok', stock: nextStock, message: `Stok ${sku}: ${nextStock}` } : { status: 'error', message: 'Gagal update stok Supabase' };
-          }
-          return await apiPost({ action: 'admin_adjust_stock', pin: adminPin, sku, delta });
+          if (getApiUrl()) return await apiPost({ action: 'admin_adjust_stock', pin: adminPin, sku, delta });
+          return { status: 'ok' };
         },
         async saveOrder(orderPayload) {
-          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
-            const res = await fetch(`${this.getSupaBase()}/rest/v1/rpc/process_order_atomic`, { method: 'POST', headers: this.getSupaHeaders(), body: JSON.stringify({ p_order_id: orderPayload.orderId, p_buyer_name: orderPayload.buyerName || 'Pembeli', p_buyer_phone: orderPayload.buyerPhone || '', p_delivery_method: orderPayload.deliveryMethod || 'pickup', p_buyer_address: orderPayload.buyerAddress || '', p_buyer_note: orderPayload.buyerNote || '', p_items: (orderPayload.items || []).map(c => ({ sku: c.sku, name: c.name || '', ukuran: c.ukuran || '', warna: c.warna || '', price: Number(c.price) || 0, qty: Number(c.qty) || 0 })) }) });
-            if (!res.ok) return { status: 'error', message: 'Gagal transaksi atomik Supabase' };
-            return (await res.json()) || { status: 'ok' };
-          }
-          return await apiPost(Object.assign({ action: 'order' }, orderPayload));
+          if (getApiUrl()) return await apiPost(Object.assign({ action: 'order' }, orderPayload));
+          return { status: 'ok' };
         },
         async updateOrderStatus(orderId, status) {
-          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
-            if (status === 'CANCELLED' || status === 'EXPIRED') {
-              const rpcRes = await fetch(`${this.getSupaBase()}/rest/v1/rpc/restock_order_atomic`, { method: 'POST', headers: this.getSupaHeaders(), body: JSON.stringify({ p_order_id: orderId, p_new_status: status }) });
-              if (rpcRes.ok) return (await rpcRes.json().catch(() => ({ status: 'ok' }))) || { status: 'ok' };
-            }
-            await fetch(`${this.getSupaBase()}/rest/v1/orders?order_id=eq.${encodeURIComponent(orderId)}`, { method: 'PATCH', headers: this.getSupaHeaders(), body: JSON.stringify({ status }) });
-            return { status: 'ok' };
-          }
-          return await apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId, status });
+          if (getApiUrl()) return await apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId, status });
+          return { status: 'ok' };
         },
-        async saveSettings(settingsObj, overrideUrl) {
-          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
-            const rows = Object.keys(settingsObj).map(k => ({ key: k, value: String(settingsObj[k] ?? ''), updated_at: new Date().toISOString() }));
-            const res = await fetch(`${this.getSupaBase()}/rest/v1/store_settings`, { method: 'POST', headers: this.getSupaHeaders('resolution=merge-duplicates'), body: JSON.stringify(rows) });
-            return res.ok ? { status: 'ok', message: 'Pengaturan tersimpan di Supabase!' } : { status: 'error', message: 'Gagal simpan pengaturan Supabase' };
-          }
-          return await apiPost({ action: 'admin_save_settings', pin: adminPin, settings: settingsObj }, overrideUrl);
+        async saveSettings(settingsObj) {
+          if (getApiUrl()) return await apiPost({ action: 'admin_save_settings', pin: adminPin, settings: settingsObj });
+          return { status: 'ok' };
         },
         async verifyAdminPin(pinVal) {
-          if (this.getMode() === 'SUPABASE' && this.isSupabaseReady()) {
-            const res = await fetch(`${this.getSupaBase()}/rest/v1/store_settings?key=eq.adminPin&select=value`, { headers: this.getSupaHeaders() });
-            if (res.ok) { const rows = await res.json(); const serverPin = rows && rows[0] ? String(rows[0].value).trim() : APP_CONFIG.defaultAdminPin; return pinVal === serverPin ? { status: 'ok' } : { status: 'error', message: 'PIN Admin salah (Supabase)' }; }
-          }
           if (getApiUrl()) return await apiPost({ action: 'admin_verify', pin: pinVal });
           const expectedPin = (state.settings && state.settings.adminPinLocal) ? String(state.settings.adminPinLocal).trim() : APP_CONFIG.defaultAdminPin;
           return pinVal === expectedPin ? { status: 'ok' } : { status: 'error', message: 'PIN salah (Mode Lokal)' };
@@ -956,58 +735,49 @@
 
       function getApiUrl() { return String((state && state.settings && state.settings.apiUrl) || APP_CONFIG.apiUrl || '').trim(); }
       async function apiPost(payload, overrideUrl) { const url = String(overrideUrl || getApiUrl() || '').trim(); if (!url) return null; const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); return await res.json(); }
-      function compressImageFile(file, maxWidth = 800, quality = 0.8) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader(); reader.onerror = () => reject(new Error('Gagal membaca file'));
-          reader.onload = () => {
-            const img = new Image(); img.onerror = () => resolve({ base64: String(reader.result || '').split(',')[1] || '', dataUrl: String(reader.result || ''), mimeType: file.type || 'image/jpeg', fileName: file.name || `foto_${Date.now()}.jpg` });
-            img.onload = () => { const canvas = document.createElement('canvas'); let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height; if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; } canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h); const outMime = (file.type === 'image/png') ? 'image/png' : 'image/jpeg'; const dataUrl = canvas.toDataURL(outMime, quality); resolve({ base64: dataUrl.split(',')[1] || '', dataUrl, mimeType: outMime, fileName: String(file.name || `foto_${Date.now()}`).replace(/\.[^/.]+$/, '') + (outMime === 'image/png' ? '.png' : '.jpg') }); };
-            img.src = String(reader.result || '');
-          }; reader.readAsDataURL(file);
-        });
+      function loadState() { try { const raw = localStorage.getItem(APP_CONFIG.storageKey); if (raw) { const p = JSON.parse(raw); if (p && p.settings && Array.isArray(p.variants)) { p.settings = Object.assign({}, DEFAULT_SETTINGS, p.settings); if (!Array.isArray(p.cart)) p.cart = []; if (!Array.isArray(p.orders)) p.orders = []; return p; } } } catch (e) {} return { settings: Object.assign({}, DEFAULT_SETTINGS), variants: JSON.parse(JSON.stringify(defaultPreset.samples)), cart: [], orders: [] }; }
+      function saveState() { try { localStorage.setItem(APP_CONFIG.storageKey, JSON.stringify(state)); } catch (e) {} }
+      function formatRupiah(num) { return 'Rp' + (Number(num) || 0).toLocaleString('id-ID'); }
+      function formatGambarDrive(url) { if (!url) return ''; const t = String(url).trim(); const m = t.match(/\/d\/([a-zA-Z0-9_-]+)/) || t.match(/[?&]id=([a-zA-Z0-9_-]+)/); return (t.includes('drive.google.com') && m && m[1]) ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800` : t; }
+      function buildPhotoFallbackHtml(label, compact) { const clean = String(label || 'Foto belum ada').replace(/"/g, '&quot;'); return `<div class="photo-fallback-box flex flex-col items-center justify-center gap-1 text-stone-400 px-2 text-center w-full h-full"><i data-lucide="image-off" class="${compact ? 'w-6 h-6' : 'w-9 h-9'} text-stone-300"></i><span class="${compact ? 'text-[9px]' : 'text-[10px]'} font-semibold text-stone-400 line-clamp-2">${clean}</span></div>`; }
+      window.handleImgError = function (imgEl, label, compact) { if (!imgEl) return; imgEl.onerror = null; imgEl.style.display = 'none'; const p = imgEl.parentElement; if (!p || p.querySelector('.photo-fallback-box')) return; const w = document.createElement('div'); w.innerHTML = buildPhotoFallbackHtml(label, compact); if (w.firstElementChild) p.appendChild(w.firstElementChild); if (window.lucide) lucide.createIcons(); };
+      function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); if (toastTimer) clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 3200); }
+      function groupModels() { const map = new Map(); state.variants.forEach(v => { const id = v.id_model || v.sku; if (!map.has(id)) map.set(id, { id_model: id, name: v.name, category: v.category || 'Umum', bahan: v.bahan || '', foto_url: v.foto_url || '', variants: [] }); map.get(id).variants.push(v); }); return Array.from(map.values()); }
+      function getKeepHours() { const h = Number(state?.settings?.keepHours); return (!Number.isNaN(h) && h >= 1) ? Math.round(h) : 24; }
+      function formatKeepLabel(hours) { const h = Number(hours) || getKeepHours(); if (h === 24) return '1×24 jam'; if (h % 24 === 0) return `${h / 24}×24 jam`; return `${h} jam`; }
+      function renderKeepLabels() {
+        const h = getKeepHours(), label = formatKeepLabel(h);
+        const p = document.getElementById('pickupKeepHint'); if (p) p.textContent = `Keep maks. ${label}`;
+        const t = document.getElementById('keepBannerTitle'); if (t) t.textContent = `Pantau Keep ${label} & Pengambilan Barang`;
+        const d = document.getElementById('keepBannerDesc'); if (d) d.innerHTML = `Barang berstatus <strong>KEEP</strong> otomatis terkunci ${h} jam. Jika lewat ${h} jam belum di-approve, stok otomatis kembali.`;
+        const s = document.getElementById('checkoutSuccessKeepLabel'); if (s) s.textContent = label;
       }
+      function updateKeepBadge() {
+        const cnt = state.orders.filter(o => (o.status || 'KEEP') === 'KEEP' || o.status === 'LOCKED').length;
+        const b = document.getElementById('adminKeepBadge');
+        if (b) { b.textContent = String(cnt); b.classList.toggle('hidden', cnt === 0); }
+      }
+      function getImageBoxStyle() { return 'height: 92%; width: auto; max-width: 100%; object-fit: contain;'; }
+
       async function syncFromBackend(silent = false) {
-        const mode = StorageAdapter.getMode();
         if (!StorageAdapter.hasRemoteBackend()) { if (!silent) showToast('Database belum terhubung (Mode Lokal)'); return; }
         try {
-          if (!silent) showToast(`Menyinkronkan dari ${mode === 'SUPABASE' ? 'Supabase' : 'Google Sheets'}...`);
+          if (!silent) showToast('Menyinkronkan data...');
           const data = await StorageAdapter.fetchAll();
           if (data && data.status === 'ok') {
-            lastSyncAt = Date.now();
             if (data.settings && typeof data.settings === 'object') {
               Object.keys(data.settings).forEach(k => { if (k === 'adminPinLocal' || k === 'adminPin') return; const val = data.settings[k]; if (val === 'TRUE' || val === true) state.settings[k] = true; else if (val === 'FALSE' || val === false) state.settings[k] = false; else if (val !== undefined && val !== '') state.settings[k] = val; });
               if (data.settings.keepHours !== undefined && data.settings.keepHours !== '') state.settings.keepHours = Math.max(1, Number(data.settings.keepHours) || 24);
             }
             if (Array.isArray(data.variants) && data.variants.length > 0) state.variants = data.variants;
             if (adminPin) { try { const ordResp = await StorageAdapter.fetchOrders(); if (ordResp && ordResp.status === 'ok' && Array.isArray(ordResp.orders)) state.orders = ordResp.orders; } catch (e) {} }
-            saveState(); renderHeader(); renderCategories(); renderProducts();
+            saveState(); renderHeader(); renderCategories(); renderProducts(); updateKeepBadge();
             if (!document.getElementById('manageModal').classList.contains('hidden')) renderManageModal();
             if (!document.getElementById('cashierModal').classList.contains('hidden')) renderCashier();
-            if (!silent) showToast(`Tersinkron (${mode})! ${state.variants.length} SKU dimuat`);
+            if (!silent) showToast(`Tersinkron! ${state.variants.length} SKU dimuat`);
           }
         } catch (err) { if (!silent) showToast('Gagal sync: ' + err.message); }
       }
-      function loadState() {
-        try { const raw = localStorage.getItem(APP_CONFIG.storageKey); if (raw) { const p = JSON.parse(raw); if (p && p.settings && Array.isArray(p.variants)) { p.settings = Object.assign({}, DEFAULT_SETTINGS, p.settings); return p; } } } catch (e) {}
-        return { settings: Object.assign({}, DEFAULT_SETTINGS), variants: JSON.parse(JSON.stringify(defaultPreset.samples)), cart: [], orders: [] };
-      }
-      function saveState() { try { localStorage.setItem(APP_CONFIG.storageKey, JSON.stringify(state)); } catch (e) {} }
-      function formatRupiah(num) { return 'Rp' + (Number(num) || 0).toLocaleString('id-ID'); }
-      function buildPhotoFallbackHtml(label, compact) { const cleanLabel = String(label || 'Foto belum tersedia').replace(/"/g, '&quot;'); return `<div class="photo-fallback-box flex flex-col items-center justify-center gap-1 text-stone-400 select-none px-2 text-center w-full h-full"><i data-lucide="image-off" class="${compact ? 'w-6 h-6' : 'w-9 h-9'} text-stone-300"></i><span class="${compact ? 'text-[9px]' : 'text-[10px]'} font-semibold text-stone-400 leading-tight line-clamp-2">${cleanLabel}</span></div>`; }
-      window.handleImgError = function (imgEl, label, compact) { if (!imgEl) return; imgEl.onerror = null; imgEl.style.display = 'none'; const p = imgEl.parentElement; if (!p || p.querySelector('.photo-fallback-box')) return; const w = document.createElement('div'); w.innerHTML = buildPhotoFallbackHtml(label, compact); if (w.firstElementChild) p.appendChild(w.firstElementChild); if (window.lucide) lucide.createIcons(); };
-      function formatGambarDrive(url) { if (!url) return ''; const t = String(url).trim(); const m = t.match(/\/d\/([a-zA-Z0-9_-]+)/) || t.match(/[?&]id=([a-zA-Z0-9_-]+)/); return (t.includes('drive.google.com') && m && m[1]) ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800` : t; }
-      function slugCode(text, maxLen) { const clean = String(text || '').toUpperCase().replace(/[^A-Z0-9\s]/g, '').trim(); if (!clean) return ''; const words = clean.split(/\s+/).filter(Boolean); return words.length >= 2 ? words.map(w => w[0]).join('').slice(0, maxLen || 3) : clean.slice(0, maxLen || 3); }
-      function getColorCodeDetailedFe(warna) { const w = String(warna || '').toLowerCase().trim(); if (!w) return ''; const m = { hitam: 'HT', putih: 'PT', merah: 'MR', biru: 'BR', hijau: 'HJ', kuning: 'KN', abu: 'AB', coklat: 'CK', cokelat: 'CK', ungu: 'UG', navy: 'NV', krem: 'KR', cream: 'KR', pink: 'PK', mocca: 'MC', maroon: 'MN' }; const words = w.split(/[\s\-_/]+/).filter(Boolean); return words.length >= 2 ? words.slice(0, 3).map(x => x.charAt(0).toUpperCase()).join('') : (m[words[0]] || words[0].toUpperCase().slice(0, 2)); }
-      function generateAutoSku() { const p = [slugCode(document.getElementById('afCategory').value, 3) || 'PRD', slugCode(document.getElementById('afName').value, 3) || 'ITM']; const wr = getColorCodeDetailedFe(document.getElementById('afWarna').value); if (wr) p.push(wr); const uk = String(document.getElementById('afUkuran').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); if (uk) p.push(uk); let base = p.join('-'), sku = base, n = 1; while (state.variants.some(v => String(v.sku || '').toUpperCase() === sku)) { sku = `${base}-${String(n).padStart(2, '0')}`; n++; } return sku; }
-      function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); if (toastTimer) clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 3200); }
-      function groupModels() { const map = new Map(); state.variants.forEach(v => { const id = v.id_model || v.sku; if (!map.has(id)) map.set(id, { id_model: id, name: v.name, category: v.category || 'Umum', bahan: v.bahan || '', foto_url: v.foto_url || '', variants: [] }); map.get(id).variants.push(v); }); return Array.from(map.values()); }
-      function getActiveSheetColumns(c) { const cols = ['sku', 'id_model', 'category', 'name', 'price', 'stock', 'foto_url']; if (c.ukuran) cols.push('ukuran'); if (c.warna) cols.push('warna'); if (c.bahan) cols.push('bahan'); if (c.detail_ukuran) cols.push('detail_ukuran'); if (c.berat) cols.push('berat_gram'); if (c.grosir) cols.push('min_grosir', 'harga_grosir'); return cols; }
-      function downloadCsv(filename, csvContent) { const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
-      function updateUploadTargetLabels() { const lbl = StorageAdapter.getPhotoModeLabel(); const badge = document.getElementById('adminStorageModeBadge'); if (badge) badge.textContent = StorageAdapter.getPhotoMode() === 'SUPABASE_STORAGE' ? 'Supabase Storage' : 'Drive'; const afLbl = document.getElementById('afUploadTargetLabel'); if (afLbl) afLbl.textContent = lbl; const logoLbl = document.getElementById('logoUploadTargetLabel'); if (logoLbl) logoLbl.textContent = lbl; }
-      function getKeepHours() { const h = Number(state?.settings?.keepHours); return (!Number.isNaN(h) && h >= 1) ? Math.round(h) : 24; }
-      function formatKeepLabel(hours) { const h = Number(hours) || getKeepHours(); if (h === 24) return '1×24 jam'; if (h % 24 === 0) return `${h / 24}×24 jam`; return `${h} jam`; }
-      function renderKeepLabels() { const h = getKeepHours(), label = formatKeepLabel(h); const p = document.getElementById('pickupKeepHint'); if (p) p.textContent = `Keep maks. ${label}`; const t = document.getElementById('keepBannerTitle'); if (t) t.textContent = `Pantau Keep ${label} & Pengambilan Barang`; const d = document.getElementById('keepBannerDesc'); if (d) d.innerHTML = `Barang berstatus <strong>KEEP</strong> otomatis terkunci ${h} jam. Jika lewat ${h} jam belum di-approve, stok otomatis kembali.`; const s = document.getElementById('checkoutSuccessKeepLabel'); if (s) s.textContent = label; }
-      function getImageBoxStyle() { return 'height: 92%; width: auto; max-width: 100%; object-fit: contain;'; }
 
       function renderHeader() {
         const s = state.settings;
@@ -1023,15 +793,13 @@
         const formattedLogo = formatGambarDrive(s.logoUrl || '');
         if (formattedLogo) { logoImgEl.src = formattedLogo; logoImgEl.classList.remove('hidden'); logoFallbackEl.classList.add('hidden'); logoImgEl.onerror = () => { logoImgEl.classList.add('hidden'); logoFallbackEl.classList.remove('hidden'); }; }
         else { logoImgEl.src = ''; logoImgEl.classList.add('hidden'); logoFallbackEl.classList.remove('hidden'); }
-        document.getElementById('businessTypeBadgeLabel').textContent = (PRESETS[s.businessType] || PRESETS.kustom).label;
-        const dbMode = StorageAdapter.getMode();
-        document.getElementById('syncStatusBadge').innerHTML = (dbMode === 'SUPABASE' && StorageAdapter.isSupabaseReady()) ? '<i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-600"></i> Terhubung Supabase' : (getApiUrl() ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Terhubung Sheets' : '<i data-lucide="database" class="w-3.5 h-3.5"></i> Mode Lokal');
+        document.getElementById('syncStatusBadge').innerHTML = getApiUrl() ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Terhubung Sheets' : '<i data-lucide="database" class="w-3.5 h-3.5"></i> Mode Lokal';
         const qty = state.cart.reduce((sum, c) => sum + c.qty, 0), total = state.cart.reduce((sum, c) => sum + (c.price * c.qty), 0);
         document.getElementById('headerCartBadge').textContent = String(qty);
         document.getElementById('floatingCartCount').textContent = String(qty);
         document.getElementById('floatingCartTotal').textContent = formatRupiah(total);
         document.getElementById('floatingCartBar').classList.toggle('hidden', qty === 0);
-        updateUploadTargetLabels(); renderKeepLabels(); lucide.createIcons();
+        renderKeepLabels(); updateKeepBadge(); lucide.createIcons();
       }
 
       function renderCategories() {
@@ -1040,23 +808,12 @@
         const el = document.getElementById('categoryTabs');
         el.innerHTML = cats.map(c => `<button type="button" data-cat="${c.replace(/"/g, '&quot;')}" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-semibold border transition ${c === activeCategory ? 'bg-[#00529C] text-white border-[#003d75]' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'}">${c}</button>`).join('');
         el.querySelectorAll('[data-cat]').forEach(btn => btn.addEventListener('click', () => { activeCategory = btn.getAttribute('data-cat'); activeModel = 'Semua'; renderCategories(); renderProducts(); }));
-        const modEl = document.getElementById('modelTabs');
-        if (activeCategory !== 'Semua') {
-          const modelsInCat = [...new Set(state.variants.filter(v => String(v.category || 'Umum').trim() === activeCategory).map(v => String(v.name || v.id_model || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
-          if (modelsInCat.length > 0) {
-            if (activeModel !== 'Semua' && !modelsInCat.includes(activeModel)) activeModel = 'Semua';
-            modEl.innerHTML = ['Semua', ...modelsInCat].map(m => `<button type="button" data-mod="${m.replace(/"/g, '&quot;')}" class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${m === activeModel ? 'bg-[#a71a2b] text-white border-[#a71a2b]' : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'}">${m === 'Semua' ? 'Semua ' + activeCategory : m}</button>`).join('');
-            modEl.classList.remove('hidden');
-            modEl.querySelectorAll('[data-mod]').forEach(btn => btn.addEventListener('click', () => { activeModel = btn.getAttribute('data-mod'); renderCategories(); renderProducts(); }));
-          } else modEl.classList.add('hidden');
-        } else modEl.classList.add('hidden');
       }
 
       function renderProducts() {
         const q = String(searchQuery || '').trim().toLowerCase(), tokens = q ? q.split(/\s+/).filter(Boolean) : [];
         const models = groupModels().filter(m => {
           if (activeCategory !== 'Semua' && String(m.category || 'Umum').trim() !== activeCategory) return false;
-          if (activeModel !== 'Semua' && String(m.name || m.id_model || '').trim() !== activeModel) return false;
           if (tokens.length === 0) return true;
           const hay = [m.name, m.category, m.id_model, m.bahan, ...m.variants.map(v => `${v.sku} ${v.warna} ${v.ukuran}`)].join(' ').toLowerCase();
           return tokens.every(tok => hay.includes(tok));
@@ -1100,18 +857,194 @@
         lucide.createIcons();
       }
 
+      // === RENDER KEEP / ORDER ===
+      function renderKeepOrders() {
+        const counts = { KEEP: 0, LOCKED: 0, READY: 0, SHIPPED: 0, COMPLETED: 0, EXPIRED: 0 };
+        state.orders.forEach(o => {
+          const st = (o.status || 'KEEP').toUpperCase();
+          if (st === 'CANCELLED' || st === 'EXPIRED') counts.EXPIRED++;
+          else if (counts[st] !== undefined) counts[st]++;
+        });
+        document.getElementById('keepCountPending').textContent = String(counts.KEEP);
+        document.getElementById('keepCountLocked').textContent = String(counts.LOCKED);
+        document.getElementById('keepCountReady').textContent = String(counts.READY);
+        document.getElementById('keepCountShipped').textContent = String(counts.SHIPPED);
+        document.getElementById('keepCountCompleted').textContent = String(counts.COMPLETED);
+        document.getElementById('keepCountExpired').textContent = String(counts.EXPIRED);
+
+        document.querySelectorAll('.keep-filter-btn').forEach(btn => {
+          const act = btn.getAttribute('data-keep-filter') === activeKeepFilter;
+          btn.className = `keep-filter-btn rounded-full border px-3 py-1 text-[10px] font-bold transition ${act ? 'bg-[#00529C] text-white border-[#00529C]' : 'bg-white text-stone-600 border-stone-300'}`;
+        });
+
+        const list = state.orders.filter(o => {
+          if (activeKeepFilter === 'ALL') return true;
+          const st = (o.status || 'KEEP').toUpperCase();
+          if (activeKeepFilter === 'EXPIRED') return st === 'EXPIRED' || st === 'CANCELLED';
+          return st === activeKeepFilter;
+        });
+        const container = document.getElementById('keepOrdersList');
+        if (!list.length) { container.innerHTML = '<p class="text-center text-stone-400 py-6">Tidak ada pesanan pada filter ini.</p>'; return; }
+        container.innerHTML = list.map(o => {
+          const st = (o.status || 'KEEP').toUpperCase();
+          const badge = st === 'COMPLETED' ? 'bg-emerald-100 text-emerald-800' : (st === 'EXPIRED' || st === 'CANCELLED' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+          return `<div class="bg-white border border-stone-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div><p class="font-mono font-extrabold text-[#00529C]">${o.orderId}</p><p class="font-bold text-stone-800">${o.buyerName || 'Pembeli'}</p><p class="text-[10px] text-stone-500">${o.date || ''} • ${o.deliveryMethod === 'cod' ? 'Diantar' : 'Ambil di Toko'}</p></div>
+              <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold ${badge}">${st}</span>
+            </div>
+            <div class="text-[11px] text-stone-600 space-y-0.5">${(o.items || []).map(it => `<div>• ${it.name} (${it.ukuran || ''} ${it.warna || ''}) × ${it.qty}</div>`).join('')}</div>
+            <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+              <span class="font-extrabold text-stone-900">${formatRupiah(o.grandTotal || 0)}</span>
+              <div class="flex gap-1.5">
+                ${st !== 'COMPLETED' && st !== 'EXPIRED' && st !== 'CANCELLED' ? `<button type="button" data-ord-done="${o.orderId}" class="rounded-lg bg-emerald-600 text-white px-2.5 py-1 text-[10px] font-bold">Selesai</button><button type="button" data-ord-cancel="${o.orderId}" class="rounded-lg bg-rose-600 text-white px-2.5 py-1 text-[10px] font-bold">Batal</button>` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+        container.querySelectorAll('[data-ord-done]').forEach(b => b.addEventListener('click', async () => {
+          const id = b.getAttribute('data-ord-done'); const o = state.orders.find(x => x.orderId === id); if (o) o.status = 'COMPLETED';
+          saveState(); renderKeepOrders(); updateKeepBadge(); if (StorageAdapter.hasRemoteBackend()) await StorageAdapter.updateOrderStatus(id, 'COMPLETED'); showToast(`Order ${id} selesai`);
+        }));
+        container.querySelectorAll('[data-ord-cancel]').forEach(b => b.addEventListener('click', async () => {
+          const id = b.getAttribute('data-ord-cancel'); const o = state.orders.find(x => x.orderId === id);
+          if (o && o.status !== 'CANCELLED' && o.status !== 'EXPIRED') { o.status = 'CANCELLED'; (o.items || []).forEach(it => { const v = state.variants.find(x => x.sku === it.sku); if (v) v.stock += Number(it.qty) || 0; }); }
+          saveState(); renderProducts(); renderKeepOrders(); updateKeepBadge(); if (StorageAdapter.hasRemoteBackend()) await StorageAdapter.updateOrderStatus(id, 'CANCELLED'); showToast(`Order ${id} dibatalkan & stok kembali`);
+        }));
+      }
+
+      // === RENDER PRODUK ADMIN ===
+      function renderAdminProducts() {
+        const q = (document.getElementById('adminProductSearch')?.value || '').trim().toLowerCase();
+        const lowOnly = Boolean(document.getElementById('filterLowStockCheck')?.checked);
+        const list = state.variants.filter(v => {
+          if (lowOnly && Number(v.stock) > 3) return false;
+          if (!q) return true;
+          return `${v.sku} ${v.name} ${v.category} ${v.warna} ${v.ukuran}`.toLowerCase().includes(q);
+        });
+        const el = document.getElementById('manageSkuList');
+        if (!list.length) { el.innerHTML = '<p class="text-center text-stone-400 py-6">Tidak ada produk cocok.</p>'; return; }
+        el.innerHTML = list.map(v => `<div class="flex items-center justify-between gap-2 bg-white border border-stone-200 rounded-xl p-2.5">
+          <div class="min-w-0">
+            <p class="font-bold text-stone-900 truncate">${v.name} <span class="text-[10px] font-mono text-stone-400">(${v.sku})</span></p>
+            <p class="text-[10px] text-stone-500">${[v.category, v.warna, v.ukuran].filter(Boolean).join(' • ')} — <strong class="text-[#00529C]">${formatRupiah(v.price)}</strong></p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-stk-dec="${v.sku}" class="w-7 h-7 rounded-lg bg-stone-100 border font-bold">-</button>
+            <span class="w-7 text-center font-extrabold ${v.stock <= 3 ? 'text-rose-600' : ''}">${v.stock}</span>
+            <button type="button" data-stk-inc="${v.sku}" class="w-7 h-7 rounded-lg bg-stone-100 border font-bold">+</button>
+            <button type="button" data-edit-sku="${v.sku}" class="px-2 py-1 rounded-lg bg-[#eaf2fa] text-[#00529C] font-bold text-[10px]">Edit</button>
+            <button type="button" data-del-sku="${v.sku}" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-[10px]">Hapus</button>
+          </div>
+        </div>`).join('');
+        el.querySelectorAll('[data-stk-dec]').forEach(b => b.addEventListener('click', async () => { const sku = b.getAttribute('data-stk-dec'); const v = state.variants.find(x => x.sku === sku); if (v && v.stock > 0) { v.stock--; saveState(); renderAdminProducts(); renderProducts(); if (StorageAdapter.hasRemoteBackend()) await StorageAdapter.adjustStock(sku, -1); } }));
+        el.querySelectorAll('[data-stk-inc]').forEach(b => b.addEventListener('click', async () => { const sku = b.getAttribute('data-stk-inc'); const v = state.variants.find(x => x.sku === sku); if (v) { v.stock++; saveState(); renderAdminProducts(); renderProducts(); if (StorageAdapter.hasRemoteBackend()) await StorageAdapter.adjustStock(sku, 1); } }));
+        el.querySelectorAll('[data-edit-sku]').forEach(b => b.addEventListener('click', () => {
+          const v = state.variants.find(x => x.sku === b.getAttribute('data-edit-sku')); if (!v) return;
+          editingSku = v.sku;
+          document.getElementById('adminFormTitle').textContent = 'Edit Produk: ' + v.sku;
+          document.getElementById('afSku').value = v.sku;
+          document.getElementById('afIdModel').value = v.id_model || '';
+          document.getElementById('afCategory').value = v.category || '';
+          document.getElementById('afName').value = v.name || '';
+          document.getElementById('afWarna').value = v.warna || '';
+          document.getElementById('afUkuran').value = v.ukuran || '';
+          document.getElementById('afPrice').value = v.price || 0;
+          document.getElementById('afStock').value = v.stock || 0;
+          document.getElementById('afBahan').value = v.bahan || '';
+          document.getElementById('afBerat').value = v.berat_gram || 0;
+          document.getElementById('afDetailUkuran').value = v.detail_ukuran || '';
+          document.getElementById('afFotoUrl').value = v.foto_url || '';
+          document.getElementById('adminProductFormWrap').classList.remove('hidden');
+        }));
+        el.querySelectorAll('[data-del-sku]').forEach(b => b.addEventListener('click', async () => {
+          const sku = b.getAttribute('data-del-sku'); if (!confirm('Hapus SKU ' + sku + '?')) return;
+          state.variants = state.variants.filter(x => x.sku !== sku); saveState(); renderAdminProducts(); renderProducts(); renderCategories();
+          if (StorageAdapter.hasRemoteBackend()) await StorageAdapter.deleteProduct(sku); showToast('SKU dihapus');
+        }));
+      }
+
+      // === RENDER REKAP ===
+      function renderRecap() {
+        const valid = state.orders.filter(o => o.status !== 'CANCELLED' && o.status !== 'EXPIRED');
+        document.getElementById('recapOrderCount').textContent = String(valid.length);
+        document.getElementById('recapItemCount').textContent = String(valid.reduce((s, o) => s + (Number(o.totalQty) || 0), 0));
+        document.getElementById('recapOmzet').textContent = formatRupiah(valid.reduce((s, o) => s + (Number(o.grandTotal) || 0), 0));
+        const el = document.getElementById('todayOrdersList');
+        if (!valid.length) { el.innerHTML = '<p class="text-center text-stone-400 py-6">Belum ada transaksi tercatat.</p>'; return; }
+        el.innerHTML = valid.map(o => `<div class="flex items-center justify-between bg-white border border-stone-200 rounded-xl p-2.5"><div><p class="font-mono font-bold text-[#00529C]">${o.orderId} <span class="text-stone-500 font-sans">• ${o.buyerName}</span></p><p class="text-[10px] text-stone-500">${o.date || ''} • ${o.totalQty || 0} item</p></div><span class="font-extrabold text-emerald-700">${formatRupiah(o.grandTotal || 0)}</span></div>`).join('');
+      }
+
+      // === MODE KASIR ===
+      function renderCashier() {
+        const q = (cashierSearchQuery || '').trim().toLowerCase();
+        const grid = document.getElementById('cashierProductGrid');
+        const picker = document.getElementById('cashierVariantPicker');
+        if (activeCashierModelId) {
+          grid.classList.add('hidden'); picker.classList.remove('hidden');
+          const model = groupModels().find(m => m.id_model === activeCashierModelId);
+          if (!model) { activeCashierModelId = null; renderCashier(); return; }
+          const exact = model.variants.find(v => (v.warna || '') === activeCashierColor && (v.ukuran || '') === activeCashierSize) || model.variants[0];
+          document.getElementById('cashierPickerCategory').textContent = model.category;
+          document.getElementById('cashierPickerName').textContent = model.name;
+          document.getElementById('cashierPickerSku').textContent = exact.sku;
+          document.getElementById('cashierPickerPrice').textContent = formatRupiah(exact.price);
+          document.getElementById('cashierPickerStock').textContent = `Stok: ${exact.stock}`;
+          document.getElementById('cashierPickerImgWrap').innerHTML = exact.foto_url ? `<img src="${formatGambarDrive(exact.foto_url)}" class="w-full h-full object-contain" />` : buildPhotoFallbackHtml(exact.sku, true);
+          const colors = [...new Set(model.variants.map(v => v.warna).filter(Boolean))];
+          const sizes = [...new Set(model.variants.map(v => v.ukuran).filter(Boolean))];
+          document.getElementById('cashierPickerColors').innerHTML = colors.map(c => `<button type="button" data-cc="${c}" class="px-2.5 py-1 rounded-lg border text-xs font-bold ${activeCashierColor === c ? 'bg-[#00529C] text-white' : 'bg-white'}">${c}</button>`).join('');
+          document.getElementById('cashierPickerSizes').innerHTML = sizes.map(sz => `<button type="button" data-cs="${sz}" class="px-2.5 py-1 rounded-lg border text-xs font-bold ${activeCashierSize === sz ? 'bg-[#00529C] text-white' : 'bg-white'}">${sz}</button>`).join('');
+          document.querySelectorAll('[data-cc]').forEach(b => b.addEventListener('click', () => { activeCashierColor = b.getAttribute('data-cc'); renderCashier(); }));
+          document.querySelectorAll('[data-cs]').forEach(b => b.addEventListener('click', () => { activeCashierSize = b.getAttribute('data-cs'); renderCashier(); }));
+        } else {
+          picker.classList.add('hidden'); grid.classList.remove('hidden');
+          const models = groupModels().filter(m => !q || `${m.name} ${m.category} ${m.variants.map(v => v.sku).join(' ')}`.toLowerCase().includes(q));
+          grid.innerHTML = models.map(m => {
+            const stk = m.variants.reduce((s, v) => s + (Number(v.stock) || 0), 0);
+            return `<button type="button" data-cmod="${m.id_model}" class="text-left bg-white border border-stone-200 rounded-xl p-2.5 hover:border-emerald-500 transition">
+              <p class="text-[10px] font-bold text-[#a71a2b] uppercase truncate">${m.category}</p>
+              <p class="text-xs font-extrabold text-stone-900 line-clamp-2">${m.name}</p>
+              <p class="text-xs font-bold text-[#00529C] mt-1">${formatRupiah(m.variants[0].price)}</p>
+              <p class="text-[10px] text-stone-500">Stok: ${stk}</p>
+            </button>`;
+          }).join('');
+          grid.querySelectorAll('[data-cmod]').forEach(b => b.addEventListener('click', () => {
+            activeCashierModelId = b.getAttribute('data-cmod');
+            const m = groupModels().find(x => x.id_model === activeCashierModelId);
+            activeCashierColor = m?.variants[0]?.warna || ''; activeCashierSize = m?.variants[0]?.ukuran || '';
+            document.getElementById('cashierPickerQtyInput').value = '1'; renderCashier();
+          }));
+        }
+        const totalQty = cashierCart.reduce((s, c) => s + c.qty, 0), grand = cashierCart.reduce((s, c) => s + (c.price * c.qty), 0);
+        document.getElementById('cashierTotalQty').textContent = String(totalQty);
+        document.getElementById('cashierGrandTotal').textContent = formatRupiah(grand);
+        document.getElementById('cashierSubmitBtn').disabled = totalQty === 0;
+        const cList = document.getElementById('cashierCartList');
+        if (!cashierCart.length) cList.innerHTML = '<p class="text-center text-xs text-stone-400 py-8">Belum ada item dipilih.</p>';
+        else {
+          cList.innerHTML = cashierCart.map(c => `<div class="flex items-center justify-between bg-stone-50 border border-stone-200 rounded-xl p-2 text-xs">
+            <div class="min-w-0"><p class="font-bold truncate">${c.name}</p><p class="text-[10px] text-stone-500">${c.sku} • ${formatRupiah(c.price)}</p></div>
+            <div class="flex items-center gap-1"><button type="button" data-kdec="${c.sku}" class="w-6 h-6 bg-white border rounded font-bold">-</button><span class="w-5 text-center font-bold">${c.qty}</span><button type="button" data-kinc="${c.sku}" class="w-6 h-6 bg-white border rounded font-bold">+</button></div>
+          </div>`).join('');
+          cList.querySelectorAll('[data-kdec]').forEach(b => b.addEventListener('click', () => { const it = cashierCart.find(x => x.sku === b.getAttribute('data-kdec')); if (it) { if (it.qty > 1) it.qty--; else cashierCart = cashierCart.filter(x => x.sku !== it.sku); renderCashier(); } }));
+          cList.querySelectorAll('[data-kinc]').forEach(b => b.addEventListener('click', () => { const it = cashierCart.find(x => x.sku === b.getAttribute('data-kinc')); const v = state.variants.find(x => x.sku === it?.sku); if (it && v && it.qty < v.stock) { it.qty++; renderCashier(); } }));
+        }
+        lucide.createIcons();
+      }
+
+      // === EVENT LISTENERS ===
       document.getElementById('refreshSyncBtn').addEventListener('click', () => syncFromBackend(false));
       document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery); renderProducts(); });
       document.getElementById('clearSearchBtn').addEventListener('click', () => { searchQuery = ''; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderProducts(); });
-      document.getElementById('resetFilterBtn').addEventListener('click', () => { searchQuery = ''; activeCategory = 'Semua'; activeModel = 'Semua'; document.getElementById('searchInput').value = ''; renderCategories(); renderProducts(); });
+      document.getElementById('resetFilterBtn').addEventListener('click', () => { searchQuery = ''; activeCategory = 'Semua'; document.getElementById('searchInput').value = ''; renderCategories(); renderProducts(); });
 
       function buildWaMessage() {
         const subtotal = state.cart.reduce((s, c) => s + (c.price * c.qty), 0);
         const buyerName = (document.getElementById('buyerName')?.value || '').trim();
         const buyerAddress = (document.getElementById('buyerAddress')?.value || '').trim();
-        const buyerNote = (document.getElementById('buyerNote')?.value || '').trim();
         const lines = ['Halo Kak, terima kasih sudah berbelanja! 😊', '', `*Nama:* ${buyerName || '-'}`, `*Metode:* ${deliveryMethod === 'cod' ? 'Minta Diantar' : 'Ambil di Toko'}`];
-        if (deliveryMethod === 'cod') { lines.push(`*Alamat:* ${buyerAddress || '-'}`); if (buyerNote) lines.push(`*Catatan:* ${buyerNote}`); }
+        if (deliveryMethod === 'cod') lines.push(`*Alamat:* ${buyerAddress || '-'}`);
         lines.push('', `Mohon selesaikan pembayaran/pengambilan dalam waktu *${formatKeepLabel()}*.`, '', '*Rincian Pesanan:*');
         state.cart.forEach(c => lines.push(`- ${c.name} × ${c.qty} — ${formatRupiah(c.price * c.qty)}`));
         lines.push('', `*Total: ${formatRupiah(subtotal)}*`);
@@ -1130,9 +1063,8 @@
         document.getElementById('summarySubtotal').textContent = formatRupiah(state.cart.reduce((s, c) => s + (c.price * c.qty), 0));
         document.getElementById('summaryWeight').textContent = `${state.cart.reduce((s, c) => s + ((Number(c.berat_gram) || 0) * c.qty), 0)} gram`;
         document.getElementById('summaryGrandTotal').textContent = formatRupiah(state.cart.reduce((s, c) => s + (c.price * c.qty), 0));
-        const allowDelivery = state.settings.fitur_diantar === true;
         document.querySelectorAll('.delivery-opt').forEach(btn => { const sel = btn.getAttribute('data-delivery') === deliveryMethod; btn.classList.toggle('border-[#00529C]', sel); btn.classList.toggle('bg-[#eaf2fa]', sel); btn.classList.toggle('border-stone-200', !sel); });
-        document.getElementById('deliveryExtraFields').classList.toggle('hidden', !allowDelivery || deliveryMethod !== 'cod');
+        document.getElementById('deliveryExtraFields').classList.toggle('hidden', deliveryMethod !== 'cod');
       }
       document.getElementById('openCartBtn').addEventListener('click', () => { renderCartModal(); document.getElementById('cartModal').classList.remove('hidden'); });
       document.getElementById('floatingCartBtn').addEventListener('click', () => { renderCartModal(); document.getElementById('cartModal').classList.remove('hidden'); });
@@ -1155,12 +1087,17 @@
         document.getElementById('waPendingHint').classList.remove('hidden');
         const directWaBtn = document.getElementById('directSendWaBtn'); directWaBtn.href = pendingWaUrl; directWaBtn.classList.remove('hidden');
         document.getElementById('cartFooterActions').classList.add('hidden');
+        document.getElementById('checkoutSuccessOrderId').textContent = orderId;
+        document.getElementById('checkoutSuccessModal').classList.remove('hidden');
       });
 
       function setAdminTab(tab) {
         activeAdminTab = tab;
         ['keep','produk','rekap','pengaturan'].forEach(t => document.getElementById('adminTab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', tab !== t));
         document.querySelectorAll('.admin-tab-btn').forEach(btn => { const act = btn.getAttribute('data-admin-tab') === tab; btn.classList.toggle('border-[#00529C]', act); btn.classList.toggle('text-[#00529C]', act); btn.classList.toggle('bg-white', act); btn.classList.toggle('border-transparent', !act); });
+        if (tab === 'keep') renderKeepOrders();
+        if (tab === 'produk') renderAdminProducts();
+        if (tab === 'rekap') renderRecap();
       }
       function renderManageModal() {
         const u = Boolean(adminPin);
@@ -1179,9 +1116,40 @@
         document.getElementById('settingPhotoStorageMode').value = state.settings.photoStorageMode || 'AUTO';
         setAdminTab(activeAdminTab); lucide.createIcons();
       }
+
       document.getElementById('openManageBtn').addEventListener('click', () => { if (!adminPin) return; renderManageModal(); document.getElementById('manageModal').classList.remove('hidden'); });
+      document.getElementById('adminQuickAddBtn').addEventListener('click', () => { if (!adminPin) return; activeAdminTab = 'produk'; renderManageModal(); document.getElementById('manageModal').classList.remove('hidden'); document.getElementById('adminNewProductBtn').click(); });
       document.getElementById('closeManageModalBtn').addEventListener('click', () => document.getElementById('manageModal').classList.add('hidden'));
       document.querySelectorAll('.admin-tab-btn').forEach(b => b.addEventListener('click', () => setAdminTab(b.getAttribute('data-admin-tab'))));
+      document.querySelectorAll('.keep-filter-btn').forEach(b => b.addEventListener('click', () => { activeKeepFilter = b.getAttribute('data-keep-filter'); renderKeepOrders(); }));
+      document.getElementById('adminProductSearch').addEventListener('input', renderAdminProducts);
+      document.getElementById('filterLowStockCheck').addEventListener('change', renderAdminProducts);
+      document.getElementById('adminNewProductBtn').addEventListener('click', () => {
+        editingSku = null;
+        document.getElementById('adminFormTitle').textContent = 'Tambah Produk Baru';
+        ['afSku','afIdModel','afCategory','afName','afWarna','afUkuran','afPrice','afStock','afBahan','afBerat','afDetailUkuran','afFotoUrl'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('adminProductFormWrap').classList.remove('hidden');
+      });
+      document.getElementById('adminCancelFormBtn').addEventListener('click', () => document.getElementById('adminProductFormWrap').classList.add('hidden'));
+      document.getElementById('afSaveProductBtn').addEventListener('click', async () => {
+        const name = document.getElementById('afName').value.trim(); if (!name) { showToast('Nama produk wajib diisi!'); return; }
+        const sku = document.getElementById('afSku').value.trim() || ('SKU-' + Date.now().toString().slice(-5));
+        const prod = {
+          sku, id_model: document.getElementById('afIdModel').value.trim() || sku,
+          category: document.getElementById('afCategory').value.trim() || 'Umum', name,
+          warna: document.getElementById('afWarna').value.trim(), ukuran: document.getElementById('afUkuran').value.trim(),
+          price: Number(document.getElementById('afPrice').value) || 0, stock: Math.max(0, Number(document.getElementById('afStock').value) || 0),
+          bahan: document.getElementById('afBahan').value.trim(), berat_gram: Number(document.getElementById('afBerat').value) || 0,
+          detail_ukuran: document.getElementById('afDetailUkuran').value.trim(), foto_url: document.getElementById('afFotoUrl').value.trim()
+        };
+        const idx = state.variants.findIndex(x => x.sku === (editingSku || sku));
+        if (idx >= 0) state.variants[idx] = prod; else state.variants.push(prod);
+        saveState(); renderAdminProducts(); renderCategories(); renderProducts();
+        document.getElementById('adminProductFormWrap').classList.add('hidden');
+        if (StorageAdapter.hasRemoteBackend()) await StorageAdapter.saveProduct(prod);
+        showToast('Produk tersimpan!');
+      });
+
       document.getElementById('openAdminMenuBtn').addEventListener('click', () => { const u = Boolean(adminPin); document.getElementById('adminLoginFormView').classList.toggle('hidden', u); document.getElementById('adminLoggedInView').classList.toggle('hidden', !u); document.getElementById('adminLoginModal').classList.remove('hidden'); });
       document.getElementById('closeAdminLoginBtn').addEventListener('click', () => document.getElementById('adminLoginModal').classList.add('hidden'));
       document.getElementById('adminMenuPinSubmitBtn').addEventListener('click', async () => {
@@ -1192,6 +1160,7 @@
       });
       function doLogout() { adminPin = ''; sessionStorage.removeItem(APP_CONFIG.adminSessionKey); document.getElementById('manageModal').classList.add('hidden'); document.getElementById('adminLoginModal').classList.add('hidden'); renderManageModal(); renderProducts(); showToast('Sesi Admin dikunci'); }
       ['adminLogoutBtn','adminLiveLogoutBtn','adminMenuLogoutBtn'].forEach(id => document.getElementById(id).addEventListener('click', doLogout));
+
       document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
         state.settings.storeName = document.getElementById('settingStoreName').value.trim() || APP_CONFIG.storeName;
         state.settings.waNumber = document.getElementById('settingWaNumber').value.trim().replace(/[^0-9]/g, '') || APP_CONFIG.waNumber;
@@ -1206,17 +1175,53 @@
         showToast('Pengaturan tersimpan!');
       });
 
+      // Kasir Events
+      document.getElementById('openCashierBtn').addEventListener('click', () => { if (!adminPin) return; activeCashierModelId = null; renderCashier(); document.getElementById('cashierModal').classList.remove('hidden'); });
+      document.getElementById('closeCashierModalBtn').addEventListener('click', () => document.getElementById('cashierModal').classList.add('hidden'));
+      document.getElementById('cashierSearchInput').addEventListener('input', e => { cashierSearchQuery = e.target.value; renderCashier(); });
+      document.getElementById('cashierBackToModelsBtn').addEventListener('click', () => { activeCashierModelId = null; renderCashier(); });
+      document.getElementById('cashierPickerQtyMinus').addEventListener('click', () => { const el = document.getElementById('cashierPickerQtyInput'); el.value = String(Math.max(1, (parseInt(el.value, 10) || 1) - 1)); });
+      document.getElementById('cashierPickerQtyPlus').addEventListener('click', () => { const el = document.getElementById('cashierPickerQtyInput'); el.value = String((parseInt(el.value, 10) || 1) + 1); });
+      document.getElementById('cashierPickerAddBtn').addEventListener('click', () => {
+        const model = groupModels().find(m => m.id_model === activeCashierModelId); if (!model) return;
+        const v = model.variants.find(x => (x.warna || '') === activeCashierColor && (x.ukuran || '') === activeCashierSize) || model.variants[0];
+        const qty = Math.max(1, parseInt(document.getElementById('cashierPickerQtyInput').value, 10) || 1);
+        const ex = cashierCart.find(c => c.sku === v.sku); if (ex) ex.qty = Math.min(v.stock, ex.qty + qty); else cashierCart.push({ sku: v.sku, name: v.name, warna: v.warna, ukuran: v.ukuran, price: v.price, qty: Math.min(v.stock, qty) });
+        activeCashierModelId = null; renderCashier(); showToast(`${v.name} ditambahkan`);
+      });
+      document.getElementById('cashierClearCartBtn').addEventListener('click', () => { cashierCart = []; renderCashier(); });
+      document.getElementById('cashierSubmitBtn').addEventListener('click', async () => {
+        if (!cashierCart.length) return;
+        const orderId = 'KSR-' + Date.now().toString().slice(-6);
+        const itemsCopy = cashierCart.slice(), totalQty = itemsCopy.reduce((s, c) => s + c.qty, 0), grandTotal = itemsCopy.reduce((s, c) => s + (c.price * c.qty), 0);
+        itemsCopy.forEach(it => { const v = state.variants.find(x => x.sku === it.sku); if (v) v.stock = Math.max(0, (Number(v.stock) || 0) - it.qty); });
+        const ord = { orderId, date: new Date().toISOString().slice(0, 10), createdAt: new Date().toISOString(), status: 'COMPLETED', buyerName: 'Kasir Toko', deliveryMethod: 'pickup', items: itemsCopy, totalQty, grandTotal };
+        state.orders.unshift(ord); lastCashierReceipt = ord; cashierCart = []; saveState(); renderHeader(); renderProducts(); renderCashier();
+        if (StorageAdapter.hasRemoteBackend()) { try { await StorageAdapter.saveOrder(ord); } catch (e) {} }
+        document.getElementById('receiptOrderId').textContent = orderId;
+        document.getElementById('receiptDateTime').textContent = new Date().toLocaleString('id-ID');
+        document.getElementById('receiptTotalQty').textContent = totalQty + ' pcs';
+        document.getElementById('receiptGrandTotal').textContent = formatRupiah(grandTotal);
+        document.getElementById('receiptItemsList').innerHTML = itemsCopy.map(it => `<div class="px-3.5 py-2 flex justify-between text-xs"><span>${it.name} × ${it.qty}</span><strong>${formatRupiah(it.price * it.qty)}</strong></div>`).join('');
+        document.getElementById('cashierReceiptModal').classList.remove('hidden');
+      });
+
+      // Lacak Pesanan
       document.getElementById('openTrackOrderBtn').addEventListener('click', () => document.getElementById('trackOrderModal').classList.remove('hidden'));
       document.getElementById('closeTrackOrderBtn').addEventListener('click', () => document.getElementById('trackOrderModal').classList.add('hidden'));
-      document.getElementById('closeCashierModalBtn').addEventListener('click', () => document.getElementById('cashierModal').classList.add('hidden'));
-      document.getElementById('openCashierBtn').addEventListener('click', () => { if (!adminPin) return; document.getElementById('cashierModal').classList.remove('hidden'); });
+      document.getElementById('trackOrderSearchBtn').addEventListener('click', () => {
+        const code = document.getElementById('trackOrderInput').value.trim().toUpperCase();
+        const o = state.orders.find(x => String(x.orderId || '').toUpperCase() === code);
+        const res = document.getElementById('trackOrderResult');
+        if (!o) { res.innerHTML = '<p class="text-xs text-rose-600 font-bold text-center py-4">Kode pesanan tidak ditemukan di data lokal.</p>'; return; }
+        res.innerHTML = `<div class="bg-white border border-stone-200 rounded-xl p-3 text-xs space-y-1.5"><p class="font-mono font-extrabold text-[#00529C]">${o.orderId} — ${o.status}</p><p>Pembeli: <strong>${o.buyerName}</strong></p><p>Total: <strong>${formatRupiah(o.grandTotal || 0)}</strong></p></div>`;
+      });
+
+      // Misc Close Buttons
       document.getElementById('closeReceiptModalBtn').addEventListener('click', () => document.getElementById('cashierReceiptModal').classList.add('hidden'));
+      document.getElementById('receiptNewTxBtn').addEventListener('click', () => document.getElementById('cashierReceiptModal').classList.add('hidden'));
       document.getElementById('closeCheckoutSuccessBtn').addEventListener('click', () => document.getElementById('checkoutSuccessModal').classList.add('hidden'));
-      document.getElementById('closeSuperPinBtn').addEventListener('click', () => document.getElementById('superPinModal').classList.add('hidden'));
-      document.getElementById('closeSuperAdminBtn').addEventListener('click', () => document.getElementById('superAdminModal').classList.add('hidden'));
-      document.getElementById('closeWizardBtn').addEventListener('click', () => document.getElementById('wizardModal').classList.add('hidden'));
-      document.getElementById('wizCancelBtn').addEventListener('click', () => document.getElementById('wizardModal').classList.add('hidden'));
-      document.getElementById('exitCancelBtn').addEventListener('click', () => document.getElementById('exitConfirmModal').classList.add('hidden'));
+      document.getElementById('receiptSysPrintBtn').addEventListener('click', () => window.print());
 
       // Init
       renderHeader(); renderCategories(); renderProducts(); renderManageModal();
