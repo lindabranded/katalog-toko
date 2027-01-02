@@ -110,7 +110,7 @@
     <div class="space-y-2">
       <div class="relative">
         <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-        <input id="searchInput" type="search" autocomplete="off" placeholder="Cari produk, warna, ukuran, atau kode SKU..." class="w-full rounded-2xl border border-[#cfe0f0] bg-white pl-9 pr-9 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00529C] shadow-sm" />
+        <input id="searchInput" name="q_katalog_cari" type="text" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" placeholder="Cari produk, warna, ukuran, atau kode SKU..." class="w-full rounded-2xl border border-[#cfe0f0] bg-white pl-9 pr-9 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#00529C] shadow-sm" />
         <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-stone-100 text-stone-400">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -451,7 +451,7 @@
       <div class="flex-1 overflow-hidden grid md:grid-cols-[1fr_320px]">
         <div class="p-3 overflow-y-auto space-y-2.5 bg-stone-50">
           <div class="relative">
-            <input id="cashierSearchInput" type="search" autocomplete="off" placeholder="Scan / ketik SKU lalu Enter, atau cari produk..." class="w-full rounded-xl border border-stone-300 bg-white pl-3 pr-8 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <input id="cashierSearchInput" name="q_kasir_cari" type="text" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" placeholder="Cari kata kunci (cth: cel, cel nev, sku) atau scan SKU..." class="w-full rounded-xl border border-stone-300 bg-white pl-3 pr-8 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600" />
             <button id="cashierSearchClearBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-stone-400"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
           <div id="cashierProductGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
@@ -817,6 +817,11 @@
       }
 
       function renderProducts() {
+        if (/^https?:\/\/|script\.google\.com/i.test(String(searchQuery || ''))) {
+          searchQuery = '';
+          const sEl = document.getElementById('searchInput'); if (sEl) sEl.value = '';
+          const cEl = document.getElementById('clearSearchBtn'); if (cEl) cEl.classList.add('hidden');
+        }
         const q = String(searchQuery || '').trim().toLowerCase(), tokens = q ? q.split(/\s+/).filter(Boolean) : [];
         const models = groupModels().filter(m => {
           if (activeCategory !== 'Semua' && String(m.category || 'Umum').trim() !== activeCategory) return false;
@@ -1011,16 +1016,46 @@
           document.querySelectorAll('[data-cs]').forEach(b => b.addEventListener('click', () => { activeCashierSize = b.getAttribute('data-cs'); renderCashier(); }));
         } else {
           picker.classList.add('hidden'); grid.classList.remove('hidden');
-          const models = groupModels().filter(m => !q || `${m.name} ${m.category} ${m.variants.map(v => v.sku).join(' ')}`.toLowerCase().includes(q));
-          grid.innerHTML = models.map(m => {
-            const stk = m.variants.reduce((s, v) => s + (Number(v.stock) || 0), 0);
-            return `<button type="button" data-cmod="${m.id_model}" class="text-left bg-white border border-stone-200 rounded-xl p-2.5 hover:border-emerald-500 transition">
-              <p class="text-[10px] font-bold text-[#a71a2b] uppercase truncate">${m.category}</p>
-              <p class="text-xs font-extrabold text-stone-900 line-clamp-2">${m.name}</p>
-              <p class="text-xs font-bold text-[#00529C] mt-1">${formatRupiah(m.variants[0].price)}</p>
-              <p class="text-[10px] text-stone-500">Stok: ${stk}</p>
-            </button>`;
-          }).join('');
+          const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+          const fuzzyMatch = (hay, tok) => {
+            if (hay.includes(tok)) return true;
+            if (tok.length <= 2) return false;
+            // Toleransi 1 huruf salah ketik (contoh: "nec" cocok dengan "nev", "cea" cocok dengan "cel")
+            for (let i = 0; i <= hay.length - tok.length; i++) {
+              let diff = 0;
+              for (let j = 0; j < tok.length; j++) {
+                if (hay[i + j] !== tok[j]) { diff++; if (diff > 1) break; }
+              }
+              if (diff <= 1) return true;
+            }
+            return false;
+          };
+          const models = groupModels().filter(m => {
+            if (tokens.length === 0) return true;
+            const hay = [m.name, m.category, m.id_model, m.bahan, ...m.variants.map(v => `${v.sku} ${v.warna} ${v.ukuran}`)].join(' ').toLowerCase();
+            return tokens.every(tok => fuzzyMatch(hay, tok));
+          });
+          if (!models.length) {
+            grid.innerHTML = '<div class="col-span-full text-center text-xs text-stone-400 py-8">Produk tidak ditemukan. Coba kata kunci lain (misal: <strong>cel</strong> atau <strong>cel nev</strong>).</div>';
+          } else {
+            grid.innerHTML = models.map(m => {
+              const stk = m.variants.reduce((s, v) => s + (Number(v.stock) || 0), 0);
+              const photoUrl = m.foto_url || (m.variants.find(v => v.foto_url)?.foto_url) || '';
+              return `<button type="button" data-cmod="${m.id_model}" class="text-left bg-white border border-stone-200 rounded-xl overflow-hidden hover:border-emerald-500 transition flex flex-col">
+                <div class="h-24 w-full bg-stone-50 border-b border-stone-100 proporsi-img-box relative">
+                  ${photoUrl ? `<img src="${formatGambarDrive(photoUrl)}" alt="${m.name}" loading="lazy" style="height:92%;width:auto;max-width:100%;object-fit:contain;" onerror="handleImgError(this, '${m.variants[0]?.sku || ''}', true);" />` : buildPhotoFallbackHtml(m.variants[0]?.sku || 'Foto', true)}
+                </div>
+                <div class="p-2 flex-1 flex flex-col">
+                  <p class="text-[9px] font-bold text-[#a71a2b] uppercase truncate">${m.category}</p>
+                  <p class="text-[11px] font-extrabold text-stone-900 line-clamp-2 leading-tight">${m.name}</p>
+                  <div class="mt-auto pt-1 flex items-center justify-between">
+                    <span class="text-xs font-bold text-[#00529C]">${formatRupiah(m.variants[0].price)}</span>
+                    <span class="text-[10px] text-stone-500 font-semibold">Stok: ${stk}</span>
+                  </div>
+                </div>
+              </button>`;
+            }).join('');
+          }
           grid.querySelectorAll('[data-cmod]').forEach(b => b.addEventListener('click', () => {
             activeCashierModelId = b.getAttribute('data-cmod');
             const m = groupModels().find(x => x.id_model === activeCashierModelId);
@@ -1244,6 +1279,18 @@
       if (searchEl) searchEl.value = '';
       const clearBtnEl = document.getElementById('clearSearchBtn');
       if (clearBtnEl) clearBtnEl.classList.add('hidden');
+
+      const forceClearAutofill = () => {
+        const sEl = document.getElementById('searchInput');
+        if (sEl && (/^https?:\/\/|script\.google\.com/i.test(sEl.value) || sEl.value === APP_CONFIG.apiUrl)) {
+          sEl.value = ''; searchQuery = '';
+          const cEl = document.getElementById('clearSearchBtn'); if (cEl) cEl.classList.add('hidden');
+          renderProducts();
+        }
+      };
+      setTimeout(forceClearAutofill, 100);
+      setTimeout(forceClearAutofill, 600);
+      window.addEventListener('pageshow', forceClearAutofill);
 
       renderHeader(); renderCategories(); renderProducts(); renderManageModal();
       if (StorageAdapter.hasRemoteBackend()) syncFromBackend(true);
