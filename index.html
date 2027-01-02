@@ -149,6 +149,7 @@
         <span id="adminStorageModeBadge" class="rounded-md bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">Drive</span>
       </div>
       <div class="flex items-center gap-2">
+        <button id="btnSyncDrivePhotos" type="button" class="inline-flex items-center gap-1 text-[11px] font-bold bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-60 text-white px-2.5 py-1 rounded-lg transition">🔄 Sinkron Foto Drive</button>
         <button id="adminQuickAddBtn" type="button" class="text-[11px] font-bold bg-[#a71a2b] hover:bg-[#8f1524] text-white px-2.5 py-1 rounded-lg transition">+ Produk Baru</button>
         <button id="adminLiveLogoutBtn" type="button" class="text-[11px] font-semibold bg-stone-700 hover:bg-stone-600 text-amber-200 px-2.5 py-1 rounded-lg transition">Kunci Admin</button>
       </div>
@@ -2505,6 +2506,42 @@
       document.getElementById('filterLowStockCheck').addEventListener('change', renderAdminProducts);
       document.getElementById('adminNewProductBtn').addEventListener('click', () => openAdminForm(''));
       document.getElementById('adminCancelFormBtn').addEventListener('click', () => document.getElementById('adminProductFormWrap').classList.add('hidden'));
+      async function syncDrivePhotosNow() {
+        if (!adminPin) {
+          showToast('Silakan login sebagai Admin terlebih dahulu.');
+          return;
+        }
+        const url = getApiUrl();
+        if (!url) {
+          showToast('URL Apps Script belum diisi.');
+          return;
+        }
+        const btn = document.getElementById('btnSyncDrivePhotos');
+        const originalText = btn ? btn.innerHTML : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '⏳ Menyinkronkan...';
+        }
+        try {
+          showToast('Menyinkronkan foto dari Google Drive...');
+          const resp = await apiPost({ action: 'admin_sync_photos', pin: adminPin });
+          if (resp && resp.status === 'ok') {
+            showToast(resp.message || 'Sinkronisasi foto Drive selesai!');
+            await syncFromBackend(true);
+          } else {
+            showToast(resp?.message || 'Gagal sinkronisasi foto Drive');
+          }
+        } catch (err) {
+          showToast('Error sinkron foto: ' + (err.message || err));
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = originalText || '🔄 Sinkron Foto Drive';
+          }
+        }
+      }
+      const btnSyncDrivePhotosEl = document.getElementById('btnSyncDrivePhotos');
+      if (btnSyncDrivePhotosEl) btnSyncDrivePhotosEl.addEventListener('click', syncDrivePhotosNow);
       document.getElementById('adminQuickAddBtn').addEventListener('click', () => { activeAdminTab = 'produk'; renderManageModal(); document.getElementById('manageModal').classList.remove('hidden'); openAdminForm(''); });
 
       document.getElementById('afSaveProductBtn').addEventListener('click', async () => {
