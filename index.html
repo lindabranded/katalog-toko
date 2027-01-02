@@ -1635,6 +1635,24 @@
       }
 
       function formatRupiah(num) { return 'Rp' + (Number(num) || 0).toLocaleString('id-ID'); }
+      function buildPhotoFallbackHtml(label, compact) {
+        const cleanLabel = String(label || 'Foto belum tersedia').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const iconSize = compact ? 'w-6 h-6' : 'w-9 h-9';
+        const textSize = compact ? 'text-[9px]' : 'text-[10px]';
+        return `<div class="photo-fallback-box flex flex-col items-center justify-center gap-1 text-stone-400 select-none px-2 text-center w-full h-full"><i data-lucide="image-off" class="${iconSize} text-stone-300"></i><span class="${textSize} font-semibold text-stone-400 leading-tight line-clamp-2">${cleanLabel}</span></div>`;
+      }
+      function handleImgError(imgEl, label, compact) {
+        if (!imgEl) return;
+        imgEl.onerror = null;
+        imgEl.style.display = 'none';
+        const parent = imgEl.parentElement;
+        if (!parent || parent.querySelector('.photo-fallback-box')) return;
+        const wrap = document.createElement('div');
+        wrap.innerHTML = buildPhotoFallbackHtml(label, compact);
+        const fallback = wrap.firstElementChild;
+        if (fallback) parent.appendChild(fallback);
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      }
       function formatGambarDrive(url) {
         if (!url) return '';
         const text = String(url).trim();
@@ -1920,7 +1938,7 @@
                 </label>
                 ${exact.foto_url ? `<button type="button" data-card-photo-del="${exact.sku}" title="Hapus foto ini" class="inline-flex items-center justify-center rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-[10px] font-bold px-2 py-1 shadow">🗑</button>` : ''}
               </div>` : ''}
-              ${displayPhotoUrl ? `<img src="${formatGambarDrive(displayPhotoUrl)}" alt="${m.name}" loading="lazy" style="${getImageBoxStyle(exact)}" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-12 h-12 text-stone-300"></i>`}
+              ${displayPhotoUrl ? `<img src="${formatGambarDrive(displayPhotoUrl)}" alt="${m.name}" loading="lazy" style="${getImageBoxStyle(exact)}" onerror="handleImgError(this, '${(exact.sku || m.name || 'Foto gagal dimuat').replace(/'/g, "\'")}', false);" />` : buildPhotoFallbackHtml(exact.sku || 'Foto belum ada', false)}
             </div>
             <div class="p-3.5 flex-1 flex flex-col gap-2">
               <div>
@@ -2818,7 +2836,7 @@
         document.getElementById('cashierPickerName').textContent = model.name;
         const colorPhotoVar = model.variants.find(v => (v.warna || '') === activeCashierColor && v.foto_url) || null;
         const imgUrl = (exact && exact.foto_url) || (colorPhotoVar && colorPhotoVar.foto_url)  || '';
-        document.getElementById('cashierPickerImgWrap').innerHTML = imgUrl ? `<img src="${formatGambarDrive(imgUrl)}" alt="${model.name}" style="${getImageBoxStyle(exact)}" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-8 h-8 text-stone-300"></i>`;
+        document.getElementById('cashierPickerImgWrap').innerHTML = imgUrl ? `<img src="${formatGambarDrive(imgUrl)}" alt="${model.name}" style="${getImageBoxStyle(exact)}" onerror="handleImgError(this, '${(exact?.sku || 'Tanpa foto').replace(/'/g, "\'")}', true);" />` : buildPhotoFallbackHtml(exact?.sku || 'Tanpa foto', true);
         document.getElementById('cashierPickerSku').textContent = exact ? `SKU: ${exact.sku}` : '';
         document.getElementById('cashierPickerPrice').textContent = exact ? formatRupiah(exact.price) : 'Rp0';
         document.getElementById('cashierPickerStock').textContent = exact ? `Sisa stok: ${exact.stock}` : '';
@@ -2880,7 +2898,7 @@
           return `<button type="button" data-cmodel="${m.id_model}" class="bg-white border border-stone-200 rounded-xl overflow-hidden text-left shadow-sm hover:border-[#00529C] hover:shadow-md transition flex flex-col h-full">
             <div class="relative h-24 sm:h-28 bg-stone-50 proporsi-img-box border-b border-stone-100 w-full shrink-0">
               <span class="absolute top-1.5 right-1.5 z-10 rounded-full ${totalStock <= 3 ? 'bg-amber-500' : 'bg-[#00529C]'} text-white px-2 py-0.5 text-[9px] font-bold shadow-sm">Stok ${totalStock}</span>
-              ${m.foto_url ? `<img src="${formatGambarDrive(m.foto_url)}" alt="${m.name}" style="${getImageBoxStyle(m.variants[0])}" onerror="this.onerror=null;this.style.display='none';" />` : `<i data-lucide="package" class="w-8 h-8 text-stone-300"></i>`}
+              ${m.foto_url ? `<img src="${formatGambarDrive(m.foto_url)}" alt="${m.name}" style="${getImageBoxStyle(m.variants[0])}" onerror="handleImgError(this, '${(m.variants[0]?.sku || 'Tanpa foto').replace(/'/g, "\'")}', true);" />` : buildPhotoFallbackHtml(m.variants[0]?.sku || 'Tanpa foto', true)}
             </div>
             <div class="p-2.5 w-full flex-1 flex flex-col gap-1 min-w-0 bg-white">
               <span class="inline-block w-fit max-w-full rounded bg-rose-50 border border-rose-200 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#a71a2b] truncate">${m.category || 'Umum'}</span>
