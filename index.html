@@ -653,6 +653,9 @@
         async saveOrder(orderPayload) { return getApiUrl() ? await apiPost(Object.assign({ action: 'order' }, orderPayload)) : { status: 'ok' }; },
         async updateOrderStatus(orderId, status) { return getApiUrl() ? await apiPost({ action: 'admin_update_order_status', pin: adminPin, orderId, status }) : { status: 'ok' }; },
         async saveSettings(settingsObj) { return getApiUrl() ? await apiPost({ action: 'admin_save_settings', pin: adminPin, settings: settingsObj }) : { status: 'ok' }; },
+        async uploadPhoto(sku, fileName, mimeType, base64Data) {
+          return getApiUrl() ? await apiPost({ action: 'admin_upload_photo', pin: adminPin, sku, fileName, mimeType, data: base64Data }) : { status: 'local' };
+        },
         async verifyAdminPin(pinVal) {
           if (getApiUrl()) return await apiPost({ action: 'admin_verify', pin: pinVal });
           return pinVal === APP_CONFIG.defaultAdminPin ? { status: 'ok' } : { status: 'error', message: 'PIN salah' };
@@ -672,6 +675,61 @@
       function getKeepHours() { const h = Number(state?.settings?.keepHours); return (!Number.isNaN(h) && h >= 1) ? Math.round(h) : 24; }
       function formatKeepLabel(hours) { const h = Number(hours) || getKeepHours(); if (h === 24) return '24 jam (1×24 jam)'; if (h % 24 === 0) return `${h} jam (${h / 24}×24 jam)`; return `${h} jam`; }
 
+      function compressImageFile(file, maxSide = 900, quality = 0.78) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('File bukan gambar valid'));
+            img.onload = () => {
+              let w = img.width, h = img.height;
+              if (w > maxSide || h > maxSide) {
+                const ratio = Math.min(maxSide / w, maxSide / h);
+                w = Math.round(w * ratio); h = Math.round(h * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/jpeg', quality);
+              resolve({ dataUrl, base64: dataUrl.split(',')[1] || '', mimeType: 'image/jpeg' });
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function uploadCardPhoto(modelId, color, sku, file) {
+        if (!file) return;
+        try {
+          showToast('Memproses & mengunggah foto...');
+          const { dataUrl, base64, mimeType } = await compressImageFile(file);
+          let finalUrl = dataUrl;
+          if (StorageAdapter.hasRemoteBackend() && adminPin) {
+            try {
+              const resp = await StorageAdapter.uploadPhoto(sku, `${sku}.jpg`, mimeType, base64);
+              if (resp && resp.status === 'ok' && resp.url) finalUrl = resp.url;
+            } catch (e) {}
+          }
+          let updatedCount = 0;
+          const targets = state.variants.filter(v => (v.id_model || v.sku) === modelId && ((v.warna || '') === (color || '') || !color));
+          const toUpdate = targets.length ? targets : state.variants.filter(v => v.sku === sku);
+          for (const v of toUpdate) {
+            v.foto_url = finalUrl;
+            updatedCount++;
+            if (StorageAdapter.hasRemoteBackend() && adminPin) {
+              try { await StorageAdapter.saveProduct(v); } catch (e) {}
+            }
+          }
+          saveState(); renderProducts();
+          showToast(`Foto diperbarui (${updatedCount} varian)`);
+        } catch (err) {
+          showToast('Gagal upload foto: ' + err.message);
+        }
+      }
+
       function renderKeepLabels() {
         const h = getKeepHours(), label = formatKeepLabel(h);
         const p = document.getElementById('pickupKeepHint'); if (p) p.textContent = `Keep maks. ${h} jam`;
@@ -686,7 +744,6 @@
         if (b) { b.textContent = String(cnt); b.classList.toggle('hidden', cnt === 0); }
       }
 
-      // === NOTA TEXT, WA LINK & THERMAL PRINT ===
       function buildReceiptText(ord) {
         if (!ord) return '';
         const h = getKeepHours();
@@ -833,6 +890,8 @@
         document.getElementById('emptyState').classList.toggle('hidden', models.length > 0);
         if (!models.length) { grid.innerHTML = ''; return; }
         const s = state.settings;
+        const isAdmin = Boolean(adminPin);
+
         grid.innerHTML = models.map(m => {
           if (!cardSelections[m.id_model]) cardSelections[m.id_model] = { ukuran: m.variants[0].ukuran || '', warna: m.variants[0].warna || '' };
           const sel = cardSelections[m.id_model];
@@ -840,16 +899,36 @@
           const displayPhotoUrl = exact.foto_url || (m.variants.find(v => (v.warna || '') === sel.warna && v.foto_url)?.foto_url) || '';
           const sizes = [...new Set(m.variants.map(v => v.ukuran).filter(Boolean))], colors = [...new Set(m.variants.map(v => v.warna).filter(Boolean))];
           const totalStock = m.variants.reduce((a, v) => a + Math.max(0, Number(v.stock) || 0), 0);
+
           return `<article class="bg-white rounded-2xl border border-[#cfe0f0] shadow-sm overflow-hidden flex flex-col">
             <div class="relative h-44 bg-stone-50 proporsi-img-box border-b border-stone-100">
               <span class="absolute top-2.5 right-2.5 rounded-full ${totalStock <= 3 ? 'bg-amber-500' : 'bg-[#00529C]'} text-white px-2.5 py-0.5 text-[10px] font-bold">Stok: ${totalStock}</span>
+              ${isAdmin ? `<label class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-900 px-2.5 py-1 text-[10px] font-extrabold shadow cursor-pointer z-10">
+                <i data-lucide="camera" class="w-3 h-3"></i> Foto
+                <input type="file" accept="image/*" class="hidden card-photo-upload" data-up-model="${m.id_model}" data-up-color="${(sel.warna || '').replace(/"/g, '&quot;')}" data-up-sku="${exact.sku}" />
+              </label>` : ''}
               ${displayPhotoUrl ? `<img src="${formatGambarDrive(displayPhotoUrl)}" alt="${m.name}" loading="lazy" style="height:92%;width:auto;max-width:100%;object-fit:contain;" onerror="handleImgError(this, '${exact.sku}', false);" />` : buildPhotoFallbackHtml(exact.sku || 'Foto belum ada', false)}
             </div>
             <div class="p-3.5 flex-1 flex flex-col gap-2">
               <div><p class="text-[10px] font-bold uppercase text-[#a71a2b]">${m.category}</p><h3 class="text-sm font-bold text-stone-900 leading-snug">${m.name}</h3>${s.fitur_bahan && m.bahan ? `<p class="text-[11px] text-stone-600 mt-0.5"><strong>${s.label_bahan}:</strong> ${m.bahan}</p>` : ''}</div>
               ${s.fitur_detail_ukuran && exact.detail_ukuran ? `<div class="bg-[#f0f6fc] border border-[#cfe0f0] rounded-lg px-2 py-1 text-[11px] text-[#00529C]">${exact.detail_ukuran}</div>` : ''}
-              ${s.fitur_warna && colors.length > 0 ? `<div class="flex flex-wrap gap-1">${colors.map(c => `<button type="button" data-pcolor="${m.id_model}||${c}" class="px-2 py-1 rounded-md border text-[10px] font-semibold ${sel.warna === c ? 'bg-[#eaf2fa] border-[#00529C] text-[#00529C]' : 'bg-white border-stone-200 text-stone-700'}">${c}</button>`).join('')}</div>` : ''}
-              ${s.fitur_ukuran && sizes.length > 0 ? `<div class="flex flex-wrap gap-1">${sizes.map(sz => `<button type="button" data-psize="${m.id_model}||${sz}" class="px-2 py-1 rounded-md border text-[10px] font-bold ${sel.ukuran === sz ? 'bg-[#00529C] border-[#00529C] text-white' : 'bg-white border-stone-200 text-stone-700'}">${sz}</button>`).join('')}</div>` : ''}
+
+              ${s.fitur_warna && (colors.length > 0 || isAdmin) ? `<div class="flex flex-wrap items-center gap-1">
+                ${colors.map(c => `<span class="inline-flex items-center rounded-md border overflow-hidden ${sel.warna === c ? 'bg-[#eaf2fa] border-[#00529C] text-[#00529C]' : 'bg-white border-stone-200 text-stone-700'}">
+                  <button type="button" data-pcolor="${m.id_model}||${c.replace(/"/g, '&quot;')}" class="px-2 py-1 text-[10px] font-semibold">${c}</button>
+                  ${isAdmin ? `<button type="button" title="Hapus warna ${c}" data-del-color="${m.id_model}||${c.replace(/"/g, '&quot;')}" class="px-1 py-1 text-[10px] font-bold text-rose-500 hover:bg-rose-50 border-l border-stone-200">×</button>` : ''}
+                </span>`).join('')}
+                ${isAdmin ? `<button type="button" data-add-color="${m.id_model}" class="px-2 py-1 rounded-md border border-dashed border-[#00529C] text-[#00529C] bg-[#f4f8fc] hover:bg-[#eaf2fa] text-[10px] font-bold">+ Warna</button>` : ''}
+              </div>` : ''}
+
+              ${s.fitur_ukuran && (sizes.length > 0 || isAdmin) ? `<div class="flex flex-wrap items-center gap-1">
+                ${sizes.map(sz => `<span class="inline-flex items-center rounded-md border overflow-hidden ${sel.ukuran === sz ? 'bg-[#00529C] border-[#00529C] text-white' : 'bg-white border-stone-200 text-stone-700'}">
+                  <button type="button" data-psize="${m.id_model}||${sz.replace(/"/g, '&quot;')}" class="px-2 py-1 text-[10px] font-bold">${sz}</button>
+                  ${isAdmin ? `<button type="button" title="Hapus ukuran ${sz}" data-del-size="${m.id_model}||${sz.replace(/"/g, '&quot;')}" class="px-1 py-1 text-[10px] font-bold ${sel.ukuran === sz ? 'text-amber-200 hover:bg-white/15 border-white/25' : 'text-rose-500 hover:bg-rose-50 border-stone-200'} border-l">×</button>` : ''}
+                </span>`).join('')}
+                ${isAdmin ? `<button type="button" data-add-size="${m.id_model}" class="px-2 py-1 rounded-md border border-dashed border-emerald-600 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-[10px] font-bold">+ Ukuran</button>` : ''}
+              </div>` : ''}
+
               <div class="mt-auto pt-2 border-t border-stone-100 space-y-2">
                 <div class="flex items-center justify-between"><span class="text-sm font-extrabold text-[#00529C]">${formatRupiah(exact.price)}</span><span class="text-[10px] text-stone-500 font-semibold">Sisa: ${exact.stock}</span></div>
                 <button type="button" data-add-sku="${exact.sku}" ${exact.stock <= 0 ? 'disabled' : ''} class="w-full rounded-xl bg-[#00529C] disabled:bg-stone-300 text-white text-xs font-bold py-2">${exact.stock <= 0 ? 'Habis' : '+ Tambah ke Keranjang'}</button>
@@ -857,8 +936,83 @@
             </div>
           </article>`;
         }).join('');
+
         grid.querySelectorAll('[data-pcolor]').forEach(b => b.addEventListener('click', () => { const [id, c] = b.getAttribute('data-pcolor').split('||'); cardSelections[id].warna = c; renderProducts(); }));
         grid.querySelectorAll('[data-psize]').forEach(b => b.addEventListener('click', () => { const [id, sz] = b.getAttribute('data-psize').split('||'); cardSelections[id].ukuran = sz; renderProducts(); }));
+
+        grid.querySelectorAll('.card-photo-upload').forEach(inp => inp.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          await uploadCardPhoto(inp.getAttribute('data-up-model'), inp.getAttribute('data-up-color'), inp.getAttribute('data-up-sku'), file);
+          inp.value = '';
+        }));
+
+        grid.querySelectorAll('[data-add-color]').forEach(b => b.addEventListener('click', async () => {
+          const modelId = b.getAttribute('data-add-color');
+          const m = groupModels().find(x => x.id_model === modelId); if (!m) return;
+          const warna = (prompt(`Tambah WARNA baru untuk "${m.name}":`) || '').trim();
+          if (!warna) return;
+          const base = m.variants[0];
+          const ukuranDefault = cardSelections[modelId]?.ukuran || base.ukuran || '';
+          const stock = Math.max(0, parseInt(prompt(`Stok awal warna "${warna}" (ukuran ${ukuranDefault || '-'}):`, '1') || '1', 10) || 0);
+          const price = Math.max(0, parseInt(prompt(`Harga warna "${warna}":`, String(base.price || 0)) || String(base.price || 0), 10) || base.price || 0);
+          const sku = `${modelId.slice(0, 6).toUpperCase()}-${warna.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase()}-${Date.now().toString().slice(-3)}`;
+          const newProd = { sku, id_model: modelId, category: m.category, name: m.name, warna, ukuran: ukuranDefault, price, stock, bahan: base.bahan || '', detail_ukuran: base.detail_ukuran || '', berat_gram: base.berat_gram || 0, foto_url: '' };
+          state.variants.push(newProd);
+          cardSelections[modelId] = { warna, ukuran: ukuranDefault };
+          saveState(); renderCategories(); renderProducts();
+          if (StorageAdapter.hasRemoteBackend()) { try { await StorageAdapter.saveProduct(newProd); } catch (e) {} }
+          showToast(`Warna "${warna}" ditambahkan!`);
+        }));
+
+        grid.querySelectorAll('[data-add-size]').forEach(b => b.addEventListener('click', async () => {
+          const modelId = b.getAttribute('data-add-size');
+          const m = groupModels().find(x => x.id_model === modelId); if (!m) return;
+          const ukuran = (prompt(`Tambah UKURAN baru untuk "${m.name}":`) || '').trim();
+          if (!ukuran) return;
+          const base = m.variants[0];
+          const warnaDefault = cardSelections[modelId]?.warna || base.warna || '';
+          const stock = Math.max(0, parseInt(prompt(`Stok awal ukuran "${ukuran}" (warna ${warnaDefault || '-'}):`, '1') || '1', 10) || 0);
+          const price = Math.max(0, parseInt(prompt(`Harga ukuran "${ukuran}":`, String(base.price || 0)) || String(base.price || 0), 10) || base.price || 0);
+          const sku = `${modelId.slice(0, 6).toUpperCase()}-${ukuran.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase()}-${Date.now().toString().slice(-3)}`;
+          const newProd = { sku, id_model: modelId, category: m.category, name: m.name, warna: warnaDefault, ukuran, price, stock, bahan: base.bahan || '', detail_ukuran: base.detail_ukuran || '', berat_gram: base.berat_gram || 0, foto_url: (m.variants.find(v => (v.warna || '') === warnaDefault && v.foto_url)?.foto_url) || '' };
+          state.variants.push(newProd);
+          cardSelections[modelId] = { warna: warnaDefault, ukuran };
+          saveState(); renderCategories(); renderProducts();
+          if (StorageAdapter.hasRemoteBackend()) { try { await StorageAdapter.saveProduct(newProd); } catch (e) {} }
+          showToast(`Ukuran "${ukuran}" ditambahkan!`);
+        }));
+
+        grid.querySelectorAll('[data-del-color]').forEach(b => b.addEventListener('click', async () => {
+          const [modelId, warna] = b.getAttribute('data-del-color').split('||');
+          const toDel = state.variants.filter(v => (v.id_model || v.sku) === modelId && (v.warna || '') === warna);
+          if (!toDel.length) return;
+          if (!confirm(`Hapus warna "${warna}" (${toDel.length} varian SKU) dari produk ini?`)) return;
+          const delSkus = new Set(toDel.map(v => v.sku));
+          state.variants = state.variants.filter(v => !delSkus.has(v.sku));
+          delete cardSelections[modelId];
+          saveState(); renderCategories(); renderProducts();
+          if (StorageAdapter.hasRemoteBackend()) {
+            for (const sku of delSkus) { try { await StorageAdapter.deleteProduct(sku); } catch (e) {} }
+          }
+          showToast(`Warna "${warna}" dihapus`);
+        }));
+
+        grid.querySelectorAll('[data-del-size]').forEach(b => b.addEventListener('click', async () => {
+          const [modelId, ukuran] = b.getAttribute('data-del-size').split('||');
+          const toDel = state.variants.filter(v => (v.id_model || v.sku) === modelId && (v.ukuran || '') === ukuran);
+          if (!toDel.length) return;
+          if (!confirm(`Hapus ukuran "${ukuran}" (${toDel.length} varian SKU) dari produk ini?`)) return;
+          const delSkus = new Set(toDel.map(v => v.sku));
+          state.variants = state.variants.filter(v => !delSkus.has(v.sku));
+          delete cardSelections[modelId];
+          saveState(); renderCategories(); renderProducts();
+          if (StorageAdapter.hasRemoteBackend()) {
+            for (const sku of delSkus) { try { await StorageAdapter.deleteProduct(sku); } catch (e) {} }
+          }
+          showToast(`Ukuran "${ukuran}" dihapus`);
+        }));
+
         grid.querySelectorAll('[data-add-sku]').forEach(b => b.addEventListener('click', () => {
           const v = state.variants.find(x => x.sku === b.getAttribute('data-add-sku')); if (!v || v.stock <= 0) return;
           const ex = state.cart.find(c => c.sku === v.sku); if (ex) { if (ex.qty < v.stock) ex.qty++; else { showToast('Mentok sisa stok'); return; } }
@@ -868,7 +1022,6 @@
         lucide.createIcons();
       }
 
-      // === RENDER KEEP / ORDER (DENGAN TOMBOL NOTA & WA) ===
       function renderKeepOrders() {
         const counts = { KEEP: 0, LOCKED: 0, READY: 0, SHIPPED: 0, COMPLETED: 0, EXPIRED: 0 };
         state.orders.forEach(o => {
@@ -928,7 +1081,6 @@
         }));
       }
 
-      // === RENDER REKAP (DENGAN TOMBOL NOTA & WA) ===
       function renderRecap() {
         const valid = state.orders.filter(o => o.status !== 'CANCELLED' && o.status !== 'EXPIRED');
         document.getElementById('recapOrderCount').textContent = String(valid.length);
@@ -948,7 +1100,6 @@
         el.querySelectorAll('[data-recap-wa]').forEach(b => b.addEventListener('click', () => sendReceiptToWa(state.orders.find(x => x.orderId === b.getAttribute('data-recap-wa')))));
       }
 
-      // === RENDER PRODUK ADMIN ===
       function renderAdminProducts() {
         const q = (document.getElementById('adminProductSearch')?.value || '').trim().toLowerCase();
         const lowOnly = Boolean(document.getElementById('filterLowStockCheck')?.checked);
@@ -993,7 +1144,6 @@
         }));
       }
 
-      // === MODE KASIR ===
       function renderCashier() {
         const q = (cashierSearchQuery || '').trim().toLowerCase();
         const grid = document.getElementById('cashierProductGrid');
@@ -1020,7 +1170,6 @@
           const fuzzyMatch = (hay, tok) => {
             if (hay.includes(tok)) return true;
             if (tok.length <= 2) return false;
-            // Toleransi 1 huruf salah ketik (contoh: "nec" cocok dengan "nev", "cea" cocok dengan "cel")
             for (let i = 0; i <= hay.length - tok.length; i++) {
               let diff = 0;
               for (let j = 0; j < tok.length; j++) {
@@ -1080,7 +1229,6 @@
         lucide.createIcons();
       }
 
-      // === EVENT LISTENERS ===
       document.getElementById('refreshSyncBtn').addEventListener('click', () => syncFromBackend(false));
       document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery); renderProducts(); });
       document.getElementById('clearSearchBtn').addEventListener('click', () => { searchQuery = ''; document.getElementById('searchInput').value = ''; document.getElementById('clearSearchBtn').classList.add('hidden'); renderProducts(); });
@@ -1159,7 +1307,6 @@
         if (lastReceiptOrder) openReceiptModal(lastReceiptOrder);
       });
 
-      // Receipt Modal Buttons
       document.getElementById('closeReceiptModalBtn').addEventListener('click', () => document.getElementById('cashierReceiptModal').classList.add('hidden'));
       document.getElementById('receiptNewTxBtn').addEventListener('click', () => document.getElementById('cashierReceiptModal').classList.add('hidden'));
       document.getElementById('receiptSysPrintBtn').addEventListener('click', () => { if (lastReceiptOrder) { document.getElementById('thermalPrintArea').innerHTML = buildThermalHtml(lastReceiptOrder); window.print(); } });
@@ -1167,7 +1314,6 @@
       document.getElementById('receiptWaBtn').addEventListener('click', () => sendReceiptToWa(lastReceiptOrder));
       document.getElementById('receiptCopyBtn').addEventListener('click', () => { if (lastReceiptOrder) navigator.clipboard?.writeText(buildReceiptText(lastReceiptOrder)).then(() => showToast('Rekap nota disalin!')); });
 
-      // Admin Panel Tabs & Controls
       function setAdminTab(tab) {
         activeAdminTab = tab;
         ['keep','produk','rekap','pengaturan'].forEach(t => document.getElementById('adminTab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', tab !== t));
@@ -1201,6 +1347,26 @@
       document.getElementById('filterLowStockCheck').addEventListener('change', renderAdminProducts);
       document.getElementById('adminNewProductBtn').addEventListener('click', () => { editingSku = null; document.getElementById('adminFormTitle').textContent = 'Tambah Produk Baru'; ['afSku','afIdModel','afCategory','afName','afWarna','afUkuran','afPrice','afStock','afBahan','afBerat','afDetailUkuran','afFotoUrl'].forEach(id => document.getElementById(id).value = ''); document.getElementById('adminProductFormWrap').classList.remove('hidden'); });
       document.getElementById('adminCancelFormBtn').addEventListener('click', () => document.getElementById('adminProductFormWrap').classList.add('hidden'));
+      document.getElementById('afPhotoFile').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const statusEl = document.getElementById('afUploadStatus');
+        statusEl.textContent = 'Mengompres & mengunggah...'; statusEl.classList.remove('hidden');
+        try {
+          const { dataUrl, base64, mimeType } = await compressImageFile(file);
+          let finalUrl = dataUrl;
+          const sku = document.getElementById('afSku').value.trim() || ('SKU-' + Date.now().toString().slice(-5));
+          if (StorageAdapter.hasRemoteBackend() && adminPin) {
+            try {
+              const resp = await StorageAdapter.uploadPhoto(sku, `${sku}.jpg`, mimeType, base64);
+              if (resp && resp.status === 'ok' && resp.url) finalUrl = resp.url;
+            } catch (err) {}
+          }
+          document.getElementById('afFotoUrl').value = finalUrl;
+          statusEl.textContent = 'Foto siap disimpan!';
+        } catch (err) {
+          statusEl.textContent = 'Gagal membaca gambar';
+        }
+      });
       document.getElementById('afSaveProductBtn').addEventListener('click', async () => {
         const name = document.getElementById('afName').value.trim(); if (!name) { showToast('Nama produk wajib diisi!'); return; }
         const sku = document.getElementById('afSku').value.trim() || ('SKU-' + Date.now().toString().slice(-5));
@@ -1234,7 +1400,6 @@
         showToast('Pengaturan tersimpan!');
       });
 
-      // Kasir Events
       document.getElementById('openCashierBtn').addEventListener('click', () => { if (!adminPin) return; activeCashierModelId = null; renderCashier(); document.getElementById('cashierModal').classList.remove('hidden'); });
       document.getElementById('closeCashierModalBtn').addEventListener('click', () => document.getElementById('cashierModal').classList.add('hidden'));
       document.getElementById('cashierSearchInput').addEventListener('input', e => { cashierSearchQuery = e.target.value; renderCashier(); });
@@ -1260,7 +1425,6 @@
         openReceiptModal(ord);
       });
 
-      // Lacak Pesanan
       document.getElementById('openTrackOrderBtn').addEventListener('click', () => document.getElementById('trackOrderModal').classList.remove('hidden'));
       document.getElementById('closeTrackOrderBtn').addEventListener('click', () => document.getElementById('trackOrderModal').classList.add('hidden'));
       document.getElementById('trackOrderSearchBtn').addEventListener('click', () => {
@@ -1273,7 +1437,6 @@
 
       document.getElementById('closeCheckoutSuccessBtn').addEventListener('click', () => document.getElementById('checkoutSuccessModal').classList.add('hidden'));
 
-      // Init (Bersihkan pencarian agar tidak terkena autofill browser)
       searchQuery = '';
       const searchEl = document.getElementById('searchInput');
       if (searchEl) searchEl.value = '';
