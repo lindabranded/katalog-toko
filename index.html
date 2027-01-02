@@ -776,8 +776,7 @@
           lines.push('');
           lines.push(`⚠️ Batas maksimal keep adalah *${h} jam*. Jika dalam waktu tersebut barang belum dibayar atau belum diambil, pesanan akan dibatalkan sistem secara otomatis.`);
         }
-        return lines.join('
-');
+        return lines.join('\n');
       }
 
       function buildThermalHtml(ord) {
@@ -1267,8 +1266,7 @@
         state.cart.forEach(c => lines.push(`- ${c.name}${c.ukuran || c.warna ? ' (' + [c.ukuran, c.warna].filter(Boolean).join('/') + ')' : ''} × ${c.qty} = ${formatRupiah(c.price * c.qty)}`));
         lines.push('', `*TOTAL BIAYA: ${formatRupiah(subtotal)}*`);
         lines.push('', `⚠️ *Peringatan Batas Keep:* Batas maksimal keep adalah *${h} jam*. Jika dalam waktu tersebut barang belum dibayar atau belum diambil, maka checkout akan dibatalkan sistem secara otomatis.`);
-        return lines.join('
-');
+        return lines.join('\n');
       }
 
       function renderCartModal() {
