@@ -675,7 +675,7 @@
       function getKeepHours() { const h = Number(state?.settings?.keepHours); return (!Number.isNaN(h) && h >= 1) ? Math.round(h) : 24; }
       function formatKeepLabel(hours) { const h = Number(hours) || getKeepHours(); if (h === 24) return '24 jam (1×24 jam)'; if (h % 24 === 0) return `${h} jam (${h / 24}×24 jam)`; return `${h} jam`; }
 
-      function compressImageFile(file, maxSide = 900, quality = 0.78) {
+      function compressImageFile(file, maxSide = 700, quality = 0.72) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onerror = () => reject(new Error('Gagal membaca file gambar'));
@@ -704,15 +704,21 @@
       async function uploadCardPhoto(modelId, color, sku, file) {
         if (!file) return;
         try {
-          showToast('Memproses & mengunggah foto...');
+          showToast('Mengompres & mengunggah foto...');
           const { dataUrl, base64, mimeType } = await compressImageFile(file);
-          let finalUrl = dataUrl;
+          let finalUrl = '';
+
           if (StorageAdapter.hasRemoteBackend() && adminPin) {
-            try {
-              const resp = await StorageAdapter.uploadPhoto(sku, `${sku}.jpg`, mimeType, base64);
-              if (resp && resp.status === 'ok' && resp.url) finalUrl = resp.url;
-            } catch (e) {}
+            const resp = await StorageAdapter.uploadPhoto(sku, `${sku}.jpg`, mimeType, base64);
+            if (resp && resp.status === 'ok' && resp.url) {
+              finalUrl = resp.url;
+            } else {
+              throw new Error(resp?.message || 'Backend tidak mengembalikan URL foto dari Drive');
+            }
+          } else {
+            finalUrl = dataUrl;
           }
+
           let updatedCount = 0;
           const targets = state.variants.filter(v => (v.id_model || v.sku) === modelId && ((v.warna || '') === (color || '') || !color));
           const toUpdate = targets.length ? targets : state.variants.filter(v => v.sku === sku);
@@ -720,13 +726,15 @@
             v.foto_url = finalUrl;
             updatedCount++;
             if (StorageAdapter.hasRemoteBackend() && adminPin) {
-              try { await StorageAdapter.saveProduct(v); } catch (e) {}
+              await StorageAdapter.saveProduct(v);
             }
           }
-          saveState(); renderProducts();
-          showToast(`Foto diperbarui (${updatedCount} varian)`);
+          saveState();
+          renderProducts();
+          showToast(`Foto berhasil diunggah & disimpan (${updatedCount} varian)`);
         } catch (err) {
-          showToast('Gagal upload foto: ' + err.message);
+          console.error('Upload error:', err);
+          showToast('Gagal upload ke Drive: ' + err.message);
         }
       }
 
@@ -768,7 +776,8 @@
           lines.push('');
           lines.push(`⚠️ Batas maksimal keep adalah *${h} jam*. Jika dalam waktu tersebut barang belum dibayar atau belum diambil, pesanan akan dibatalkan sistem secara otomatis.`);
         }
-        return lines.join('\n');
+        return lines.join('
+');
       }
 
       function buildThermalHtml(ord) {
@@ -832,7 +841,15 @@
               Object.keys(data.settings).forEach(k => { if (k === 'adminPinLocal' || k === 'adminPin') return; const val = data.settings[k]; if (val === 'TRUE' || val === true) state.settings[k] = true; else if (val === 'FALSE' || val === false) state.settings[k] = false; else if (val !== undefined && val !== '') state.settings[k] = val; });
               if (data.settings.keepHours !== undefined && data.settings.keepHours !== '') state.settings.keepHours = Math.max(1, Number(data.settings.keepHours) || 24);
             }
-            if (Array.isArray(data.variants) && data.variants.length > 0) state.variants = data.variants;
+            if (Array.isArray(data.variants) && data.variants.length > 0) {
+              const localPhotoMap = new Map(state.variants.map(v => [v.sku, v.foto_url]));
+              state.variants = data.variants.map(v => {
+                if (!v.foto_url && localPhotoMap.get(v.sku)) {
+                  v.foto_url = localPhotoMap.get(v.sku);
+                }
+                return v;
+              });
+            }
             if (adminPin) { try { const ordResp = await StorageAdapter.fetchOrders(); if (ordResp && ordResp.status === 'ok' && Array.isArray(ordResp.orders)) state.orders = ordResp.orders; } catch (e) {} }
             saveState(); renderHeader(); renderCategories(); renderProducts(); updateKeepBadge();
             if (!document.getElementById('manageModal').classList.contains('hidden')) renderManageModal();
@@ -1250,7 +1267,8 @@
         state.cart.forEach(c => lines.push(`- ${c.name}${c.ukuran || c.warna ? ' (' + [c.ukuran, c.warna].filter(Boolean).join('/') + ')' : ''} × ${c.qty} = ${formatRupiah(c.price * c.qty)}`));
         lines.push('', `*TOTAL BIAYA: ${formatRupiah(subtotal)}*`);
         lines.push('', `⚠️ *Peringatan Batas Keep:* Batas maksimal keep adalah *${h} jam*. Jika dalam waktu tersebut barang belum dibayar atau belum diambil, maka checkout akan dibatalkan sistem secara otomatis.`);
-        return lines.join('\n');
+        return lines.join('
+');
       }
 
       function renderCartModal() {
@@ -1353,18 +1371,22 @@
         statusEl.textContent = 'Mengompres & mengunggah...'; statusEl.classList.remove('hidden');
         try {
           const { dataUrl, base64, mimeType } = await compressImageFile(file);
-          let finalUrl = dataUrl;
+          let finalUrl = '';
           const sku = document.getElementById('afSku').value.trim() || ('SKU-' + Date.now().toString().slice(-5));
           if (StorageAdapter.hasRemoteBackend() && adminPin) {
-            try {
-              const resp = await StorageAdapter.uploadPhoto(sku, `${sku}.jpg`, mimeType, base64);
-              if (resp && resp.status === 'ok' && resp.url) finalUrl = resp.url;
-            } catch (err) {}
+            const resp = await StorageAdapter.uploadPhoto(sku, `${sku}.jpg`, mimeType, base64);
+            if (resp && resp.status === 'ok' && resp.url) {
+              finalUrl = resp.url;
+            } else {
+              throw new Error(resp?.message || 'Backend tidak mengembalikan URL foto dari Drive');
+            }
+          } else {
+            finalUrl = dataUrl;
           }
           document.getElementById('afFotoUrl').value = finalUrl;
-          statusEl.textContent = 'Foto siap disimpan!';
+          statusEl.textContent = 'Foto berhasil diunggah & siap disimpan!';
         } catch (err) {
-          statusEl.textContent = 'Gagal membaca gambar';
+          statusEl.textContent = 'Gagal upload: ' + err.message;
         }
       });
       document.getElementById('afSaveProductBtn').addEventListener('click', async () => {
